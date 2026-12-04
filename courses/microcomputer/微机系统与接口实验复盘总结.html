@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微机系统与接口实验复盘总结</title>
+<style>
+:root{
+ --bg:#ffffff;--text:#1a1a1a;--muted:#555;--primary:#0d47a1;--accent:#b71c1c;
+ --border:#ddd;--hl:#f5f5f5;--code-bg:#f6f7f9;
+ --font-serif:'Noto Serif SC','Songti SC','SimSun',serif;
+ --font-sans:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+ --font-mono:'SF Mono',Consolas,Monaco,'Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);
+ font-size:15px;line-height:1.9;letter-spacing:.02em;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+header{border-bottom:3px double var(--border);text-align:center;padding:52px 20px 30px}
+.doc-type{display:inline-block;font-size:12px;color:var(--accent);letter-spacing:4px;
+ border:1px solid var(--accent);padding:3px 14px;border-radius:2px;margin-bottom:16px}
+h1{font-family:var(--font-serif);font-size:26px;line-height:1.4;margin:8px auto 12px;max-width:740px}
+.subtitle{font-size:13px;color:var(--muted);font-style:italic}
+.authors{margin-top:14px;font-size:13px;color:var(--muted)}
+.authors b{color:var(--text)}
+.layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
+nav.toc{width:260px;flex-shrink:0;position:sticky;top:16px;align-self:flex-start;
+ max-height:calc(100vh - 32px);overflow-y:auto;font-size:12.5px;
+ border-right:1px solid var(--border);padding-right:14px}
+nav.toc .toc-title{font-family:var(--font-serif);font-weight:700;font-size:14px;
+ color:var(--primary);margin-bottom:10px;letter-spacing:2px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
+ padding:4px 0;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
+nav.toc a.toc-l0{font-weight:700;color:var(--text)}
+nav.toc a.toc-l1{padding-left:16px;font-weight:400}
+main{flex:1;min-width:0;max-width:740px}
+h2{font-family:var(--font-serif);font-size:21px;color:var(--text);margin:42px 0 14px;
+ padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-family:var(--font-serif);font-size:17px;margin:30px 0 10px;color:var(--primary)}
+h4{font-family:var(--font-serif);font-size:15px;margin:22px 0 8px;color:var(--accent)}
+h5{font-size:14px;margin:18px 0 6px;color:var(--muted)}
+p{margin:0 0 14px;text-align:justify}
+blockquote{background:var(--hl);border-left:3px solid var(--primary);
+ padding:10px 16px;margin:0 0 14px;color:var(--muted);font-style:italic}
+ul{margin:0 0 14px 22px}
+li{margin-bottom:8px}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--hl);
+ padding:1px 5px;border-radius:3px;color:#c7254e}
+pre{background:var(--code-bg);border:1px solid var(--border);border-left:4px solid var(--primary);
+ border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;color:var(--text);padding:0;font-size:12.5px;line-height:1.65;
+ white-space:pre;tab-size:4}
+.table-wrapper{overflow-x:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th{background:#eef2f8;font-family:var(--font-serif);font-weight:700;color:var(--text);
+ padding:9px 10px;border-bottom:2px solid var(--primary);text-align:left;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:last-child td{border-bottom:none}
+footer{border-top:1px solid var(--border);text-align:center;padding:26px 20px 40px;
+ color:var(--muted);font-size:13px}
+@media(max-width:860px){
+ .layout{flex-direction:column;padding:20px 16px 40px;gap:0}
+ nav.toc{position:static;width:100%;max-height:none;border:none;
+ border-bottom:1px solid var(--border);margin-bottom:8px;padding:0 0 12px}
+ main{max-width:100%}
+ h1{font-size:21px}
+ pre{padding:12px}
+ pre code{font-size:11.5px}
+ th{white-space:normal}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="doc-type">实验复盘总结</div>
+  <h1>微机系统与接口实验复盘总结</h1>
+  <div class="subtitle">实验一 至 实验十（不含实验七）· 芯片原理 / 端口接线 / 控制字 / 代码逐行讲解 / 易错点与知识盲区</div>
+  <div class="authors">整理 / <b>黄杰</b> · 2026 年 12 月</div>
+</header>
+<div class="layout">
+<nav class="toc"><div class="toc-title">目 录</div><a class="toc-l0" href="#sec-0">0. 总览：一张表看清各个实验</a><a class="toc-l0" href="#sec-1">实验一 8255 并行接口实验</a><a class="toc-l1" href="#sec-2">1. 芯片介绍：8255A</a><a class="toc-l1" href="#sec-3">2. 端口与接线（图 3-1-3、图 3-1-4）</a><a class="toc-l1" href="#sec-4">3. 方式控制字 90H</a><a class="toc-l0" href="#sec-5">实验二 存储器扩展实验</a><a class="toc-l1" href="#sec-6">1. 器件介绍：6264 SRAM</a><a class="toc-l1" href="#sec-7">2. 地址与接线</a><a class="toc-l1" href="#sec-8">3. 编程思路</a><a class="toc-l1" href="#sec-9">4. 完整代码</a><a class="toc-l1" href="#sec-10">5. 讲解</a><a class="toc-l1" href="#sec-11">6. 易错点</a><a class="toc-l0" href="#sec-12">实验三 8259 中断优先级实验</a><a class="toc-l1" href="#sec-13">1. 芯片介绍：8259A</a><a class="toc-l1" href="#sec-14">2. 端口与中断向量</a><a class="toc-l1" href="#sec-15">3. 初始化控制字</a><a class="toc-l1" href="#sec-16">4. 编程思路</a><a class="toc-l1" href="#sec-17">5. 完整代码（内容 1：单中断显示 &#x27;7&#x27;）</a><a class="toc-l1" href="#sec-18">6. 完整代码（内容 2：双中断控灯）</a><a class="toc-l1" href="#sec-19">7. 讲解</a><a class="toc-l0" href="#sec-20">实验四 A/D 转换实验</a><a class="toc-l1" href="#sec-21">1. 芯片介绍：ADC0809</a><a class="toc-l1" href="#sec-22">2. 接线与&quot;地址即命令&quot;（图 3-4-2、图 3-4-3）</a><a class="toc-l1" href="#sec-23">3. 编程思路</a><a class="toc-l1" href="#sec-24">4. 完整代码</a><a class="toc-l1" href="#sec-25">5. 讲解</a><a class="toc-l1" href="#sec-26">6. 易错点</a><a class="toc-l0" href="#sec-27">实验五 D/A 转换实验</a><a class="toc-l1" href="#sec-28">1. 芯片介绍：TLC7528</a><a class="toc-l1" href="#sec-29">2. 编程思路（四种波形 + 参数）</a><a class="toc-l1" href="#sec-30">3. 完整代码</a><a class="toc-l1" href="#sec-31">4. 讲解</a><a class="toc-l1" href="#sec-32">5. 易错点</a><a class="toc-l0" href="#sec-33">实验六 8254 定时/计数器实验</a><a class="toc-l1" href="#sec-34">1. 芯片介绍：8254</a><a class="toc-l1" href="#sec-35">2. 端口与接线</a><a class="toc-l1" href="#sec-36">3. 控制字</a><a class="toc-l1" href="#sec-37">4. 编程思路</a><a class="toc-l1" href="#sec-38">5. 完整代码（内容 1：计数中断）</a><a class="toc-l1" href="#sec-39">6. 完整代码（内容 2：1s 方波）</a><a class="toc-l1" href="#sec-40">7. 讲解</a><a class="toc-l1" href="#sec-41">8. 易错点</a><a class="toc-l0" href="#sec-42">实验八 数码管显示实验</a><a class="toc-l1" href="#sec-43">1. 器件介绍：七段共阴极数码管</a><a class="toc-l1" href="#sec-44">2. 端口与接线（图 3-8-2、3-8-3）</a><a class="toc-l1" href="#sec-45">3. 动态扫描原理</a><a class="toc-l1" href="#sec-46">4. 完整代码（内容 2：稳定显示 &quot;123456&quot;）</a><a class="toc-l1" href="#sec-47">5. 完整代码（内容 1：数字 0~9 从右到左移动）</a><a class="toc-l1" href="#sec-48">6. 讲解</a><a class="toc-l1" href="#sec-49">7. 易错点</a><a class="toc-l0" href="#sec-50">实验九 键盘扫描及数码管显示实验</a><a class="toc-l1" href="#sec-51">1. 器件介绍：4×4 矩阵键盘</a><a class="toc-l1" href="#sec-52">2. 端口与接线</a><a class="toc-l1" href="#sec-53">3. 方式字 89H</a><a class="toc-l1" href="#sec-54">4. 编程思路</a><a class="toc-l1" href="#sec-55">5. 完整代码</a><a class="toc-l1" href="#sec-56">6. 讲解</a><a class="toc-l1" href="#sec-57">7. 易错点</a><a class="toc-l0" href="#sec-58">实验十 综合实验：键盘设定倒计时定时器</a><a class="toc-l1" href="#sec-59">1. 实验任务与功能</a><a class="toc-l1" href="#sec-60">2. 硬件与端口（双芯片两套片选）</a><a class="toc-l1" href="#sec-61">3. 关键控制字</a><a class="toc-l1" href="#sec-62">4. 数据结构</a><a class="toc-l1" href="#sec-63">5. 编程思路</a><a class="toc-l1" href="#sec-64">6. 完整代码（检查修正版，逐行注释）</a><a class="toc-l1" href="#sec-65">7. 讲解</a><a class="toc-l1" href="#sec-66">8. 深度理解补充（对应多轮问答）</a><a class="toc-l1" href="#sec-67">9. 易错点</a><a class="toc-l0" href="#sec-68">附录 A 关键数值速查</a><a class="toc-l1" href="#sec-69">A.1 端口地址总表</a><a class="toc-l1" href="#sec-70">A.2 中断向量表（主片）</a><a class="toc-l1" href="#sec-71">A.3 常用控制字一览</a><a class="toc-l1" href="#sec-72">A.4 分频计算</a><a class="toc-l0" href="#sec-73">附录 B 常见故障速查表</a><a class="toc-l0" href="#sec-74">附录 C 三个实验的&quot;一句话记忆&quot;</a><a class="toc-l0" href="#sec-75">附录 D 对话标记补充（8255 工作方式 · INT 21H 显示字符）</a><a class="toc-l1" href="#sec-76">附录标记 #2 —— INT 21H 显示字符的固定调用组合</a><a class="toc-l0" href="#sec-77">附录 E 知识盲区系统梳理（多轮对话沉淀）</a><a class="toc-l1" href="#sec-78">E.0 盲区速览</a><a class="toc-l1" href="#sec-79">E.1 汇编语言基础盲区</a><a class="toc-l1" href="#sec-80">E.2 各芯片工作方式与控制字总表</a><a class="toc-l1" href="#sec-81">E.3 8259 深化：固定项与变化项</a><a class="toc-l1" href="#sec-82">E.4 8254 深化</a><a class="toc-l1" href="#sec-83">E.5 A/D 与 D/A 的数据流向盲区</a><a class="toc-l1" href="#sec-84">E.6 总线与硬件接线盲区</a><a class="toc-l0" href="#sec-85">附录 F 实验八数码管代码问答梳理（近几轮沉淀）</a><a class="toc-l1" href="#sec-86">F.0 速览</a><a class="toc-l1" href="#sec-87">F.1 动态扫描：点亮时长 vs 轮流切换</a><a class="toc-l1" href="#sec-88">F.2 消隐（消影）的作用</a><a class="toc-l1" href="#sec-89">F.3 查表指令 XLAT（为什么 `LEA AL,BX+AL` 错）</a><a class="toc-l1" href="#sec-90">F.4 PUSH/POP 必须是 16 位</a><a class="toc-l1" href="#sec-91">F.5 位选极性与轮换</a><a class="toc-l1" href="#sec-92">F.6 延时子程序的 CX 保护</a><a class="toc-l1" href="#sec-93">F.7 段码表与显示缓冲的设计</a><a class="toc-l0" href="#sec-94">附录 G 实验十（综合实验）代码检查问答梳理</a><a class="toc-l1" href="#sec-95">G.0 速览</a><a class="toc-l1" href="#sec-96">G.1 中断向量写对位置的前提：ES=0000H</a><a class="toc-l1" href="#sec-97">G.2 综合实验必须自建堆栈段</a><a class="toc-l1" href="#sec-98">G.3 ICW4 的 07H 与 03H</a><a class="toc-l1" href="#sec-99">G.4 OCW1 只开实际使用的中断</a><a class="toc-l1" href="#sec-100">G.5 中断服务程序里的 STI 与重入</a><a class="toc-l1" href="#sec-101">G.6 时基 ≠ 计时单位：软件分频</a><a class="toc-l1" href="#sec-102">G.7 多芯片共存的两套片选</a><a class="toc-l1" href="#sec-103">G.8 三种&quot;返回&quot;别混用</a><a class="toc-l1" href="#sec-104">G.9 键盘键值解码与 STATE 状态机</a><a class="toc-l1" href="#sec-105">G.10 BCD 借位减法（倒计时 Why 09H/05H）</a></nav>
+<main>
+<h2 id="sec-0">0. 总览：一张表看清各个实验</h2>
+<div class="table-wrapper"><table><thead><tr><th>实验</th><th>核心芯片/器件</th><th>片选与端口</th><th>关键控制字</th><th>观察现象</th></tr></thead><tbody><tr><td>一 8255 并行接口</td><td>8255A</td><td>IOY1：PA 0640H、PB 0642H、PC 0644H、CTL 0646H</td><td>90H</td><td>拨动开关，数据灯同步变化</td></tr><tr><td>二 存储器扩展</td><td>6264 SRAM ×2</td><td>MY0：8000:0000H 起</td><td>无</td><td>内存区 00 00 01 00 … 0F 00</td></tr><tr><td>三 8259 中断</td><td>8259A + 8255</td><td>20H/21H；PB 0642H、CTL 0646H</td><td>ICW1 11H、ICW2 08H、ICW3 04H、ICW4 01H/03H、OCW1 7FH/2FH</td><td>屏幕出 &#x27;7&#x27;；红/绿灯交替亮</td></tr><tr><td>四 A/D 转换</td><td>ADC0809</td><td>IOY0：0600H（写启动、读取数）</td><td>无（不经 8255）</td><td>变量 VALUE 随电位器 00H~FFH</td></tr><tr><td>五 D/A 转换</td><td>TLC7528</td><td>IOY0：0600H（写）</td><td>无</td><td>示波器上锯齿/矩形/三角/阶梯波</td></tr><tr><td>六 8254 定时计数</td><td>8254</td><td>IOY0：C0 0600H、C1 0602H、C2 0604H、CTL 0606H</td><td>16H/36H、76H</td><td>按 5 次出 &#x27;M&#x27;；OUT1 出 1s 方波</td></tr><tr><td>八 数码管显示</td><td>8255 + 6 位共阴数码管</td><td>IOY0：PA 0600H、PB 0602H、CTL 0606H</td><td>80H</td><td>数字 0~9 移动；稳定显示 123456</td></tr><tr><td>九 键盘+数码管</td><td>8255 + 4×4 矩阵键盘</td><td>IOY0：PA 0600H、PB 0602H、PC 0604H、CTL 0606H</td><td>89H</td><td>按键数字从右往左依次填入</td></tr><tr><td>十 综合倒计时</td><td>8254+8259+8255</td><td>8254 IOY1：0640H/0646H；8255 IOY0：0600H~0606H；8259 20H/21H</td><td>36H、81H、03H、BFH；CNT软件分频</td><td>键盘设分、倒计时、到0闪0000</td></tr></tbody></table></div>
+<p><strong>三个必须记住的语法点</strong></p>
+<ul>
+<li class="ol-item"><strong>1.</strong> <code>OUT</code> 只能用 <code>DX</code> 作端口：<code>MOV DX,0600H</code> → <code>OUT DX,AL</code>；16 位端口地址不能写 <code>OUT 0600H,AL</code>。</li>
+<li class="ol-item"><strong>2.</strong> <code>IN</code> 同理：<code>MOV DX,0600H</code> → <code>IN AL,DX</code>。</li>
+<li class="ol-item"><strong>3.</strong> 段地址为 <code>8000H</code> 之类的实验（实验二）要显式改 <code>DS</code>，不要想当然用 <code>MOV AX,DATA</code>。</li>
+</ul>
+<h2 id="sec-1">实验一 8255 并行接口实验</h2>
+<h3 id="sec-2">1. 芯片介绍：8255A</h3>
+<p>8255A 是 Intel 的<strong>可编程通用并行 I/O 接口</strong>，40 脚 DIP，单 +5V：</p>
+<ul>
+<li>3 个 8 位端口：PA（带输入/输出锁存）、PB（带锁存）、PC（可拆成两个 4 位口，常作联络信号）；</li>
+<li>3 种工作方式：方式 0（基本 I/O）、方式 1（选通 I/O）、方式 2（双向选通，仅 PA）；</li>
+<li>控制信号：<code>CS#</code>、<code>A1 A0</code>、<code>RD#</code>、<code>WR#</code>、<code>RESET</code>；</li>
+<li><strong>复位后三个端口全部为方式 0 输入</strong>——这条决定了&quot;不写方式字就一定不亮灯&quot;。</li>
+</ul>
+<h3 id="sec-3">2. 端口与接线（图 3-1-3、图 3-1-4）</h3>
+<p>端口：PA=0640H、PB=0642H、PC=0644H、控制口=0646H。</p>
+<h3 id="sec-4">3. 方式控制字 90H</h3>
+<div class="table-wrapper"><table><thead><tr><th>位</th><th>值</th><th>含义</th></tr></thead><tbody><tr><td>D7</td><td>1</td><td>方式控制字标志（0 则是 C 口置位/复位字）</td></tr><tr><td>D6 D5</td><td>00</td><td>A 组方式 0</td></tr><tr><td>D4</td><td>1</td><td><strong>PA 输入</strong>（读开关）</td></tr><tr><td>D3</td><td>0</td><td>PC7~PC4 输出</td></tr><tr><td>D2</td><td>0</td><td>B 组方式 0</td></tr><tr><td>D1</td><td>0</td><td><strong>PB 输出</strong>（送数据灯）</td></tr><tr><td>D0</td><td>0</td><td>PC3~PC0 输出</td></tr></tbody></table></div>
+<p><code>90H = 1001 0000B</code>。若 PA 要输出、PB 要输入则是 <code>82H</code>；三个口全输出是 <code>80H</code>；PA 输入 + PB 输出 + PC 输入是 <code>9BH</code>。</p>
+<h4>深度理解补充</h4>
+<p><strong>① 总线上的 0646H 是怎么&quot;传到&quot; 8255 的？</strong>（曾反复追问）</p>
+<p>写了 <code>MOV DX,0646H / OUT DX,AL</code>，这串数字并不是&quot;直接进入 8255&quot;，而是走了一条完整的总线链路：</p>
+<pre><code>CPU 把 0646H 放上地址总线 → 地址译码器认出落在 IOY1(0640H~067FH) 段
+  → 译码器拉低 IOY1 这根线 → 这根线接到 8255 的 CS#（片选）
+  → 8255 被选中，开始&quot;听&quot;总线
+  → 8255 只看 XA1、XA2 两根地址（接芯片内部 A0、A1）来选寄存器
+  → XD0~XD7 送上数据 AL，WR# 有效 → 写入控制口</code></pre>
+<p>要点：<strong>IOY1 只负责&quot;选中哪块芯片&quot;，8255 内部 4 个端口靠 XA1/XA2 区分</strong>，所以四个端口地址是 <code>0640/0642/0644/0646</code>（间隔 2，因为 A0 接的是 XA1 而非 XA0）。写 0646H 时 XA1XA2=11 → 选中控制口。</p>
+<h2 id="sec-5">实验二 存储器扩展实验</h2>
+<h3 id="sec-6">1. 器件介绍：6264 SRAM</h3>
+<ul>
+<li>6264：8K×8 位静态 RAM，无需刷新，+5V；</li>
+<li>实验箱用<strong>两片 6264 组成 8K×16 位</strong>（16 字节宽），共 16KB；</li>
+<li>8086/386EX 的外部数据总线 16 位，存储器分<strong>奇体/偶体</strong>，由 <code>BHE#</code>（奇字节，高 8 位）和 <code>BLE#</code>（偶字节，低 8 位）选通；</li>
+<li><strong>规则字</strong>：从偶地址开始存放的字，一个总线周期内 <code>BHE#</code>、<code>BLE#</code> 同时有效；</li>
+</ul>
+<p><strong>非规则字</strong>：从奇地址开始，需要两个总线周期（先奇字节后偶字节）。</p>
+<h3 id="sec-7">2. 地址与接线</h3>
+<ul>
+<li>片选 <code>MY0</code>，地址空间从 <code>8000:0000H</code> 开始（讲义图 3-2-3、3-2-4）；</li>
+<li><strong>没有控制字</strong>，纯内存读写，程序只负责&quot;往某个地址写字&quot;。</li>
+</ul>
+<h3 id="sec-8">3. 编程思路</h3>
+<pre><code>DS = 8000H（扩展段基址）
+BX = 0（偶地址）、AX = 0000H、CX = 16
+        ↓
+循环 16 次：MOV [BX],AX   ← 一次写 16 位（规则字）
+            ADD BX,2      ← 下一个偶地址
+            INC AX        ← 数据 0000H→000FH
+        ↓
+    JMP $ （停住，用 Memory 区查 8000:0000H）</code></pre>
+<h3 id="sec-9">4. 完整代码</h3>
+<pre><code>;========== 实验二 存储器扩展：按规则字写 8000:0000H ==========
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+
+START:                ; 程序入口
+    MOV AX,8000H        ; 扩展 SRAM 段基址
+    MOV DS,AX        ; DS=8000H，目标 8000:0000H 起
+
+    MOV BX,0        ; 偏移从 0 开始（偶地址）
+    MOV AX,0        ; 待写数据 0000H~000FH
+    MOV CX,16        ; 共写 16 个字
+
+WRITE:                ; 写循环标号
+    MOV [BX],AX        ; ★ 字写：一个总线周期同时选通奇体+偶体
+    ADD BX,2        ; 偏移 +2，指向下一个偶地址
+    INC AX            ; 数据 +1
+    LOOP WRITE        ; CX 减 1，未写完继续
+
+DONE:                ; 写完毕
+    JMP DONE        ; 原地停机，防止程序跑飞
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-10">5. 讲解</h3>
+<ul>
+<li><code>MOV [BX],AX</code> 是 16 位传送，CPU 才会拉低 <code>BHE#</code> 和 <code>BLE#</code>；若写成 <code>MOV [BX],AL</code> 就退化成字节写，看不到规则字时序。</li>
+<li><code>ADD BX,2</code> 保证每个字都从偶地址开始，否则变成非规则字（两个周期），与图 3-2-5/3-2-6 的时序对不上。</li>
+<li>低字节在前：写 0001H 到 8000:0002H，内存里是 <code>01 00</code>。</li>
+</ul>
+<h3 id="sec-11">6. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> <code>DS</code> 忘了改成 8000H，结果写进了程序自己的数据段（现象：内存区看不到变化）。</li>
+<li class="ol-item"><strong>2.</strong> 用字节写、或 <code>BX</code> 每次只加 1，导致数据&quot;错位&quot;（0000 0100 0200…）。</li>
+<li class="ol-item"><strong>3.</strong> 用 <code>REP MOVSW</code> 时没设 <code>ES</code>（串操作的目的段在 ES），漏设就写到别处。</li>
+</ul>
+<h2 id="sec-12">实验三 8259 中断优先级实验</h2>
+<h3 id="sec-13">1. 芯片介绍：8259A</h3>
+<ul>
+<li>可编程中断控制器，8 级中断请求（IR0~IR7），可级联到 64 级；</li>
+<li>只开放 <strong>IR6、IR7</strong> 给实验用，<strong>IR4 由系统保留（本门课不用）</strong>；</li>
+<li>优先级：全嵌套方式下 IR0 最高、IR7 最低；</li>
+<li>中断类型号 = ICW2 基址 + IR 号，<strong>向量地址 = 类型号 × 4</strong>。</li>
+</ul>
+<h3 id="sec-14">2. 端口与中断向量</h3>
+<div class="table-wrapper"><table><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>主片端口</td><td>20H（ICW1/OCW2/OCW3）、21H（ICW2~ICW4、OCW1）</td></tr><tr><td>ICW2 基址</td><td>08H</td></tr><tr><td>IR6 类型号 / 向量地址</td><td>0EH / 0038H~003BH</td></tr><tr><td>IR7 类型号 / 向量地址</td><td>0FH / 003CH~003FH</td></tr></tbody></table></div>
+<h3 id="sec-15">3. 初始化控制字</h3>
+<div class="table-wrapper"><table><thead><tr><th>命令字</th><th>值</th><th>位含义</th></tr></thead><tbody><tr><td>ICW1</td><td>11H = 0001 0001</td><td>D4=1 标志位；D3=0 边沿触发；D1=0 <strong>级联</strong>；D0=1 需要 ICW4</td></tr><tr><td>ICW2</td><td>08H</td><td>中断类型号基址 08H</td></tr><tr><td>ICW3</td><td>04H</td><td>主片：<strong>从片挂在 IR2</strong>（<code>1</code> 的位置）</td></tr><tr><td>ICW4</td><td>01H / 03H</td><td>01H：8086 模式、普通 EOI；03H：再加 AEOI=1 自动 EOI</td></tr><tr><td>OCW1</td><td>7FH / 2FH</td><td>7FH=只开 IR7；2FH=开 IR4、IR6、IR7</td></tr></tbody></table></div>
+<p><code>OCW1</code> 是<strong>屏蔽字，1=屏蔽</strong>：7FH = 0111 1111 → 只让 IR7 通过；2FH = 0010 1111 → 屏蔽 IR0~IR3、IR5。</p>
+<h3 id="sec-16">4. 编程思路</h3>
+<pre><code>CLI
+填中断向量（0:003CH ← 服务程序偏移，0:003EH ← CS）
+初始化 8259（ICW1→ICW2→ICW3→ICW4→OCW1，顺序不能乱）
+STI
+主程序空转 JMP $
+        ↕ 单脉冲到来
+服务程序：显示字符 / 点亮某组灯 →（普通 EOI 时送 20H）→ IRET</code></pre>
+<h3 id="sec-17">5. 完整代码（内容 1：单中断显示 &#x27;7&#x27;）</h3>
+<pre><code>;========== 实验三(1) KK1+ -&gt; IR7，屏幕输出 &#x27;7&#x27; ==========
+CODE    SEGMENT            ; 代码段（无数据段、堆栈段）
+    ASSUME CS:CODE        ; 只声明 CS
+START:                ; 程序入口
+    CLI            ; 关中断：填向量表期间禁止被打断
+    PUSH DS            ; 保护 DS（下面临时借用）
+    MOV AX,0000H        ; 中断向量表段基址 = 0
+    MOV DS,AX        ; DS 指向向量表段
+    MOV SI,003CH        ; IR7 向量偏移地址（0FH×4）
+    MOV AX,OFFSET MIR7    ; 取服务程序偏移
+    MOV [SI],AX        ; 填偏移到 003CH
+    MOV AX,CS        ; 取段基址
+    MOV SI,003EH        ; IR7 向量段地址
+    MOV [SI],AX        ; 填段基址到 003EH
+    POP DS            ; 恢复 DS
+
+    MOV AL,11H        ; ICW1：边沿、级联、需要 ICW4
+    OUT 20H,AL        ; 写 8259 偶端口
+    MOV AL,08H        ; ICW2：类型基址 08H
+    OUT 21H,AL        ; 写奇端口
+    MOV AL,04H        ; ICW3：从片挂 IR2（不能漏！）
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,01H        ; ICW4：8086 模式、普通 EOI
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,7FH        ; OCW1：7FH 只开放 IR7
+    OUT 21H,AL        ; 写屏蔽字
+    STI            ; 开中断
+MAIN:                ; 主循环
+    JMP MAIN        ; 原地等待中断
+
+MIR7:                ; IR7 中断服务程序
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV AH,02H        ; DOS 功能号 02H = 显示单字符
+    MOV DL,&#x27;7&#x27;        ; 入口参数：字符 7
+    INT 21H            ; 结果区显示 &#x27;7&#x27;
+    MOV AL,20H        ; EOI 命令 20H（普通 EOI 必须送）
+    OUT 20H,AL        ; 通知 8259 中断结束
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-18">6. 完整代码（内容 2：双中断控灯）</h3>
+<pre><code>;========== 实验三(2) KK1+-&gt;IR6 绿灯，KK2+-&gt;IR7 红灯 ==========
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE        ; 只声明 CS
+START:                ; 程序入口
+    CLI            ; 关中断：设置期间禁止被打断
+    PUSH DS            ; 保护 DS
+    MOV AX,0000H        ; 向量表段基址
+    MOV DS,AX        ; DS 指向 0000 段
+
+    MOV AX,OFFSET MIR7    ; 取 IR7 服务程序偏移
+    MOV SI,003CH        ; IR7 向量偏移地址
+    MOV [SI],AX        ; 填偏移
+    MOV AX,CS        ; 取段基址
+    MOV SI,003EH        ; IR7 向量段地址
+    MOV [SI],AX        ; 填段基址
+
+    MOV AX,OFFSET MIR6    ; 取 IR6 服务程序偏移
+    MOV SI,0038H        ; IR6 向量偏移地址
+    MOV [SI],AX        ; 填偏移
+    MOV AX,CS        ; 取段基址
+    MOV SI,003AH        ; IR6 向量段地址
+    MOV [SI],AX        ; 填段基址
+    POP DS            ; 恢复 DS
+
+    MOV DX,0646H        ; DX 指向 8255 控制口
+    MOV AL,90H        ; 方式字：PA 入、PB 出（否则灯不亮）
+    OUT DX,AL        ; 写方式字，初始化 8255
+
+    MOV AL,11H        ; ICW1：边沿、级联、要 ICW4
+    OUT 20H,AL  ; 写 8259 偶端口（ICW1/EOI）
+    MOV AL,08H        ; ICW2：类型基址 08H
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,04H        ; ICW3：从片挂 IR2
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,03H        ; ICW4：8086 模式、自动 EOI
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,2FH        ; OCW1：2FH 开放 IR4/IR6/IR7
+    OUT 21H,AL        ; 写屏蔽字
+    STI            ; 开中断
+
+    MOV DX,0642H        ; DX 指向 PB（数据灯）
+MAIN:                ; 主循环
+    MOV AL,0FFH        ; 数据灯全亮
+    OUT DX,AL        ; 送 PB
+    JMP MAIN        ; 原地循环，等中断改变灯
+
+MIR6:                ; IR6 服务程序（绿灯）
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV DX,0642H        ; DX 指向 PB
+    MOV AL,0F0H        ; 0F0H=1111 0000B：高 4 位亮（绿灯）
+    OUT DX,AL        ; 送灯
+    CALL DELAY        ; 延时保持
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI，无需送 20H）
+
+MIR7:                ; IR7 服务程序（红灯）
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV DX,0642H        ; DX 指向 PB
+    MOV AL,0FH        ; 0FH=0000 1111B：低 4 位亮（红灯）
+    OUT DX,AL        ; 送灯
+    CALL DELAY        ; 延时保持
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI）
+
+DELAY:                ; 软件延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,0FFFFH        ; 循环初值 65535
+D1:    NOP            ; 空操作耗时间
+    LOOP D1            ; CX 减 1，未到 0 继续
+    POP CX            ; 恢复 CX
+    RET            ; 子程序返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-19">7. 讲解</h3>
+<ul>
+<li><strong>ICW 顺序是硬约束</strong>：ICW1 决定后面要不要写 ICW3/ICW4。<code>11H</code> 的 D1=0 表示级联 → 必须写 ICW3；D0=1 → 必须写 ICW4。少写一个，后面所有命令字全部&quot;错位一格&quot;，8259 进入异常状态（我在你的 test3.txt 里发现的就是这个问题）。</li>
+<li><strong>OCW1 忘写 = 中断永远不来</strong>：监控程序上电时把 IR7 屏蔽了，不放开就收不到。</li>
+<li>EOI 与 AEOI 二选一：<code>ICW4=03H</code> 用自动 EOI，服务程序里不要再写 <code>OUT 20H,20H</code>；<code>ICW4=01H</code> 则必须手工送 EOI，否则同类中断只响应一次。</li>
+<li>显示字符用 <code>INT 21H, AH=02H, DL=字符</code>（讲义表 2-9），不是 <code>INT 10H</code>。</li>
+</ul>
+<h4>深度理解补充</h4>
+<p><strong>① ICW 里哪些是本门课的&quot;固定值&quot;，哪些会变？</strong>（曾追问&quot;设置都一样吗&quot;）</p>
+<div class="table-wrapper"><table><thead><tr><th>命令字</th><th>值</th><th>性质</th></tr></thead><tbody><tr><td>ICW1</td><td>11H</td><td><strong>固定</strong>：边沿、级联、要 ICW4</td></tr><tr><td>ICW2</td><td>08H</td><td><strong>固定</strong>：类型号基址</td></tr><tr><td>ICW3</td><td>04H</td><td><strong>固定</strong>：从片挂 IR2</td></tr><tr><td>ICW4</td><td>01H / 03H</td><td><strong>变化</strong>：普通 EOI / 自动 EOI</td></tr><tr><td>OCW1</td><td>7FH / 2FH / 6FH</td><td><strong>变化</strong>：随&quot;开放哪些 IR&quot;而改</td></tr><tr><td>OCW2=20H</td><td>—</td><td><strong>仅普通 EOI</strong> 的服务程序里送</td></tr></tbody></table></div>
+<p>所以门课后半段写中断程序时，<strong>前 3 个 ICW 可以直接背下来照抄</strong>，真正要想的只有&quot;用哪种 EOI&quot;和&quot;开哪几个 IR&quot;。</p>
+<p><strong>② OCW1 是屏蔽字，&quot;写 1 屏蔽、写 0 开放&quot;</strong></p>
+<p><code>7FH = 0111 1111B</code> → 只有 bit7=0 → 只开 IR7；<code>2FH = 0010 1111B</code> → bit4/bit6/bit7=0 → 开 IR4、IR6、IR7。写 OCW1 时脑中要把&quot;0&quot;读成&quot;放行&quot;。（曾问&quot;这门课只用 OCW1 对吧&quot;——对，初始化后唯一还会动态写的操作字就是 OCW1；OCW2 只在普通 EOI 的服务程序末尾出现。）</p>
+<p><strong>③ 自动 EOI vs 普通 EOI——为什么&quot;这个实验要手动/能不能自动&quot;</strong></p>
+<ul>
+<li><strong>普通 EOI（ICW4=01H）</strong>：CPU 必须在服务程序末尾送 <code>MOV AL,20H / OUT 20H,AL</code> 通知 8259&quot;我处理完了&quot;，否则 ISR 位不清，同类中断只进一次。</li>
+<li><strong>自动 EOI（ICW4=03H）</strong>：8259 在中断响应时自动清 ISR 位，服务程序<strong>不能</strong>再送 20H（重复结束中断会出错）。</li>
+<li>可以在自动 EOI 模式，但要注意它会在服务程序<strong>刚进入时就清 ISR</strong>，因此同级中断可以嵌套进来；简单程序无妨，复杂逻辑建议用普通 EOI 更可控。</li>
+</ul>
+<p><strong>④ IR7 向量填写为什么是模板；MIR6/MIR7 固定的好处</strong></p>
+<pre><code>MOV AX,OFFSET MIR7   ; 取服务程序入口偏移地址
+MOV SI,003CH         ; IR7 向量偏移 = 类型号 0FH × 4 = 003CH
+MOV [SI],AX          ; 偏移写入 003CH（低字）
+MOV AX,CS            ; 取服务程序入口段基址
+MOV SI,003EH         ; IR7 向量段地址 = 003CH + 2 = 003EH
+MOV [SI],AX          ; 段基址写入 003EH（高字）</code></pre>
+<p>只要中断标号固定叫 <code>MIR6</code>/<code>MIR7</code>，这段就是模板：IR7→003CH/003EH，IR6→0038H/003AH，<strong>永远不变</strong>。也可把 <code>DS:SI</code> 换成 <code>ES:DI</code>（<code>MOV ES:[DI],AX</code>），好处是不用 PUSH/POP DS。</p>
+<p><strong>⑤ RET 与 IRET 不能混</strong>（曾要求讲解 ISR 末尾 IRET）</p>
+<p>中断服务必须用 <code>IRET</code>：它弹出 IP、CS <strong>和 FLAGS</strong> 三个字，恢复断点标志；普通 <code>RET</code> 只弹返回地址，用在中断里会留下 FLAGS 在栈上 → 栈失衡、程序跑飞。这也是易错点 4 的深层原因。</p>
+<p><strong>⑥ <code>MOV AH,02H / MOV DL,&#x27;7&#x27; / INT 21H</code> 是固定模板</strong></p>
+<p>AH=02H、INT 21H 固定（DOS 显示单字符功能），只有 DL 可变（显示 M 就写 &#x27;M&#x27;）。完整讲解见附录 D 标记 #2。</p>
+<h2 id="sec-20">实验四 A/D 转换实验</h2>
+<h3 id="sec-21">1. 芯片介绍：ADC0809</h3>
+<ul>
+<li>8 位逐次逼近型 A/D，8 通道模拟多路开关（IN0~IN7），单 +5V；</li>
+<li>输入范围 0~5V，分辨率 8 位（1LSB ≈ 19.5mV）；</li>
+<li>转换时间取决于时钟（典型 640kHz 时约 100µs）；时钟范围 10kHz~1280kHz；</li>
+<li>关键引脚：<code>START</code>（启动）、<code>ALE</code>（地址锁存）、<code>EOC</code>（转换结束）、<code>OE</code>（输出使能）、<code>ADD A/B/C</code>（通道选择）。</li>
+</ul>
+<h3 id="sec-22">2. 接线与&quot;地址即命令&quot;（图 3-4-2、图 3-4-3）</h3>
+<div class="table-wrapper"><table><thead><tr><th>单元引脚</th><th>接到</th></tr></thead><tbody><tr><td>CS#</td><td>IOY0（0600H）</td></tr><tr><td>WR#</td><td>IOW#</td></tr><tr><td>RD#</td><td>IOR#</td></tr><tr><td>CLK</td><td>系统时钟</td></tr><tr><td>D0~D7</td><td>系统数据总线</td></tr><tr><td>IN0</td><td>ADJ 电位器（0~5V）</td></tr><tr><td>ADD A/B/C</td><td>接地（选 IN0）</td></tr></tbody></table></div>
+<p>单元内部用 74LS02（或非门）把 <code>CS#</code>、<code>IOW#</code>、<code>IOR#</code> 组合成 <code>START/ALE/OE</code>，所以：</p>
+<ul>
+<li><strong>写 0600H</strong> → 产生 START + ALE 脉冲 → 启动一次转换（写入的值无关紧要）；</li>
+<li><strong>读 0600H</strong> → OE 有效 → 读回 8 位结果。</li>
+</ul>
+<p><strong>实验四不需要 8255，也没有控制字</strong>——这是最容易搞错的地方（你的 test4.txt 就多写了 0646H←80H）。</p>
+<h3 id="sec-23">3. 编程思路</h3>
+<pre><code>DX = 0600H
+        ↓
+写 0600H（启动转换）
+        ↓
+软件延时（等 EOC，&gt;100µs）
+        ↓
+读 0600H → 存入 VALUE（变量监视）
+        ↓
+循环</code></pre>
+<h3 id="sec-24">4. 完整代码</h3>
+<pre><code>;========== 实验四 A/D 转换：结果存入 VALUE，变量区监视 ==========
+PUBLIC VALUE            ; 声明 VALUE 为公共符号，供联机软件变量监视
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+DATA    SEGMENT            ; 数据段
+    VALUE    DB 00H        ; 1 字节变量，存 8 位 A/D 结果
+DATA    ENDS  ; DATA 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; DS 指向 DATA，才能访问 VALUE
+    MOV DX,0600H        ; A/D 单元端口（CS←IOY0）
+
+MAIN:                ; 采样循环
+    MOV AL,00H        ; 写入值无意义，写 00H 仅为可读性
+    OUT DX,AL        ; 写 = 启动转换（IOW# 组合出 START/ALE）
+    MOV CX,0FFFFH        ; 延时初值：约 0.25s，远超 100µs 转换时间
+DELAY:                ; 延时循环标号
+    LOOP DELAY        ; 等转换结束（CX 减到 0）
+    IN AL,DX        ; 读 = 取结果（IOR# 组合出 OE）
+    MOV VALUE,AL        ; 结果存变量，供监视窗口观察
+    JMP MAIN        ; 继续下一轮采样
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-25">5. 讲解</h3>
+<ul>
+<li><code>PUBLIC VALUE</code> + 变量监视，是讲义推荐的观察方法：把 VALUE 加入监视窗口，运行到断点看数值。</li>
+<li>为什么必须延时：ADC0809 转换是&quot;异步&quot;的。不延时直接读，读到的是上一次的结果（甚至随机值）。</li>
+<li>想更严谨可查 EOC：本单元 EOC 引到单元端子上，若把它接到某输入位，可用&quot;查询 EOC 上升沿&quot;代替固定延时。</li>
+</ul>
+<h4>深度理解补充</h4>
+<p><strong>① ADC0809 每个接口的含义</strong>（曾要求逐个讲清）</p>
+<div class="table-wrapper"><table><thead><tr><th>接口</th><th>含义</th></tr></thead><tbody><tr><td>IN0~IN7</td><td>8 路模拟输入，本实验只接 IN0（ADJ 电位器）</td></tr><tr><td>ADDA/B/C</td><td>3 位通道号，<strong>A 最低位、C 最高位</strong>，000 选 IN0；本实验接地</td></tr><tr><td>ALE</td><td>地址锁存允许，上升沿把 A/B/C 锁存进内部</td></tr><tr><td>START</td><td>启动转换，上升沿开始 A/D</td></tr><tr><td>EOC</td><td>转换结束信号，转换中低、完成自动变高</td></tr><tr><td>OE</td><td>输出允许，高电平才把结果送到 D0~D7</td></tr><tr><td>CLOCK</td><td>工作时钟，典型 640kHz，一次转换 64 个周期约 100µs</td></tr><tr><td>D0~D7</td><td>8 位三态数字输出</td></tr><tr><td>Vref(+)/(-)</td><td>参考电压，5V/0V 时 0~~5V ↔ 00H~~FFH</td></tr></tbody></table></div>
+<p><strong>② 完整转换时序（把四根控制线串起来）</strong></p>
+<pre><code>① 送通道号 ADDA/B/C（本实验硬件接地=000）
+② ALE↑ 锁存通道  ┐ 实验箱里由&quot;写 0600H&quot;一次产生
+③ START↑ 启动转换 ┘ → EOC 自动变低
+④ 等 EOC 变高（本实验用软件延时代替）
+⑤ OE↑（由&quot;读 0600H&quot;产生）→ IN AL,DX 取回结果</code></pre>
+<p>口诀：<strong>写即启动、读即取数</strong>——因为单元内 74LS02 把 CS 和 WR/RD 组合成了 START/ALE/OE。</p>
+<p><strong>③ 换算关系</strong>：$V_{in}=\dfrac{\text{数字量}}{256}\times 5V$。读到 80H(128) → 2.5V。分辨率 5V/256 ≈ 19.5mV。</p>
+<h3 id="sec-26">6. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> 以为要初始化 8255（多写 0646H），结果把 8255 端口设成输出，与开关冲突。</li>
+<li class="ol-item"><strong>2.</strong> 读之前不延时 → 数据滞后一个采样，转电位器时数值&quot;迟钝&quot;。</li>
+<li class="ol-item"><strong>3.</strong> CS 接成 IOY1 却按 0600H 访问 → 读回全 FF。</li>
+<li class="ol-item"><strong>4.</strong> 把启动值当&quot;通道号&quot;：通道由 ADD A/B/C 硬件决定，不是写入值。</li>
+</ul>
+<h2 id="sec-27">实验五 D/A 转换实验</h2>
+<h3 id="sec-28">1. 芯片介绍：TLC7528</h3>
+<ul>
+<li>双路 8 位<strong>电压输出型</strong> D/A（电流输出 + 内部电阻，单元外加运放转电压）；</li>
+<li>8 位并行数据，单 +5V~+15V，线性误差 1/2LSB，建立时间 100ns；</li>
+<li>引脚：<code>D0~D7</code>、<code>CS#</code>、<code>WR#</code>、<code>OUTA/OUTB</code>、<code>RFBA/RFBB</code>；</li>
+<li>单元里 <code>CS#</code> 接 IOY0、<code>WR#</code> 接 IOW#，所以<strong>写 0600H 就把数据锁存并输出</strong>，无需控制字、无需初始化。</li>
+</ul>
+<p>D/A 输入码 n（0~255）对应输出电压：<code>VOUT ≈ n/256 × VREF</code>。</p>
+<h3 id="sec-29">2. 编程思路（四种波形 + 参数）</h3>
+<pre><code>PERIODS = 周期数（可改）
+STEPS   = 阶梯数（可改），STEP = 255 / STEPS
+        ↓
+MAIN: 调 SAW（锯齿）→ SQU（矩形）→ TRI（三角）→ STA（阶梯）→ 循环
+每个波形内部：OUT 0600H 输出一个码 → 延时 → 改码 → 下一个点</code></pre>
+<p>波形生成要点：</p>
+<div class="table-wrapper"><table><thead><tr><th>波形</th><th>码值变化</th><th>每点延时</th></tr></thead><tbody><tr><td>锯齿</td><td>00H→FFH 递增，归零</td><td>短</td></tr><tr><td>矩形</td><td>00H 保持半周期，FFH 保持半周期</td><td>长</td></tr><tr><td>三角</td><td>00H→FFH 递增，FFH→00H 递减</td><td>短</td></tr><tr><td>阶梯</td><td>每级加 STEP，保持，最后补 FFH</td><td>长</td></tr></tbody></table></div>
+<h3 id="sec-30">3. 完整代码</h3>
+<pre><code>;========== 实验五 D/A：锯齿/矩形/三角/阶梯 循环输出 ==========
+SSTACK    SEGMENT STACK        ; 堆栈段：为 PUSH/POP、CALL 提供栈空间
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+DATA    SEGMENT            ; 数据段
+    PERIODS    DB 3        ; 每种波形的周期数
+    STEPS    DB 6        ; 阶梯波阶梯数
+    STEP    DB 00H        ; 步长 = 255/STEPS，启动时算出
+DATA    ENDS  ; DATA 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+PORT_DA    EQU 0600H        ; D/A 端口地址（CS←IOY0）
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; DS 指向 DATA
+    MOV AX,00FFH        ; 被除数 255
+    MOV BL,STEPS        ; 除数 = 阶梯数
+    DIV BL            ; AL = 255/STEPS，得步长
+    MOV STEP,AL        ; 保存步长供阶梯波使用
+
+MAIN:                ; 主循环：依次输出四种波形
+    CALL SAW        ; 锯齿波
+    CALL SQU        ; 矩形波
+    CALL TRI        ; 三角波
+    CALL STA        ; 阶梯波
+    JMP MAIN        ; 循环往复
+
+SAW    PROC            ; 锯齿波：00H 逐点 +1 升到 FFH
+    MOV CL,PERIODS        ; CL = 周期计数
+SAW1:                ; 每个周期起点
+    MOV AL,00H  ; AL ← 00H
+SAW2:                ; 逐点输出
+    MOV DX,PORT_DA  ; DX ← D/A 端口
+    OUT DX,AL        ; 送当前值到 DAC
+    CALL SHORT_DELAY    ; 该点保持时间
+    CMP AL,0FFH  ; 是否到 FFH
+    JE SAW3            ; 到顶，结束本周期
+    INC AL            ; 数值 +1
+    JMP SAW2  ; 转 SAW2 继续
+SAW3:                ; 周期结束
+    DEC CL            ; 周期数 -1
+    JNZ SAW1        ; 还有周期则重来
+    RET  ; 子程序返回
+SAW    ENDP  ; 子程序 SAW 结束
+
+SQU    PROC            ; 矩形波：00H/FFH 交替保持
+    MOV CL,PERIODS        ; CL = 周期计数
+SQU1:                ; 一个高低周期
+    MOV DX,PORT_DA  ; DX ← D/A 端口
+    MOV AL,00H  ; AL ← 00H
+    OUT DX,AL        ; 输出低电平
+    CALL LONG_DELAY        ; 低电平保持
+    MOV AL,0FFH  ; AL ← FFH
+    OUT DX,AL        ; 输出高电平
+    CALL LONG_DELAY        ; 高电平保持
+    DEC CL            ; 周期数 -1
+    JNZ SQU1        ; 还有周期则继续
+    RET  ; 子程序返回
+SQU    ENDP  ; 子程序 SQU 结束
+
+TRI    PROC            ; 三角波：00H→FFH→00H
+    MOV CL,PERIODS        ; CL = 周期计数
+TRI1:                ; 每周期起点
+    MOV AL,00H  ; AL ← 00H
+TRI2:                ; 上升段
+    MOV DX,PORT_DA  ; DX ← D/A 端口
+    OUT DX,AL  ; 把 AL 输出到端口
+    CALL SHORT_DELAY  ; 调用短延时
+    CMP AL,0FFH  ; 是否到 FFH
+    JE TRI3            ; 升到顶，转下降段
+    INC AL  ; AL +1
+    JMP TRI2  ; 转 TRI2 继续
+TRI3:                ; 下降段起点
+    MOV AL,0FEH        ; 从 FEH 起，跳过重复的 FFH 顶点
+TRI4:                ; 逐点下降
+    MOV DX,PORT_DA  ; DX ← D/A 端口
+    OUT DX,AL  ; 把 AL 输出到端口
+    CALL SHORT_DELAY  ; 调用短延时
+    CMP AL,00H  ; 是否为 0
+    JE TRI5            ; 降到底，结束本周期
+    DEC AL  ; AL -1
+    JMP TRI4  ; 转 TRI4 继续
+TRI5:                ; 周期结束
+    DEC CL  ; CL -1
+    JNZ TRI1        ; 还有周期则重来
+    RET  ; 子程序返回
+TRI    ENDP  ; 子程序 TRI 结束
+
+STA    PROC            ; 阶梯波：每级加 STEP，共 STEPS 级
+    MOV CL,PERIODS        ; CL = 周期计数
+STA1:                ; 每周期起点
+    MOV AL,00H  ; AL ← 00H
+    MOV BL,STEPS        ; BL = 剩余阶梯数
+    OUT DX,AL        ;  DX 此时仍为 PORT_DA，输出起点 0
+    CALL LONG_DELAY  ; 调用长延时
+STA2:                ; 逐级输出
+    MOV DX,PORT_DA  ; DX ← D/A 端口
+    OUT DX,AL        ; 输出当前台阶
+    CALL LONG_DELAY        ; 台阶保持
+    ADD AL,STEP        ; 加一个步长
+    CMP AL,0FFH  ; 是否到 FFH
+    JAE STA3        ; 到/超满幅，去补最后一级
+    DEC BL            ; 剩余台阶 -1
+    JNZ STA2        ; 还有台阶继续
+STA3:                ; 补满幅封顶
+    MOV AL,0FFH  ; AL ← FFH
+    MOV DX,PORT_DA  ; DX ← D/A 端口
+    OUT DX,AL        ; 输出满幅
+    CALL LONG_DELAY  ; 调用长延时
+    DEC CL            ; 周期数 -1
+    JNZ STA1        ; 还有周期则重来
+    RET  ; 子程序返回
+STA    ENDP  ; 子程序 STA 结束
+
+SHORT_DELAY    PROC        ; 短延时（锯齿/三角逐点用）
+    PUSH CX            ; 保护 CX（调用者用 CL 计数）
+    MOV CX,0100H        ; 循环初值
+SD1:    LOOP SD1        ; 空转延时
+    POP CX            ; 恢复 CX
+    RET  ; 子程序返回
+SHORT_DELAY    ENDP  ; 子程序 SHORT_DELAY 结束
+
+LONG_DELAY    PROC        ; 长延时（矩形/阶梯电平保持用）
+    PUSH CX            ; 保护 CX
+    MOV CX,0FFFFH        ; 循环初值
+LD1:    LOOP LD1        ; 空转延时
+    POP CX            ; 恢复 CX
+    RET  ; 子程序返回
+LONG_DELAY    ENDP  ; 子程序 LONG_DELAY 结束
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-31">4. 讲解</h3>
+<ul>
+<li><strong>波形的&quot;形状&quot;由码值序列决定，频率由延时决定</strong>：锯齿/三角每点延时短（阶梯密），矩形/阶梯每点延时长（台阶看得清）。</li>
+<li>三角波下降段从 <code>0FEH</code> 起，避免顶点 <code>FFH</code> 输出两次（否则示波器上顶点会&quot;胖&quot;一点）。</li>
+<li>阶梯波用 <code>AL</code> 判断上限（<code>CMP AL,0FFH / JAE</code>），不能用 <code>AX</code>：<code>ADD AX,BX</code> 后 AX 可能超过 FFH，而 <code>OUT DX,AL</code> 只取低 8 位，会出现&quot;突然掉回低电平&quot;的尖峰。</li>
+<li>所有延时子程序都 <code>PUSH CX / POP CX</code>，这样调用者可以把 CX 当循环计数器（<code>MOV CL,PERIODS</code>）而不被破坏。</li>
+<li>参数化：改 <code>PERIODS</code> 改周期数，改 <code>STEPS</code> 改阶梯数，符合讲义&quot;可通过参数设置&quot;的要求。</li>
+</ul>
+<h4>深度理解补充</h4>
+<p><strong>① 数据流动全过程：从 AL 到屏幕波形</strong>（曾要求讲清数据流向）</p>
+<pre><code>① 数据源：立即数/INC AL/ADD AL,STEP 算出数值
+② CPU：AL 寄存器装载这个值
+③ OUT DX,AL（DX=0600H）：数据上总线，IOW# 有效
+④ TLC7528 锁存并转成模拟电压：Vout = AL/255 × 5V
+⑤ DAC 的 OUT 接回辅助 A/D 单元 IN0
+⑥ PC 软件示波器反复对 IN0 做 A/D，采回数字量 → 画成曲线</code></pre>
+<p><strong>关键认知</strong>：程序里<strong>没有读模拟量的语句</strong>（曾疑惑&quot;没看出 CPU 读模拟量&quot;）——因为<strong>产生波形（下位机 D/A）和显示波形（上位机软件示波器）是两个角色</strong>。你的程序只管&quot;喂&quot;DAC，读回和画图由 PC 软件完成。类比信号发生器与示波器是两台独立仪器。</p>
+<p><strong>② 四种波形的本质：只是 AL 数值序列不同</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>波形</th><th>AL 序列</th><th>实现</th></tr></thead><tbody><tr><td>锯齿</td><td>0,1,2…255 → 骤回0</td><td><code>INC AL</code> 到 FFH</td></tr><tr><td>矩形</td><td>00H 保持 / FFH 保持</td><td>两个固定值 + 长延时</td></tr><tr><td>三角</td><td>0→255→0</td><td>先 <code>INC</code> 后 <code>DEC</code>（下降从 FEH 起避免顶点重复）</td></tr><tr><td>阶梯</td><td>0,STEP,2×STEP…</td><td><code>ADD AL,STEP</code></td></tr></tbody></table></div>
+<p><strong>③ 为什么必须 PUSH/POP CX；CALL 延时放 POP 之前</strong></p>
+<p>调用者用 <code>CL=PERIODS</code> 计周期，延时子程序若直接改 CX 会毁掉计数器，故必须保护。而 <code>CALL DELAY</code> 要放在 <code>POP</code> 之前——恢复现场是返回前的最后一件事（曾问&quot;能否放 POP 之后&quot;，能跑但顺序不合理、鲁棒性差）。</p>
+<p><strong>④ LOOP 前 CX 初值必须在循环外</strong>（曾检查 JUCHI 踩坑）</p>
+<p><code>MOV CX,0FFFFH</code> 若写在延时标号下面，<code>LOOP</code> 跳回时会重装 CX → 死循环。初值只能写一次，放在标号外。</p>
+<h3 id="sec-32">5. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> <strong>DS 设成 0000H</strong>（为了填中断向量）后忘了恢复 → <code>CMP WAVE,xx</code> 读到的是中断向量表，<code>INC WAVE</code> 直接改坏系统向量（你 test5.txt 的致命错误）。</li>
+<li class="ol-item"><strong>2.</strong> <code>LOOP</code> 前 CX 没赋初值（初值写在 <code>JMP</code> 之后的死代码里）。</li>
+<li class="ol-item"><strong>3.</strong> 各波形段之间没有 <code>RET</code>/跳回 MAIN，出现&quot;三角波后面必跟阶梯波&quot;的穿透现象。</li>
+<li class="ol-item"><strong>4.</strong> 延时太短看不到波形（示波器扫不出来），太长则像一个点一个点跳。</li>
+</ul>
+<h2 id="sec-33">实验六 8254 定时/计数器实验</h2>
+<h3 id="sec-34">1. 芯片介绍：8254</h3>
+<ul>
+<li>3 个独立 16 位<strong>减法</strong>计数器（C0/C1/C2），6 种工作方式，二进制/BCD 计数，最高计数频率 10MHz；</li>
+<li>与 8253 兼容，多了读回命令；</li>
+<li>计数初值公式：<code>n = fCLK / fOUT</code>（n 为初值，fOUT 为输出频率）；</li>
+<li>方式 3（方波发生器）最常用：输出对称方波，周期 = n × TCLK。</li>
+</ul>
+<p>各方式速记：</p>
+<div class="table-wrapper"><table><thead><tr><th>方式</th><th>名称</th><th>特点</th></tr></thead><tbody><tr><td>0</td><td>计数结束产生正跃变</td><td>计数到 0 时 OUT 变高，可作&quot;定时到&quot;信号</td></tr><tr><td>1</td><td>硬件可重触发单稳</td><td>GATE 上升沿触发，输出一个负脉冲</td></tr><tr><td>2</td><td>频率发生器</td><td>周期性输出负脉冲，自动重装</td></tr><tr><td>3</td><td>方波发生器</td><td>输出对称方波（本实验用）</td></tr><tr><td>4</td><td>软件触发选通</td><td>写初值后输出一个负脉冲</td></tr><tr><td>5</td><td>硬件触发选通</td><td>GATE 触发后输出一个负脉冲</td></tr></tbody></table></div>
+<h3 id="sec-35">2. 端口与接线</h3>
+<div class="table-wrapper"><table><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>8254 端口（CS&lt;-IOY0）</td><td>C0 0600H、C1 0602H、C2 0604H、控制字 0606H</td></tr><tr><td>计数实验（图 3-6-3）</td><td>CLK0 ← KK1+，GATE0 内部上拉 +5V，OUT0 → IR7</td></tr><tr><td>定时实验（图 3-6-4）</td><td>CLK0 ← 系统 1.8432MHz，OUT0 → CLK1，OUT1 → 示波器</td></tr></tbody></table></div>
+<h3 id="sec-36">3. 控制字</h3>
+<div class="table-wrapper"><table><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td>8254 方式控制字格式：\`SC1 SC0</td><td>RW1 RW0</td><td>M2 M1 M0</td><td>BCD\`</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>用途</th><th>值</th><th>二进制</th><th>说明</th></tr></thead><tbody><tr><td>C0、方式 3、先低后高</td><td>36H</td><td>00 11 011 0</td><td>定时实验第一级</td></tr><tr><td>C0、方式 3、<strong>只写低 8 位</strong></td><td>16H</td><td>00 01 011 0</td><td>计数实验（初值 5 很小）</td></tr><tr><td>C1、方式 3、先低后高</td><td>76H</td><td>01 11 011 0</td><td>定时实验第二级</td></tr></tbody></table></div>
+<h3 id="sec-37">4. 编程思路</h3>
+<p><strong>内容 1（计数中断）</strong>：<code>KK1+</code> 每按 5 次 → OUT0 完成一个周期 → 产生边沿 → IR7 中断 → 显示 <code>&#x27;M&#x27;</code>。</p>
+<pre><code>CLI → 填 IR7 向量 → 8259 初始化 → 8254 C0 方式3 初值5 → STI → JMP $
+中断：显示 &#x27;M&#x27; → IRET（ICW4=03H 自动 EOI）</code></pre>
+<p><strong>内容 2（1s 方波）</strong>：必须两级级联。</p>
+<pre><code>1.8432MHz ──CLK0→ [C0 / 18432] ──OUT0→ CLK1 ──[C1 / 100] ──OUT1→ 1Hz 方波
+                = 100Hz                              = 1Hz（周期 1s）</code></pre>
+<h3 id="sec-38">5. 完整代码（内容 1：计数中断）</h3>
+<pre><code>;========== 实验六(1) 按 KK1+ 五次 -&gt; 中断显示 &#x27;M&#x27; ==========
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+START:                ; 程序入口
+    CLI            ; 关中断：设置向量和芯片时禁止被打断
+    MOV AX,0000H        ; 中断向量表段基址 = 0
+    MOV ES,AX        ; ES 指向向量表段（不破坏 DS）
+    MOV DI,003CH        ; IR7 向量偏移地址（类型 0FH×4）
+    MOV AX,OFFSET MIR7    ; 取服务程序偏移地址
+    MOV ES:[DI],AX        ; 填偏移到 003CH
+    MOV AX,CS        ; 取服务程序段基址
+    MOV ES:[DI+2],AX    ; 填段基址到 003EH
+
+    MOV AL,11H        ; ICW1：边沿触发、级联、需要 ICW4
+    OUT 20H,AL        ; 写 8259 偶端口
+    MOV AL,08H        ; ICW2：中断类型基址 08H
+    OUT 21H,AL        ; 写奇端口
+    MOV AL,04H        ; ICW3：主片 IR2 接从片
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,03H        ; ICW4：8086 模式、自动 EOI（AEOI=1）
+    OUT 21H,AL  ; 写 8259 奇端口（ICW/OCW）
+    MOV AL,6FH        ; OCW1：6FH=0110 1111B，开 IR4、IR7
+    OUT 21H,AL        ; 写屏蔽字（本实验实际只用到 IR7）
+
+    MOV DX,0606H        ; DX 指向 8254 控制口
+    MOV AL,16H        ; 控制字：C0、只写低 8 位、方式3
+    OUT DX,AL        ; 写控制字
+    MOV DX,0600H        ; DX 指向计数器 0
+    MOV AL,05H        ; 初值 = 5
+    OUT DX,AL        ; 只写低字节：每 5 个脉冲 OUT0 出一周期
+
+    STI            ; 开中断：允许 IR7 中断
+WAIT:                ; 主循环
+    JMP WAIT        ; 原地等待，中断由硬件自动响应
+
+MIR7:                ; IR7 中断服务程序
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV AH,02H        ; DOS 功能号 02H = 显示单字符
+    MOV DL,&#x27;M&#x27;        ; 入口参数：字符 M
+    INT 21H            ; 屏幕显示 &#x27;M&#x27;
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI，无需送 20H）
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-39">6. 完整代码（内容 2：1s 方波）</h3>
+<pre><code>;========== 实验六(2) 两级级联，OUT1 输出 1s 方波 ==========
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS（无数据段）
+START:                ; 程序入口
+    MOV DX,0606H        ; DX 指向 8254 控制口
+    MOV AL,36H        ; 控制字：C0、先低后高、方式3、二进制
+    OUT DX,AL        ; 写控制字
+    MOV DX,0600H        ; DX 指向计数器 0
+    MOV AL,00H        ; 初值低 8 位 = 00H
+    OUT DX,AL        ; 先写低字节
+    MOV AL,48H        ; 初值高 8 位 = 48H -&gt; 4800H = 18432
+    OUT DX,AL        ; 后写高字节：C0 把 1.8432MHz 分成 100Hz
+
+    MOV DX,0606H        ; 再指向控制口
+    MOV AL,76H        ; 控制字：C1、先低后高、方式3、二进制
+    OUT DX,AL        ; 写控制字
+    MOV DX,0602H        ; DX 指向计数器 1
+    MOV AL,64H        ; 初值低 8 位 = 100
+    OUT DX,AL        ; 先写低字节
+    MOV AL,00H        ; 初值高 8 位 = 00H -&gt; 0064H = 100
+    OUT DX,AL        ; C1 把 100Hz 再分成 1Hz（OUT0→CLK1 级联）
+WAIT:                ; 主循环
+    JMP WAIT        ; 原地等待：方波由 8254 硬件自动持续输出
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-40">7. 讲解</h3>
+<ul>
+<li>初值 4800H 是怎么来的：<code>1.8432MHz / 100Hz = 18432 = 4800H</code>；第二级 <code>100Hz / 1Hz = 100 = 64H</code>。</li>
+<li><strong>先低后高</strong>（RW=11）：务必先写低字节再写高字节，写反了初值就变成 <code>0048H = 72</code>，输出频率差 256 倍。</li>
+<li>方式 3 输出方波，占空比 50%（n 为奇数时略有偏差，如初值 5 就是高低 3:2）。</li>
+<li>计数实验用 16H（只写低 8 位）是因为初值 5 很小，省一次写；若初值 &gt; 255 必须用 36H。</li>
+</ul>
+<h4>深度理解补充</h4>
+<p><strong>① 8254 六种工作方式，只有方式3输出方波</strong>（曾问&quot;默认就是方波吧&quot;——不是）</p>
+<div class="table-wrapper"><table><thead><tr><th>方式</th><th>名称</th><th>输出</th></tr></thead><tbody><tr><td>0</td><td>计数结束中断</td><td>计到0时一个正跳变</td></tr><tr><td>1</td><td>单稳态</td><td>触发后一个负脉冲</td></tr><tr><td>2</td><td>分频器</td><td>周期窄脉冲（低仅1个CLK）</td></tr><tr><td><strong>3</strong></td><td><strong>方波发生器</strong></td><td><strong>对称方波</strong>（本门课几乎全用）</td></tr><tr><td>4</td><td>软件触发选通</td><td>一个CLK宽负脉冲</td></tr><tr><td>5</td><td>硬件触发选通</td><td>门控触发后负脉冲</td></tr></tbody></table></div>
+<p>8254 <strong>上电无默认波形</strong>，必须先写控制字，输出什么由控制字 D3D2D1 决定。本门实验反复选方式3，才有&quot;8254=方波&quot;的印象。</p>
+<p><strong>② 方式3为什么&quot;自持&quot;、服务程序为何不用管计数</strong>（曾问&quot;MIR7 为何不处理计数逻辑&quot;）</p>
+<p>写初值 N 后 OUT 变高，每个 CLK 减1，过半变低，减到0变高并<strong>自动重装 N</strong> → 连续方波。计数、重装、触发中断全是 <strong>8254 硬件自动完成</strong>，CPU 只在被中断时显示字符即可。能让硬件干的活就不写软件——这是这两个实验的设计精髓。</p>
+<p><strong>③ 级联的本质与 OUT0 接 IN0</strong>（曾问&quot;OUT0 接 IN0 是 0.01 秒方波吧&quot;——对）</p>
+<p>单计数器 16 位最大分频 65536 &lt; 1Hz 所需的 1843200，故拆两级：</p>
+<p>$1.8432\text{MHz} \div \underbrace{18432}_{C0}=100\text{Hz}(T=0.01s) \xrightarrow{OUT0\to CLK1} \div\underbrace{100}_{C1}=1\text{Hz}$</p>
+<ul>
+<li><strong>OUT0 本身就是 100Hz/10ms 方波</strong>，接 IN0 用示波器看到的就是它（TTL 0/5V 正好落在 ADC 量程内）。</li>
+<li><strong>OUT0→CLK1 级联线是命门</strong>，漏接则 C1 不计数、OUT1 无波。</li>
+</ul>
+<p><strong>④ 如何用 LED 看闪烁</strong>（曾问实现方式）</p>
+<p>程序不用改，OUT1 已是 1Hz 方波，只需用杜邦线把 <strong>OUT1 接到 LED 输入插孔</strong>：</p>
+<ul>
+<li>先判断 LED 极性：杜邦线瞬间碰 +5V，亮→共阴（高电平亮）；不亮再碰 GND，亮→共阳（低电平亮）。实验箱 LED 多已内置限流电阻，不必外接。</li>
+<li>接 OUT1（1Hz）才能看到亮灭各 0.5s；接 OUT0（100Hz）因视觉暂留看似常亮。</li>
+<li>注意共地、级联线别漏。</li>
+</ul>
+<h3 id="sec-41">8. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> <strong>只做一级分频</strong>：以为初值 4800H 就是 1s（实际是 100Hz 的 10ms 周期），示波器接 OUT1 时全是直线。</li>
+<li class="ol-item"><strong>2.</strong> 初值高低字节写反。</li>
+<li class="ol-item"><strong>3.</strong> GATE 没接 +5V（GATE0 单元内已上拉，GATE1/GATE2 要确认）。</li>
+<li class="ol-item"><strong>4.</strong> 8259 的 OCW1 写成 7FH 时 IR7 能进来，但若同时开 IR4 却无对应中断源，可能被误触发打断现象。</li>
+</ul>
+<h2 id="sec-42">实验八 数码管显示实验</h2>
+<h3 id="sec-43">1. 器件介绍：七段共阴极数码管</h3>
+<ul>
+<li>6 位共阴数码管，每位 8 段（A~G + Dp）；</li>
+<li><strong>共阴极</strong>：段码某位为 1 → 该段点亮；公共端（com）接低电平 → 该位选通；</li>
+<li>段码表（0~~9、A~~F）：</li>
+</ul>
+<div class="table-wrapper"><table><thead><tr><th>字符</th><th>段码</th><th>字符</th><th>段码</th><th>字符</th><th>段码</th><th>字符</th><th>段码</th></tr></thead><tbody><tr><td>0</td><td>3FH</td><td>4</td><td>66H</td><td>8</td><td>7FH</td><td>C</td><td>39H</td></tr><tr><td>1</td><td>06H</td><td>5</td><td>6DH</td><td>9</td><td>6FH</td><td>D</td><td>5EH</td></tr><tr><td>2</td><td>5BH</td><td>6</td><td>7DH</td><td>A</td><td>77H</td><td>E</td><td>79H</td></tr><tr><td>3</td><td>4FH</td><td>7</td><td>07H</td><td>B</td><td>7CH</td><td>F</td><td>71H</td></tr></tbody></table></div>
+<ul>
+<li>显示小数点：段码或上 <code>80H</code>；熄灭：段码 <code>00H</code> 或位选无效。</li>
+</ul>
+<h3 id="sec-44">2. 端口与接线（图 3-8-2、3-8-3）</h3>
+<div class="table-wrapper"><table><thead><tr><th>8255</th><th>接到</th><th>用途</th></tr></thead><tbody><tr><td>PA0~PA5</td><td>X1~X6</td><td>位选（低有效），X1 对应最左位数码管</td></tr><tr><td>PB0~PB7</td><td>A~Dp</td><td>段码</td></tr><tr><td>端口</td><td>PA 0600H、PB 0602H、CTL 0606H</td><td>方式字 80H</td></tr></tbody></table></div>
+<h3 id="sec-45">3. 动态扫描原理</h3>
+<p>人眼视觉暂留：<strong>同一时刻只点亮一位</strong>，六位轮流点亮，每位停留约 1ms，整屏刷新率 ≈ 1/(6×1ms) ≈ 160Hz，看起来就是六位同时稳定显示。</p>
+<p>关键三步（每位都要做）：</p>
+<ul>
+<li class="ol-item"><strong>1.</strong> 送段码（PB）；</li>
+<li class="ol-item"><strong>2.</strong> 送位选（PA，低有效，只让这一位亮）；</li>
+<li class="ol-item"><strong>3.</strong> 延时 → <strong>消隐</strong>（段码写 00H）→ 换下一位。</li>
+</ul>
+<h3 id="sec-46">4. 完整代码（内容 2：稳定显示 &quot;123456&quot;）</h3>
+<pre><code>;========== 实验八(2) 六位数码管稳定显示 123456 ==========
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+DATA    SEGMENT            ; 数据段
+    TAB DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH    ; 0~9 段码表
+    NUM DB 1,2,3,4,5,6                    ; 待显示数字
+DATA    ENDS  ; DATA 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; DS 指向 DATA
+    MOV DX,0606H        ; DX 指向 8255 控制口
+    MOV AL,80H        ; 方式字：PA、PB 全输出
+    OUT DX,AL        ; 写方式字
+
+MAIN:                ; 每帧扫描
+    MOV CX,6        ; 6 位
+    MOV SI,0        ; 缓冲下标
+    MOV AH,01H        ; 位选初值：从 X1 开始
+SCAN_NEXT:            ; 逐位扫描
+    MOV DX,0600H  ; DX ← 端口 0600H
+    MOV AL,AH  ; AL ← AH（取位选码）
+    NOT AL            ; 取反：低电平选中
+    OUT DX,AL        ; 送位选
+    MOV AL,NUM[SI]        ; 取当前数字
+    LEA BX,TAB  ; BX ← 段码表首址
+    XLAT            ; 查段码
+    MOV DX,0602H  ; 传送数据
+    OUT DX,AL        ; 送段码
+    CALL SHORT_DELAY    ; 延时点亮
+    MOV DX,0602H  ; 传送数据
+    MOV AL,00H  ; AL ← 00H
+    OUT DX,AL        ; 消隐，防重影
+    INC SI            ; 下一位
+    SHL AH,1        ; 位选左移，换下一位
+    LOOP SCAN_NEXT        ; 6 位未扫完继续
+    JMP MAIN        ; 反复刷新，稳定显示 123456
+
+SHORT_DELAY:            ; 短延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,100H        ; 循环初值
+D1:    LOOP D1            ; 空转延时
+    POP CX            ; 恢复 CX
+    RET  ; 子程序返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-47">5. 完整代码（内容 1：数字 0~9 从右到左移动）</h3>
+<pre><code>;========== 实验八(1) 数字 0~9 从最右位逐位移动到最左位 ==========
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+DATA    SEGMENT            ; 数据段
+    TAB    DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH    ; 0~9 段码表
+    NUM    DB 0,1,2,3,4,5,6,7,8,9        ; 依次显示的数字
+DATA    ENDS  ; DATA 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; DS 指向 DATA
+    MOV DX,0606H        ; DX 指向 8255 控制口
+    MOV AL,80H        ; 方式字：PA、PB 全输出
+    OUT DX,AL        ; 写方式字
+    MOV SI,0        ; SI = 当前要显示的数字下标
+
+MAIN:                ; 每个数字的一轮扫描
+    MOV AH,20H        ; 位选初值：从最右位 X6 开始
+    MOV CX,6        ; 扫 6 位
+INLOOP:                ; 逐位扫描
+    MOV DX,0600H  ; DX ← 端口 0600H
+    MOV AL,AH  ; AL ← AH（取位选码）
+    NOT AL            ; 取反：低电平选中
+    OUT DX,AL        ; 送位选
+    MOV AL,NUM[SI]        ; 取当前数字
+    LEA BX,TAB  ; BX ← 段码表首址
+    XLAT            ; 查段码
+    MOV DX,0602H  ; 传送数据
+    OUT DX,AL        ; 送段码
+    CALL LONG_DELAY        ; 延时，让该位点亮
+    MOV AL,00H  ; AL ← 00H
+    OUT DX,AL        ; 消隐，防重影
+    SHR AH,1        ; 位选右移，向左移一位
+    LOOP INLOOP        ; 6 位未扫完继续
+
+    INC SI            ; 换下一个数字
+    CMP SI,10  ; 是否显示到 9
+    JNE MAIN        ; 0~9 未显示完，继续
+    MOV SI,0        ; 回到 0，循环
+    JMP MAIN  ; 转 MAIN 循环
+
+LONG_DELAY:            ; 长延时子程序（双重循环）
+    PUSH CX            ; 保护 CX
+    PUSH BX            ; 保护 BX
+    MOV CX,0FFFFH        ; 外循环初值
+DL1:    MOV BX,4        ; 内循环初值
+DL2:    DEC BX  ; BX -1
+    JNZ DL2            ; 内循环空转 4 次
+    LOOP DL1        ; 外循环
+    POP BX            ; 恢复 BX
+    POP CX            ; 恢复 CX
+    RET  ; 子程序返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-48">6. 讲解</h3>
+<ul>
+<li><code>AH</code> 当&quot;位选码寄存器&quot;：初值 <code>01H</code>（X1 最左）配 <code>SHL</code> 就是从左往右写；初值 <code>20H</code>（X6 最右）配 <code>SHR</code> 就是从右往左走。<strong>移位的方向决定显示移动的方向</strong>。</li>
+<li><code>XLAT</code> 是查表专用指令：<code>AL = 表内偏移</code>，<code>BX = 表首址</code>，执行后 <code>AL = 段码</code>。用它可以省掉&quot;取表基址 + 加法 + 取数&quot;三条指令。</li>
+<li>数字 0~9 的移动靠 <code>SI</code> 递增，<code>SI=10</code> 后归零，形成循环。</li>
+<li>消隐（<code>MOV AL,00H / OUT 0602H</code>）的作用：换位瞬间段码还是上一位的，若不消隐就会出现&quot;鬼影&quot;。</li>
+</ul>
+<h3 id="sec-49">7. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> 段码表写错（尤其 6/9，共阴 6 是 7DH、9 是 6FH）。</li>
+<li class="ol-item"><strong>2.</strong> 位选方向反：现象是&quot;从左往右走&quot;而不是&quot;从右往左&quot;。</li>
+<li class="ol-item"><strong>3.</strong> 不消隐 → 显示发虚、有重影。</li>
+<li class="ol-item"><strong>4.</strong> 每位停留太久（延时过大）→ 闪烁；太短 → 亮度不足。经验值 0.5~2ms。</li>
+</ul>
+<h2 id="sec-50">实验九 键盘扫描及数码管显示实验</h2>
+<h3 id="sec-51">1. 器件介绍：4×4 矩阵键盘</h3>
+<ul>
+<li>16 个按键排成 4 行 4 列，每行、每列各一根线，共 8 根；</li>
+<li>行线（Y1~Y4）经 4.7K 上拉到 +5V，<strong>按键按下 → 该行与该列导通</strong>；</li>
+<li>列线（X1~~X4）与数码管位选共用，由 8255 PA0~~PA3 驱动；</li>
+<li>扫描法：一列一列输出低电平，读四行；某行为 0 → 该行该列的键被按下。</li>
+</ul>
+<p><strong>键盘编号（讲义原文）</strong>：从左到右、从上到下 <code>0123 / 4567 / 89AB / CDEF</code>，因此</p>
+<pre><code>键值 = 行号 × 4 + 列号</code></pre>
+<h3 id="sec-52">2. 端口与接线</h3>
+<div class="table-wrapper"><table><thead><tr><th>8255</th><th>接到</th><th>用途</th></tr></thead><tbody><tr><td>PA0~PA5</td><td>X1~X6</td><td>位选 + 键盘列扫描（低有效）</td></tr><tr><td>PB0~PB7</td><td>A~Dp</td><td>段码</td></tr><tr><td>PC0~PC3</td><td>Y1~Y4</td><td>键盘行输入（按下为 0）</td></tr><tr><td>端口</td><td>PA 0600H、PB 0602H、PC 0604H、CTL 0606H</td><td>—</td></tr></tbody></table></div>
+<h3 id="sec-53">3. 方式字 89H</h3>
+<div class="table-wrapper"><table><thead><tr><th>位</th><th>值</th><th>含义</th></tr></thead><tbody><tr><td>D7</td><td>1</td><td>方式控制字</td></tr><tr><td>D6 D5</td><td>00</td><td>A 组方式 0</td></tr><tr><td>D4</td><td>0</td><td>PA 输出（位选/列扫描）</td></tr><tr><td><strong>D3</strong></td><td><strong>1</strong></td><td><strong>PC7~PC4 输入</strong></td></tr><tr><td>D2</td><td>0</td><td>B 组方式 0</td></tr><tr><td>D1</td><td>0</td><td>PB 输出（段码）</td></tr><tr><td><strong>D0</strong></td><td><strong>1</strong></td><td><strong>PC3~PC0 输入（读键盘行）</strong></td></tr></tbody></table></div>
+<p>与实验八的 80H 相比，只差最高/最低两个方向位：<strong>键盘行必须设成输入</strong>，否则读 PC 读不到外部电平。</p>
+<h3 id="sec-54">4. 编程思路</h3>
+<pre><code>初始化 8255（89H），清显示缓冲
+        ↓
+┌── 显示扫描一遍（6 位，兼作列扫描）
+│        ↓
+│   键盘扫描（X1~X4 逐列拉低，读 PC0~PC3）
+│        ↓
+│   有键？──否──┐
+│        │是    │
+│   去抖（延时+复读）│
+│        ↓      │
+│   等键释放 ────┘
+│        ↓
+│   缓冲整体左移，新键值写入最右位
+└────────┘</code></pre>
+<h3 id="sec-55">5. 完整代码</h3>
+<pre><code>;========== 实验九 按键 -&gt; 数码管右端填入，原显示左移 ==========
+SSTACK    SEGMENT STACK        ; 堆栈段：为 PUSH/POP、CALL 提供栈空间
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS  ; SSTACK 段结束
+
+DATA    SEGMENT            ; 数据段
+    TAB    DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH    ; 0~9 段码
+        DB 77H,7CH,39H,5EH,79H,71H    ; A~F 段码
+    DBUF    DB 6 DUP(0FFH)            ; 6 位显示缓冲，0FFH = 该位熄灭
+    KEYVAL    DB 0FFH                ; 暂存已确认的键值
+DATA    ENDS  ; DATA 段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+PORT_A    EQU 0600H        ; PA：列扫描输出 / 数码管位选
+PORT_B    EQU 0602H        ; PB：数码管段码输出
+PORT_C    EQU 0604H        ; PC：键盘行输入（低 4 位）
+PORT_CTL EQU 0606H        ; 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; DS 指向 DATA
+    MOV DX,PORT_CTL        ; DX 指向控制口
+    MOV AL,89H        ; 方式字：PA 出、PB 出、PC 入
+    OUT DX,AL        ; 写方式字，初始化 8255
+    MOV DX,PORT_B        ; DX 指向 PB
+    MOV AL,00H  ; AL ← 00H
+    OUT DX,AL        ; 段码清零，数码管全灭
+    MOV DX,PORT_A  ; DX ← PA 口
+    MOV AL,0FFH  ; AL ← FFH
+    OUT DX,AL        ; 位选全灭（低电平选中，FFH 不选中）
+
+MAIN:                ; 主循环
+    CALL KEY_GET        ; 等一个有效按键，AL = 键值 0~0FH
+    MOV BL,AL        ; 键值转存 BL，供 SHIFT_IN 使用
+    CALL SHIFT_IN        ; 显示缓冲左移，新键写入最右
+    JMP MAIN        ; 继续等下一个键
+
+;---- 等键：含去抖与等释放，期间刷新显示 ----
+KEY_GET    PROC  ; 子程序 KEY_GET 开始
+KEY_WAIT:            ; 等待按键出现
+    CALL DISPLAY        ; 每轮先刷新显示（消隐期兼顾扫描）
+    CALL KEY_RAW        ; 扫描键盘一次，AL = 键值或 0FFH
+    CMP AL,0FFH  ; 是否到 FFH
+    JE KEY_WAIT        ; 无键，继续等
+    MOV KEYVAL,AL        ; 暂存首次键值
+    CALL DELAY        ; 延时去抖
+    CALL KEY_RAW        ; 再扫一次
+    CMP AL,KEYVAL  ; 与暂存键值比较
+    JNE KEY_WAIT        ; 两次不同 = 抖动，重新等
+KEY_REL:            ; 等按键释放
+    CALL DISPLAY        ; 保持显示刷新
+    CALL KEY_RAW  ; 扫描键盘一次
+    CMP AL,0FFH  ; 是否到 FFH
+    JNE KEY_REL        ; 仍未释放，继续等
+    MOV AL,KEYVAL        ; 释放后返回已确认键值
+    RET  ; 子程序返回
+KEY_GET    ENDP  ; 子程序 KEY_GET 结束
+
+;---- 键盘扫描一次：AL = 0~0FH，0FFH 表示无键 ----
+KEY_RAW    PROC  ; 子程序 KEY_RAW 开始
+    MOV BL,0FEH        ; 列扫描初值：X1 拉低（0 有效）
+    MOV BH,0        ; BH = 列号（0~3）
+RAW_COL:            ; 逐列扫描
+    MOV DX,PORT_A  ; DX ← PA 口
+    MOV AL,BL  ; AL ← BL
+    OUT DX,AL        ; 当前列拉低，其余拉高
+    NOP            ; 短延时，等电平稳定
+    NOP  ; 空操作（延时）
+    MOV DX,PORT_C  ; DX ← PC 口
+    IN AL,DX        ; 读行状态
+    NOT AL            ; 取反：按下的行变 1
+    AND AL,0FH        ; 只留低 4 位（4 行）
+    JNZ RAW_ROW        ; 非零 = 本列有键按下
+    SHL BL,1        ; 换下一列
+    INC BH            ; 列号 +1
+    CMP BH,4  ; 列号是否到 4
+    JB RAW_COL        ; 4 列未扫完，继续
+    MOV AL,0FFH        ; 4 列都无键，返回 0FFH
+    RET  ; 子程序返回
+RAW_ROW:            ; 找到按下的行，求行号
+    MOV SI,0        ; SI = 行号（0~3）
+    MOV CX,4  ; CX ← 4
+RAW_BIT:            ; 逐位找哪个行线为 1
+    ROR AL,1        ; 最低位转入 CF
+    JC RAW_HIT        ; CF=1，命中该行
+    INC SI            ; 行号 +1
+    LOOP RAW_BIT  ; CX-1，非 0 则循环
+    MOV AL,0FFH        ; 理论到不了这里，兜底
+    RET  ; 子程序返回
+RAW_HIT:            ; 键值 = 行号×4 + 列号（布局 0123/4567/89AB/CDEF）
+    MOV AX,SI        ; AX = 行号
+    SHL AL,1  ; AL 左移 1 位
+    SHL AL,1        ; 行号 × 4
+    ADD AL,BH        ; + 列号，AL 即键值
+    RET  ; 子程序返回
+KEY_RAW    ENDP  ; 子程序 KEY_RAW 结束
+
+;---- 六位数码管扫描一遍 ----
+DISPLAY    PROC  ; 子程序 DISPLAY 开始
+    MOV CX,6        ; 6 位
+    MOV SI,0        ; 缓冲下标
+    MOV AH,01H        ; 位选初值：选中第 1 位
+DISP_NEXT:            ; 逐位显示
+    MOV AL,DBUF[SI]        ; 取该位要显示的字符值
+    CMP AL,0FFH  ; 是否到 FFH
+    JE DISP_BLANK        ; 0FFH = 熄灭
+    LEA BX,TAB  ; BX ← 段码表首址
+    XLAT            ; 查表得到段码
+    JMP DISP_OUT  ; 转 DISP_OUT 输出
+DISP_BLANK:            ; 熄灭位：段码清零
+    MOV AL,00H  ; AL ← 00H
+DISP_OUT:            ; 输出段码和位选
+    MOV DX,PORT_B  ; DX ← PB 口
+    OUT DX,AL        ; 送段码
+    MOV DX,PORT_A  ; DX ← PA 口
+    MOV AL,AH  ; AL ← AH（取位选码）
+    NOT AL            ; 取反：低电平选中该位
+    OUT DX,AL        ; 送位选
+    CALL SHORT_DELAY    ; 点亮一小段时间
+    MOV DX,PORT_B  ; DX ← PB 口
+    MOV AL,00H  ; AL ← 00H
+    OUT DX,AL        ; 段码清零，消隐（防重影）
+    INC SI            ; 下一位
+    SHL AH,1        ; 位选左移，换下一位
+    LOOP DISP_NEXT  ; CX-1，非 0 则循环
+    MOV DX,PORT_A  ; DX ← PA 口
+    MOV AL,0FFH  ; AL ← FFH
+    OUT DX,AL        ; 扫完一遍，位选全灭
+    RET  ; 子程序返回
+DISPLAY    ENDP  ; 子程序 DISPLAY 结束
+
+;---- 显示缓冲左移一位，新键写入最右 ----
+SHIFT_IN PROC  ; 子程序 SHIFT_IN 开始
+    PUSH CX            ; 保护 CX
+    PUSH SI            ; 保护 SI
+    MOV SI,0  ; SI ← 0
+    MOV CX,5        ; 前 5 位依次左移
+SHIFT_L:            ; 左移循环
+    MOV AL,DBUF[SI+1]  ; 取下一位显示值
+    MOV DBUF[SI],AL        ; 后一位覆盖前一位
+    INC SI  ; SI +1
+    LOOP SHIFT_L  ; CX-1，非 0 则循环
+    MOV DBUF+5,BL        ; 新键值写入最右位
+    POP SI            ; 恢复 SI
+    POP CX            ; 恢复 CX
+    RET  ; 子程序返回
+SHIFT_IN ENDP  ; 子程序 SHIFT_IN 结束
+
+SHORT_DELAY:            ; 短延时（显示逐位扫描用）
+    PUSH CX  ; 保护 CX
+    MOV CX,100H  ; CX ← 100H（短延时）
+SD1:    LOOP SD1  ; CX-1，非 0 则循环
+    POP CX  ; 恢复 CX
+    RET  ; 子程序返回
+
+DELAY:                ; 较长延时（按键去抖用）
+    PUSH CX  ; 保护 CX
+    MOV CX,600H  ; CX ← 600H（去抖延时）
+DL1:    LOOP DL1  ; CX-1，非 0 则循环
+    POP CX  ; 恢复 CX
+    RET  ; 子程序返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-56">6. 讲解</h3>
+<ul>
+<li><strong>扫描 + 读行</strong>是核心 6 行：<code>OUT PA,列码(低有效)</code> → 读 <code>PC</code> → <code>NOT</code> 后哪一位为 1 就是哪一行。</li>
+<li><strong>键值计算别搞反</strong>：编号是行优先（0123 是第一行），所以 <code>键值 = 行号×4 + 列号</code>。写成 <code>列号×4 + 行号</code> 就会把整张表&quot;转置&quot;，按 &#x27;1&#x27; 显示 4。</li>
+<li><strong>去抖三步</strong>：读到键值 → 延时 10~20ms → 复读比对 → 一致才算有效；再<strong>等释放</strong>，否则按住键会连续填入同一位。</li>
+<li><strong>显示与扫描共用 PA</strong>：所以&quot;扫描键盘&quot;和&quot;动态显示&quot;不能同时进行，程序用&quot;刷一遍显示 → 扫一次键盘&quot;交替的方式，扫键盘时 PB 已经消隐，不会误亮。</li>
+<li><code>DBUF</code> 用 <code>0FFH</code> 表示&quot;熄灭&quot;，与 0~0FH 的合法键值区分开，初始 6 个 FF 正好实现&quot;初始无显示&quot;。</li>
+</ul>
+<h3 id="sec-57">7. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> 方式字仍用 80H（PC 设成输出）→ 读行永远读到 0FFH 的取反值，判不出键。</li>
+<li class="ol-item"><strong>2.</strong> 行列反了：<code>键值 = 列号×4 + 行号</code>，现象是按 &#x27;1&#x27; 出 &#x27;4&#x27;、按 &#x27;4&#x27; 出 &#x27;1&#x27;。</li>
+<li class="ol-item"><strong>3.</strong> 没有等释放 → 一次按键填入多位。</li>
+<li class="ol-item"><strong>4.</strong> 去抖延时太短 → 按一下出两位；太长 → 按键迟钝。</li>
+</ul>
+<h2 id="sec-58">实验十 综合实验：键盘设定倒计时定时器</h2>
+<blockquote>综合实验 = 8254 定时 + 8259 中断 + 8255 键盘/显示 + DOS 退出，是前面各实验的总装。标注 ★ 的行为<strong>检查后修正处</strong>。</blockquote>
+<h3 id="sec-59">1. 实验任务与功能</h3>
+<ul>
+<li>用 4×4 键盘输入一个两位&quot;分&quot;数，A 键启动倒计时、B 键暂停/继续、C 键清零并退出；</li>
+<li>6 位数码管动态扫描显示，实际用 4 位显示&quot;分:秒&quot;；</li>
+<li>8254 计数器 0 产生<strong>100Hz（10ms）时基</strong>接 8259 的 IR6，中断服务里做&quot;减 1 秒&quot;，减到 0 后数码管闪烁&quot;0000&quot;三次，回到初始态。</li>
+</ul>
+<h3 id="sec-60">2. 硬件与端口（双芯片两套片选）</h3>
+<p>本实验是唯一<strong>两片接口芯片共存</strong>的实验，各占一套片选——这是它和单芯片实验最大的不同：</p>
+<div class="table-wrapper"><table><thead><tr><th>芯片</th><th>片选</th><th>端口</th><th>用途</th></tr></thead><tbody><tr><td>8254</td><td>IOY1（0640H 组）</td><td>C0=0640H、CTL=0646H</td><td>C0 方式3，产生 100Hz 时基</td></tr><tr><td>8255</td><td>IOY0（0600H 组）</td><td>PA=0600H、PB=0602H、PC=0604H、CTL=0606H</td><td>PA 列扫描+位选、PB 段码、PC 行输入</td></tr><tr><td>8259</td><td>20H / 21H</td><td>IR6 ← 8254 OUT0</td><td>10ms 定时中断</td></tr></tbody></table></div>
+<blockquote>注意与前面实验对照：实验一/三的 8255 在 IOY1（0640H 组），实验六的 8254 在 IOY0（0600H 组）；本实验把两者对调，正是为了同时挂在总线上不冲突。</blockquote>
+<h3 id="sec-61">3. 关键控制字</h3>
+<div class="table-wrapper"><table><thead><tr><th>芯片</th><th>控制字</th><th>二进制</th><th>含义</th></tr></thead><tbody><tr><td>8254</td><td>36H</td><td>00 11 011 0</td><td>C0、先低后高、方式3、二进制</td></tr><tr><td>8255</td><td>81H</td><td>1 000 0 0 1 1</td><td>A组方式0 PA出、PB出、PC低4位入</td></tr><tr><td>8259</td><td>ICW1=11H / ICW2=08H / ICW3=04H</td><td>—</td><td>边沿级联需ICW4 / 类型基址08H / 从片挂IR2</td></tr><tr><td>8259</td><td>★ICW4=03H（原 07H）</td><td>0000 0011</td><td>8086 模式、自动 EOI，07H 仅多一个无意义的 M/S 位</td></tr><tr><td>8259</td><td>★OCW1=BFH（原 2FH）</td><td>1011 1111</td><td>只开放 IR6（原 2FH 多开了无服务程序的 IR4/IR7）</td></tr></tbody></table></div>
+<h3 id="sec-62">4. 数据结构</h3>
+<div class="table-wrapper"><table><thead><tr><th>符号</th><th>用途</th></tr></thead><tbody><tr><td><code>TAB</code></td><td>段码表 0~~9、A~~F，<strong>第 16 项（索引 10H）=00H 熄灭码</strong></td></tr><tr><td><code>TAB2</code></td><td>6 位显示缓冲 T6~T1，初值 10H 表示熄灭</td></tr><tr><td><code>STATE</code></td><td>状态机：00 初始 / 01 计时 / 02 暂停 / 03 结束</td></tr><tr><td><code>FLAG</code></td><td>按键互斥计数，防止按住键连续触发</td></tr><tr><td>★<code>CNT</code></td><td>新增：10ms 中断软件分频计数，满 100 次 = 1 秒</td></tr></tbody></table></div>
+<p>显示缓冲与时间的对应：<code>T1</code>=分十位、<code>T2</code>=分个位、<code>T3</code>=秒十位（模6）、<code>T4</code>=秒个位，<code>T5/T6</code> 不用但随 6 位一起扫。</p>
+<h3 id="sec-63">5. 编程思路</h3>
+<pre><code>初始化：DS、堆栈、8254(100Hz)、8255、8259(IR6,自动EOI)
+        ↓
+主循环：逐列扫描键盘(4列) → 有键则 JUDGE 解码 → 执行 A/B/C/数字键功能
+        │                        每次循环调 SHOW 刷新显示
+        ↓
+IR6 中断(每10ms)：CNT+1 → 满100(=1秒)?
+        否 → 返回
+        是 → CNT=0；若 STATE=01 则 TIME_DEC 秒减1
+        ↓
+减到 0：TIME_END 闪烁&quot;0000&quot;三次 → STATE 回 00</code></pre>
+<h3 id="sec-64">6. 完整代码（检查修正版，逐行注释）</h3>
+<pre><code>;========== 实验十 综合实验：4×4 键盘设定倒计时定时器 ==========
+; 功能：键盘设分数，A 启动/复位、B 暂停/继续、C 清零退出；
+;       8254 C0 方式3 出 100Hz 时基，软件分频成 1 秒，IR6 中断减 1 秒；
+;       6 位数码管动态扫描显示 T1T2(分) T3T4(秒)。
+; 片选：8254←IOY1(0640H 组)，8255←IOY0(0600H 组)。
+
+A8254   EQU 0640H        ; 8254 计数器0（IOY1）
+M8254   EQU 0646H        ; 8254 控制口
+A8255   EQU 0600H        ; 8255 PA（IOY0），列扫描+位选
+B8255   EQU 0602H        ; 8255 PB，段码
+C8255   EQU 0604H        ; 8255 PC，键盘行输入
+M8255   EQU 0606H        ; 8255 控制口
+
+SSTACK  SEGMENT STACK    ; ★新增：堆栈段（大量 PUSH/POP/CALL + 中断）
+        DW 64 DUP(?)  ; 分配 64 字堆栈空间
+SSTACK  ENDS  ; 堆栈段结束
+
+DATA    SEGMENT  ; 数据段开始
+TAB:                     ; 段码表：0~9、A~F，索引10H=00H 熄灭码
+        DB 3FH,06H,5BH,4FH  ; 段码: 0 1 2 3
+        DB 66H,6DH,7DH,07H  ; 段码: 4 5 6 7
+        DB 7FH,6FH,77H,7CH  ; 段码: 8 9 A b
+        DB 39H,5EH,79H,71H,00H  ; 段码: C d E F + 熄灭码00H
+TAB2:                    ; 6 位显示缓冲，10H = 熄灭（查表得 00H）
+        T6 DB 10H  ; 显示缓冲第6位,10H=熄灭
+        T5 DB 10H  ; 显示缓冲第5位,10H=熄灭
+        T4 DB 10H        ; 秒个位
+        T3 DB 10H        ; 秒十位（0~5，模6）
+        T2 DB 10H        ; 分个位
+        T1 DB 10H        ; 分十位
+STATE   DB 00H           ; 状态：00 初始/01 计时/02 暂停/03 结束
+FLAG    DB 00H           ; 按键互斥计数，防按住连击
+CNT     DB 00H           ; ★新增：10ms 中断软件分频，满100(64H)=1秒
+DATA    ENDS  ; 数据段结束
+
+CODE    SEGMENT  ; 代码段开始
+        ASSUME CS:CODE,DS:DATA,SS:SSTACK   ; ★改：声明 SS（新增堆栈段）
+START:
+        MOV AX,DATA  ; AX←数据段基址
+        MOV DS,AX        ; 建立数据段
+        CLI              ; ★改：前移——关中断后再设向量/初始化 8259
+
+SET8254:                 ; 8254 C0：方式3，初值 4800H → 100Hz（10ms 时基）
+        MOV AL,36H       ; 控制字：C0、先低后高、方式3、二进制
+        MOV DX,M8254  ; DX←8254控制口
+        OUT DX,AL  ; AL 输出到该端口
+        MOV DX,A8254  ; DX←8254计数器0
+        MOV AL,00H       ; 初值低字节
+        OUT DX,AL  ; AL 输出到该端口
+        MOV AL,48H       ; 初值高字节：4800H = 18432
+        OUT DX,AL        ; 1.8432MHz / 18432 = 100Hz
+
+SET8255:                 ; 8255：PA出、PB出、PC入
+        MOV DX,M8255  ; DX←8255控制口
+        MOV AL,81H       ; 方式字：A组方式0 PA出、PB出、PC低入
+        OUT DX,AL  ; AL 输出到该端口
+
+SET8259:                 ; 8259：IR6 接 8254 OUT0，自动 EOI
+        MOV AX,0000H     ; ★致命修正：ES 指向中断向量表段 0000H
+        MOV ES,AX  ; ES←0000H,指向向量表段
+        MOV AX,OFFSET MIR6  ; AX←MIR6 偏移地址
+        MOV SI,0038H     ; IR6 向量 = 类型0EH×4 = 0038H
+        MOV [ES:SI],AX   ; 填偏移（原代码漏设 ES，写到 PSP，程序跑飞）
+        MOV AX,CS  ; AX←代码段基址
+        MOV SI,003AH  ; SI←003AH(IR6段地址)
+        MOV [ES:SI],AX   ; 填段基址
+
+        MOV AL,11H       ; ICW1：边沿触发、级联、需要 ICW4
+        OUT 20H,AL  ; 写 8259 偶端口(ICW1/EOI)
+        MOV AL,08H       ; ICW2：中断类型基址 08H（IR6→0EH）
+        OUT 21H,AL  ; 写 8259 奇端口(ICW2/3/4/OCW1)
+        MOV AL,04H       ; ICW3：主片 IR2 接从片
+        OUT 21H,AL  ; 写 8259 奇端口(ICW2/3/4/OCW1)
+        MOV AL,03H       ; ★改：ICW4=03H（原07H功能等价但不规范）8086模式+自动EOI
+        OUT 21H,AL  ; 写 8259 奇端口(ICW2/3/4/OCW1)
+        MOV AL,0BFH      ; ★改：OCW1=BFH 只开 IR6（原2FH多开无服务程序的IR4/IR7）
+        OUT 21H,AL  ; 写 8259 奇端口(ICW2/3/4/OCW1)
+        STI              ; 开中断
+
+MAIN:                    ; 主循环：逐列扫描键盘 + 刷新显示
+        MOV AL,11110111B ; 列扫描初值
+        MOV CX,04H       ; 4 列
+M1:
+        MOV DX,A8255  ; DX←8255 PA(列扫描/位选)
+        OUT DX,AL        ; 送列扫描码到 PA
+        SHR AL,1         ; 右移，准备下一列
+        PUSH AX          ; 保护 AX（AL 列码、AH 状态）
+        PUSH CX          ; 保护 CX（CL 供 JUDGE 算键值）
+        MOV DX,C8255  ; DX←8255 PC(读键盘行)
+        IN AL,DX         ; 读键盘行状态
+        AND AL,0FH       ; 只留低 4 位
+        CMP AL,0FH  ; 是否无键(行全高)
+        JE M2            ; =0FH：本列无键
+        CALL JUDGE       ; 有键：解码并执行
+        JMP M3  ; 转 M3 刷新显示
+M2:
+        CMP FLAG,00H  ; 互斥计数是否已归零
+        JE M3  ; 为0,允许响应→刷新
+        DEC FLAG         ; 无键时递减互斥计数
+M3:
+        CALL SHOW        ; 刷新一遍显示
+        POP CX           ; 恢复 CX
+        POP AX           ; 恢复 AX
+        CALL DELAY  ; 调用短延时
+        LOOP M1  ; 4 列未扫完继续
+        JMP MAIN  ; 转 MAIN 主循环
+
+JUDGE:                   ; 键码解码：当前(行,列) → 0~0FH 键值 → 功能分支
+        NOT AL           ; 行信号取反：按下的行变 1
+        AND AX,0FH       ; 保留 AL 低4位并清 AH（供 MOV SI,AX 用）
+        CMP AL,01H  ; 行码=第1行?
+        JE D1  ; 是,转 D1
+        CMP AL,02H  ; 行码=第2行?
+        JE D2  ; 是,转 D2
+        CMP AL,04H  ; 行码=第3行?
+        JE D3  ; 是,转 D3
+        CMP AL,08H  ; 行码=第4行?
+        JE D4  ; 是,转 D4
+D1:     MOV AL,04H       ; 行1 基值
+        JMP D5  ; 转 D5 算键值
+D2:     MOV AL,08H       ; 行2 基值
+        JMP D5  ; 转 D5 算键值
+D3:     MOV AL,0CH       ; 行3 基值
+        JMP D5  ; 转 D5 算键值
+D4:     MOV AL,10H       ; 行4 基值
+        JMP D5  ; 转 D5 算键值
+D5:
+        ADD AL,CL        ; 加列号（CL=4,3,2,1）
+        SUB AL,05H       ; 调整成连续 0~0FH
+        MOV SI,AX        ; SI = 键值 0~0FH
+        CMP FLAG,00H     ; 互斥：上次按键未松开则不重复响应
+        JNE JUDGE_END  ; 非初始态,不设置
+        CMP SI,0AH       ; 以下 A~F 为功能键
+        JNE D0A  ; 不是A键,查B键
+        CALL PRESS_A  ; 调用A键处理
+        JMP JUDGE_END  ; 转 JUDGE_END 置互斥
+D0A:    CMP SI,0BH  ; 比较 SI,0BH
+        JNE D0B  ; 不是B键,查C键
+        CALL PRESS_B  ; 调用B键处理
+        JMP JUDGE_END  ; 转 JUDGE_END 置互斥
+D0B:    CMP SI,0CH  ; 比较 SI,0CH
+        JNE D0C  ; 不是C键,查D键
+        CALL PRESS_C  ; 调用C键处理
+        JMP JUDGE_END  ; 转 JUDGE_END 置互斥
+D0C:    CMP SI,0DH  ; 比较 SI,0DH
+        JNE D0D  ; 不是D键,查E键
+        CALL PRESS_D  ; 调用D键处理(预留)
+        JMP JUDGE_END  ; 转 JUDGE_END 置互斥
+D0D:    CMP SI,0EH  ; 比较 SI,0EH
+        JNE D0E  ; 不是E键,查F键
+        CALL PRESS_E  ; 调用E键处理(预留)
+        JMP JUDGE_END  ; 转 JUDGE_END 置互斥
+D0E:    CMP SI,0FH  ; 键值=F键?
+        JNE D0F          ; 不是 F → 数字键
+        CALL PRESS_F     ; 是 F → 功能键（预留）
+        JMP JUDGE_END  ; 转 JUDGE_END 置互斥
+D0F:                     ; 0~9 数字键：设置分（T1 十位、T2 个位）
+        CMP STATE,00H  ; 是否初始状态(可设置)
+        JNE JUDGE_END    ; 仅初始状态可设置
+        MOV AL,T2  ; AL←分个位T2
+        MOV T1,AL        ; 原个位 → 十位（左移一位）
+        MOV AX,SI  ; AX←键值
+        MOV T2,AL        ; 新键值 → 个位
+JUDGE_END:
+        MOV FLAG,04H     ; 置互斥计数，防按住连击
+        RET  ; 子程序返回
+
+PRESS_A:                 ; A 键：启动 / 复位
+        CMP STATE,02H  ; 是否暂停态
+        JE D_4  ; 是,转复位
+        CMP STATE,01H  ; 是否计时态
+        JE D_4  ; 是,转复位
+        CMP STATE,00H  ; 是否初始状态(可设置)
+        JNE D_END  ; 否,结束处理
+        CMP T2,10H  ; T2是否未设置
+        JE D_END         ; T2 未设置，无法启动
+        CMP T2,00H  ; T2是否为0
+        JE D_1  ; 是,转D_1判断
+        CMP T1,10H  ; T1是否未设置
+        JE D_2  ; 是,转D_2补0
+        CMP T1,00H  ; T1是否为0
+        JE D_3  ; 是,转D_3启动
+D_1:
+        CMP T1,10H  ; T1是否未设置
+        JE D_END         ; 分十位未设置，无法启动
+        CMP T1,00H  ; T1是否为0
+        JE D_END         ; 分为 00，无法启动
+        JMP D_3  ; 转D_3启动
+D_2:    MOV T1,00H       ; 只设了个位，十位补 0
+        JMP D_3  ; 转D_3启动
+D_3:    MOV STATE,01H    ; 进入计时状态
+        MOV T3,00H       ; 秒清零
+        MOV T4,00H  ; 秒个位清零
+        JMP D_END  ; 转 D_END 返回
+D_4:    MOV STATE,00H    ; 复位到初始态
+        MOV T1,10H       ; 显示熄灭
+        MOV T2,10H  ; 分个位熄灭
+        MOV T3,10H  ; 秒十位熄灭
+        MOV T4,10H  ; 秒个位熄灭
+        JMP D_END  ; 转 D_END 返回
+D_END:  RET  ; 子程序返回
+
+PRESS_B:                 ; B 键：暂停 / 继续
+        CMP STATE,01H  ; 是否计时态
+        JE E1  ; 是,转E1(暂停)
+        CMP STATE,02H  ; 是否暂停态
+        JE E2  ; 是,转E2(继续)
+        JMP E3  ; 转 E3 返回
+E1:     MOV STATE,02H    ; 计时 → 暂停
+        JMP E3  ; 转 E3 返回
+E2:     MOV STATE,01H    ; 暂停 → 计时
+        JMP E3  ; 转 E3 返回
+E3:     RET  ; 子程序返回
+
+PRESS_C:                 ; C 键：清零并退出
+        CALL CLEAR_SHOW  ; 清显示
+        MOV STATE,00H  ; STATE←初始态
+        MOV T1,10H  ; 传送 T1,10H
+        MOV T2,10H  ; 分个位熄灭
+        MOV T3,10H  ; 秒十位熄灭
+        MOV T4,10H  ; 秒个位熄灭
+        JMP EXIT  ; 转 EXIT 退出
+        RET  ; 子程序返回
+
+PRESS_D:  RET            ; D/E/F 预留
+PRESS_E:  RET  ; 子程序返回
+PRESS_F:  RET  ; 子程序返回
+
+EXIT:                    ; 返回 DOS
+        MOV AH,4CH  ; DOS退出功能号
+        INT 21H  ; 返回 DOS
+
+CLEAR_SHOW:              ; 清显示：6 位逐个送熄灭
+        MOV AL,11011111B  ; 位选初值(低6位逐个有效)
+        MOV CX,06H  ; 扫 6 位
+CS2:
+        MOV DX,A8255  ; DX←8255 PA(列扫描/位选)
+        OUT DX,AL        ; 位选
+        SHR AL,1  ; 位选右移一位
+        OR AL,11000000B  ; 保持高两位为 1
+        PUSH AX  ; 保护 AX
+        MOV DX,B8255  ; DX←8255 PB(段码)
+        MOV AL,00H  ; 段码清零(熄灭)
+        OUT DX,AL        ; 段码清零 → 熄灭
+        POP AX  ; 恢复 AX
+        CALL DELAY  ; 调用短延时
+        LOOP CS2  ; 6 位未扫描完继续
+        RET  ; 子程序返回
+
+SHOW:                    ; 动态扫描显示 6 位
+        MOV AL,11011111B  ; 位选初值(低6位逐个有效)
+        MOV SI,00H  ; 传送 SI,00H
+        MOV CX,06H  ; 扫 6 位
+S2:
+        MOV DX,A8255  ; DX←8255 PA(列扫描/位选)
+        OUT DX,AL        ; 送位选
+        SHR AL,1  ; 位选右移一位
+        OR AL,11000000B  ; 保持高两位为1
+        PUSH AX  ; 保护 AX
+        LEA BX,TAB2  ; BX←显示缓冲首址
+        MOV AX,00H  ; AX 清零
+        MOV AL,[BX+SI]   ; 取 T6~T1 的显示值
+        PUSH SI  ; 保护 SI
+        LEA BX,TAB  ; BX←段码表首址
+        MOV SI,AX  ; SI←显示值(索引)
+        MOV AL,[BX+SI]   ; 查段码（10H → 00H 熄灭）
+        MOV DX,B8255  ; DX←8255 PB(段码)
+        OUT DX,AL        ; 送段码
+        POP SI  ; 恢复 SI
+        POP AX  ; 恢复 AX
+        INC SI  ; 指向下一位
+        CALL DELAY  ; 调用短延时
+        LOOP S2  ; 6 位未扫完继续
+        RET  ; 子程序返回
+
+MIR6:                    ; IR6 定时中断：100Hz 时基
+        CLI              ; ★改：关中断，禁止嵌套（原 STI 在长延时会重入）
+        PUSH AX  ; 保护 AX
+        PUSH BX  ; 保护 BX
+        PUSH CX  ; 保护 CX
+        INC CNT          ; 10ms 计数 +1
+        CMP CNT,64H      ; ★新增：满 100 次 = 1 秒？
+        JB MIR_END       ; 未满 1 秒，直接返回
+        MOV CNT,00H      ; 满 1 秒，清零重计
+        CMP STATE,01H    ; 处于计时状态？
+        JNE MIR_END  ; 不等则转 MIR_END
+        CALL TIME_DEC    ; 倒计时减 1 秒
+MIR_END:
+        POP CX  ; 恢复 CX
+        POP BX  ; 恢复 BX
+        POP AX  ; 恢复 AX
+        IRET  ; 中断返回(恢复FLAGS/CS/IP)
+
+TIME_DEC:                ; BCD 借位减法：秒个位→十位→分个位→分十位
+        CMP T4,00H  ; 比较 T4,00H
+        JNE DEC_T4  ; 不等则转 DEC_T4
+        MOV T4,09H  ; 秒个位借位后=9
+        CMP T3,00H  ; 比较 T3,00H
+        JNE DEC_T3  ; 不等则转 DEC_T3
+        MOV T3,05H       ; 秒十位模 6（00~59）
+        CMP T2,00H  ; T2是否为0
+        JNE DEC_T2  ; 不等则转 DEC_T2
+        MOV T2,09H  ; 分个位借位后=9
+        CMP T1,00H  ; T1是否为0
+        JNE DEC_T1  ; 不等则转 DEC_T1
+        CALL TIME_END    ; 借无可借 → 计时结束
+        JMP DEC_END  ; 转 DEC_END
+DEC_T4: DEC T4  ; T4 减1
+        JMP DEC_END  ; 转 DEC_END
+DEC_T3: DEC T3  ; T3 减1
+        JMP DEC_END  ; 转 DEC_END
+DEC_T2: DEC T2  ; T2 减1
+        JMP DEC_END  ; 转 DEC_END
+DEC_T1: DEC T1  ; T1 减1
+DEC_END:
+        RET  ; 子程序返回
+
+TIME_END:                ; 计时结束：闪烁 0000 三次
+        PUSH CX  ; 保护 CX
+        MOV STATE,03H  ; STATE←结束态
+        MOV T4,10H  ; 秒个位熄灭
+        MOV T3,10H  ; 秒十位熄灭
+        MOV T2,10H  ; 分个位熄灭
+        MOV T1,10H  ; 传送 T1,10H
+        MOV CX,03H  ; 闪烁 3 次
+TIME_SHIN:
+        CALL TIME_OUT0  ; 显示0000
+        CALL DELAY_LONG  ; 调用长延时
+        CALL TIME_CLEAR  ; 熄灭显示
+        CALL DELAY_LONG  ; 调用长延时
+        LOOP TIME_SHIN  ; 闪烁未够3次继续
+        MOV STATE,00H  ; STATE←初始态
+        POP CX  ; 恢复 CX
+        RET  ; 子程序返回
+
+TIME_OUT0:               ; 输出 0000
+        PUSH AX  ; 保护 AX
+        MOV AL,11110000B  ; 选中低4位数码管
+        MOV DX,A8255  ; DX←8255 PA(列扫描/位选)
+        OUT DX,AL  ; AL 输出到该端口
+        MOV AL,3FH  ; 段码0(显示数字0)
+        MOV DX,B8255  ; DX←8255 PB(段码)
+        OUT DX,AL  ; AL 输出到该端口
+        POP AX  ; 恢复 AX
+        RET  ; 子程序返回
+
+TIME_CLEAR:              ; 熄灭显示
+        PUSH AX  ; 保护 AX
+        MOV AL,11110000B  ; 选中低4位数码管
+        MOV DX,A8255  ; DX←8255 PA(列扫描/位选)
+        OUT DX,AL  ; AL 输出到该端口
+        MOV AL,00H  ; 段码清零(熄灭)
+        MOV DX,B8255  ; DX←8255 PB(段码)
+        OUT DX,AL  ; AL 输出到该端口
+        POP AX  ; 恢复 AX
+        RET  ; 子程序返回
+
+DELAY:                   ; 短延时（显示扫描用）
+        PUSH BX  ; 保护 BX
+        MOV BX,01FFH  ; 短延时循环初值
+DEL:    DEC BX  ; BX-1
+        JNZ DEL  ; BX≠0继续减
+        POP BX  ; 恢复 BX
+        RET  ; 子程序返回
+
+DELAY_LONG:              ; 长延时（结束闪烁用，双重循环）
+        PUSH BX  ; 保护 BX
+        PUSH CX  ; 保护 CX
+        MOV BX,0FFFFH  ; 长延时外循环初值
+DEL2:   MOV CX,06H  ; 扫 6 位
+DEL3:   LOOP DEL3  ; CX-1,非0则转 DEL3
+        DEC BX  ; BX-1
+        JNZ DEL2  ; BX≠0继续外循环
+        POP CX  ; 恢复 CX
+        POP BX  ; 恢复 BX
+        RET  ; 子程序返回
+
+CODE    ENDS  ; 代码段结束
+        END START  ; 汇编结束,入口 START</code></pre>
+<h3 id="sec-65">7. 讲解</h3>
+<ul>
+<li><strong>键盘解码的巧思</strong>：<code>键值 = 行基值 + 列号CL - 5</code>。行基值取 04H/08H/0CH/10H（对应 NOT 后的行码），CL 是扫描列计数（4→1），两者相加减 5 恰好拼出连续的 00H~0FH，覆盖全部 16 键。</li>
+<li><strong>FLAG 防连击</strong>：按键后置 FLAG=4，无键时每扫一列减 1，减到 0 才能响应下一次；按住键期间 FLAG 被反复重置为 4，于是只触发一次。</li>
+<li><strong>STATE 状态机</strong>：00 初始（可设分）→ A 键 → 01 计时 → B 键 ↔ 02 暂停 → 减到 0 → 03 结束（闪烁）→ 回 00。C 键任意时刻清零退出。</li>
+<li><strong>BCD 借位减法</strong>：<code>TIME_DEC</code> 从秒个位 T4 借起，借位时 T4=9、T3 借位变 5（秒十位模6，即 59 进制），再向分借位 T2=9，形成&quot;分:秒&quot;倒计时的十进制调整。</li>
+<li><strong>熄灭码设计</strong>：TAB 第 16 项放 00H，显示缓冲用 10H 作&quot;熄灭&quot;标记——<code>MOV AL,[BX+SI]</code> 取到 10H 时查表得 00H，数码管全灭，无需额外判断。</li>
+</ul>
+<h3 id="sec-66">8. 深度理解补充（对应多轮问答）</h3>
+<p><strong>① ES 必须先设 0000H（本次最关键的致命错误）</strong></p>
+<p>原代码注释写&quot;导入了数据段，改用 ES:SI&quot;，思路对但漏了设值：程序只做了 <code>MOV AX,DATA / MOV DS,AX</code>，<strong>从没让 ES 指向 0000H</strong>。DOS 下 ES 默认指向程序段前缀 PSP，中断向量表却在 0000:0000。结果 IR6 向量写到了 <code>PSP:0038H</code> 而非 <code>0000:0038H</code>，定时器一中断就跳到错误地址跑飞。修正：填向量前加 <code>MOV AX,0000H / MOV ES,AX</code>（与实验六(1) 的正确写法一致）。</p>
+<p><strong>② 综合实验必须补堆栈段</strong></p>
+<p>此前单实验有的只有 <code>ASSUME CS:CODE</code>，靠环境默认栈能勉强跑。但本实验有大量 <code>PUSH/POP</code>、多层 <code>CALL</code>、还有中断嵌套，默认栈远远不够，必须 <code>SSTACK SEGMENT STACK / DW 64 DUP(?)</code> 并在 ASSUME 里声明 <code>SS:SSTACK</code>。</p>
+<p><strong>③ ICW4 07H 与 03H 的差别</strong></p>
+<p>ICW4 中 BUF(D3)=0 时 M/S(D2) 位无意义。07H=0000 0111 只比 03H=0000 0011 多一个无效的 M/S=1，功能等价，但规范写法是 03H。两者都是&quot;8086 模式 + 自动 EOI&quot;，与 ISR 里<strong>不送 20H</strong>自洽。</p>
+<p><strong>④ OCW1 只开实际使用的中断</strong></p>
+<p>2FH=0010 1111B 开放了 IR4、IR6、IR7，但程序只写了 MIR6 一个服务程序。IR4/IR7 一旦被触发，CPU 会跳到未初始化的向量处跑飞。改成 BFH=1011 1111B，<strong>只开放 IR6</strong>，其余全屏蔽。这是&quot;开哪个中断就必须有对应服务程序&quot;的原则。</p>
+<p><strong>⑤ 中断服务程序里不要随意 STI</strong></p>
+<p>原 MIR6 开头 STI 允许嵌套，而 <code>TIME_END</code> 在中断里执行 <code>DELAY_LONG</code> 长延时闪烁。若此时再来中断会重入，破坏正在进行的闪烁时序。改成 CLI（进入中断后保持关中断），服务完 IRET 由硬件恢复 IF，安全。</p>
+<p><strong>⑥ 时基 ≠ 计时单位：100Hz 需要软件分频</strong>（本次新发现的逻辑问题）</p>
+<p>8254 初值 4800H 得到的是 <strong>100Hz（10ms）</strong>&amp;#x65F6;基，若每次中断就让秒减 1，倒计时会快 100 倍（设 1 分只要 0.6 秒走完）。原代码缺少分频。修正：新增 <code>CNT</code> 变量，每次中断 +1，满 100（64H）才调用一次 <code>TIME_DEC</code> 并清零——这样 100×10ms=1 秒，倒计时才是真实秒速。</p>
+<blockquote>这也呼应实验六：想要 1Hz 硬件方波要两级级联；这里保留 100Hz 时基、改用软件分频，是另一种实现&quot;秒&quot;的思路。</blockquote>
+<h3 id="sec-67">9. 易错点</h3>
+<ul>
+<li class="ol-item"><strong>1.</strong> <strong>ES 没设 0000H 就填向量</strong> → 向量写进 PSP，中断跑飞（本次致命错误）。</li>
+<li class="ol-item"><strong>2.</strong> 中断多开 IR4/IR7 却无服务程序 → 误触发跑飞；OCW1 应只开用到的 IR6。</li>
+<li class="ol-item"><strong>3.</strong> 自动 EOI（ICW4=03H）下 ISR 里误送 <code>MOV AL,20H/OUT 20H,AL</code> → 重复结束中断；本实验全程不送 20H。</li>
+<li class="ol-item"><strong>4.</strong> 100Hz 中断不做软件分频 → 倒计时快 100 倍；须用 CNT 计满 100 才减 1 秒。</li>
+<li class="ol-item"><strong>5.</strong> MIR6 开头 STI + TIME_END 长延时 → 中断重入、闪烁时序错乱。</li>
+<li class="ol-item"><strong>6.</strong> 8254 用 IOY1、8255 用 IOY0，端口地址别和前面的实验照抄混用。</li>
+<li class="ol-item"><strong>7.</strong> C 键退出用 <code>MOV AH,4CH / INT 21H</code>，与中断里的 IRET、子程序里的 RET 三种返回别混。</li>
+</ul>
+<h2 id="sec-68">附录 A 关键数值速查</h2>
+<h3 id="sec-69">A.1 端口地址总表</h3>
+<div class="table-wrapper"><table><thead><tr><th>base</th><th>+0</th><th>+1（实际 +2）</th><th>+2（+4）</th><th>+3（+6）</th><th>单元</th></tr></thead><tbody><tr><td>IOY0 0600H</td><td>0600H</td><td>0602H</td><td>0604H</td><td>0606H</td><td>8255(实验八/九)、8254(实验六) 、A/D、D/A</td></tr><tr><td>IOY1 0640H</td><td>0640H</td><td>0642H</td><td>0644H</td><td>0646H</td><td>8255(实验一/三)</td></tr></tbody></table></div>
+<h3 id="sec-70">A.2 中断向量表（主片）</h3>
+<div class="table-wrapper"><table><thead><tr><th>IR</th><th>类型号</th><th>向量地址</th></tr></thead><tbody><tr><td>IR4</td><td>0CH</td><td>0030H~0033H</td></tr><tr><td>IR6</td><td>0EH</td><td>0038H~003BH</td></tr><tr><td>IR7</td><td>0FH</td><td>003CH~003FH</td></tr></tbody></table></div>
+<h3 id="sec-71">A.3 常用控制字一览</h3>
+<div class="table-wrapper"><table><thead><tr><th>芯片</th><th>控制字</th><th>值</th><th>含义</th></tr></thead><tbody><tr><td>8255</td><td>方式字</td><td>80H / 89H / 90H</td><td>全输出 / PA出PB出PC入 / PA入PB出</td></tr><tr><td>8259</td><td>ICW1</td><td>11H</td><td>边沿、级联、要 ICW4</td></tr><tr><td>8259</td><td>ICW2</td><td>08H</td><td>类型号基址</td></tr><tr><td>8259</td><td>ICW3</td><td>04H</td><td>从片挂 IR2</td></tr><tr><td>8259</td><td>ICW4</td><td>01H / 03H</td><td>普通 EOI / 自动 EOI</td></tr><tr><td>8259</td><td>OCW1</td><td>7FH / 2FH / 6FH</td><td>只开 IR7 / 开 IR4+6+7 / 开 IR4+7</td></tr><tr><td>8254</td><td>方式字</td><td>16H / 36H / 76H</td><td>C0 只低8位方式3 / C0 先低后高方式3 / C1 方式3</td></tr></tbody></table></div>
+<h3 id="sec-72">A.4 分频计算</h3>
+<div class="table-wrapper"><table><thead><tr><th>目标</th><th>计算</th><th>初值</th></tr></thead><tbody><tr><td>1s 方波（第一级）</td><td>1.8432MHz / 18432 = 100Hz</td><td>4800H</td></tr><tr><td>1s 方波（第二级）</td><td>100Hz / 100 = 1Hz</td><td>0064H</td></tr></tbody></table></div>
+<h2 id="sec-73">附录 B 常见故障速查表</h2>
+<div class="table-wrapper"><table><thead><tr><th>现象</th><th>最可能原因</th><th>检查方法</th></tr></thead><tbody><tr><td>灯全不亮</td><td>8255 没写方式字 / 方式字方向错</td><td>确认先写 0646H 或 0606H</td></tr><tr><td>灯全亮不灭</td><td>方式字写成全输入后读到 FFH</td><td>同上</td></tr><tr><td>中断不来</td><td>ICW 顺序错、OCW1 屏蔽、忘 STI</td><td>逐条对照 ICW1~4</td></tr><tr><td>中断只来一次</td><td>ICW4 普通 EOI 但服务程序没送 20H</td><td>补 EOI 或改 AEOI</td></tr><tr><td>屏幕不显示字符</td><td>用了 INT 10H</td><td>改 INT 21H(AH=02H,DL=字符)</td></tr><tr><td>数码管重影</td><td>没消隐</td><td>每位后写 00H 到段码口</td></tr><tr><td>数码管闪烁</td><td>延时太长</td><td>减小 SHORT_DELAY 的 CX</td></tr><tr><td>数码管暗</td><td>延时太短</td><td>增大 CX</td></tr><tr><td>按键无反应</td><td>PC 口未设输入 / 列码写错</td><td>方式字 89H、列码 0FEH 起</td></tr><tr><td>按键数字错位（1 显示 4）</td><td>行列在算式里写反</td><td>改 <code>行×4+列</code></td></tr><tr><td>示波器上是直线（8254）</td><td>只做了一级分频</td><td>补 C1，OUT0→CLK1</td></tr><tr><td>示波器 100Hz 而非 1Hz</td><td>探头接在 OUT0</td><td>改接 OUT1</td></tr><tr><td>A/D 读数不变</td><td>没延时就读 / CS 接错</td><td>加延时、查 IOY0</td></tr></tbody></table></div>
+<h2 id="sec-74">附录 C 三个实验的&quot;一句话记忆&quot;</h2>
+<ul>
+<li><strong>实验三</strong>：<code>11H→08H→04H→01H→7FH</code>，五个字节背下来，少一个全错。</li>
+<li><strong>实验六</strong>：<code>1.8432MHz ÷ 18432 ÷ 100 = 1Hz</code>，两级级联才有 1s。</li>
+<li><strong>实验九</strong>：<code>行×4 + 列</code>，先在纸上把这 16 个格子写一遍，再写程序不会错。</li>
+</ul>
+<h2 id="sec-75">附录 D 对话标记补充（8255 工作方式 · INT 21H 显示字符）</h2>
+<blockquote>本附录由对话中标记为「待追加」的问答整理而成，按标记编号顺序排列，作为正文的补充参考。</blockquote>
+<h4>问 1：简短地讲清 8255 的三种工作方式</h4>
+<p>8255A 的三种工作方式由<strong>方式控制字</strong>的 D6D5（A 组）和 D2（B 组）决定：</p>
+<div class="table-wrapper"><table><thead><tr><th>方式</th><th>名称</th><th>可用端口</th><th>联络信号</th><th>典型用途</th></tr></thead><tbody><tr><td><strong>方式 0</strong></td><td>基本输入/输出</td><td>A、B、C 均可，C 口还能按高/低 4 位分别设方向</td><td>无，纯无条件传送（输出锁存、输入缓冲）</td><td>开关→灯、数码管动态扫描、键盘扫描</td></tr><tr><td><strong>方式 1</strong></td><td>选通输入/输出</td><td>仅 A、B 口</td><td>C 口被自动占用若干位作 <code>STB/IBF/INTR</code>（输入）或 <code>OBF/ACK/INTR</code>（输出），支持中断</td><td>打印机、带握手的外设</td></tr><tr><td><strong>方式 2</strong></td><td>双向总线</td><td><strong>仅 A 口</strong></td><td>C 口 5 位作双向握手；此时 B 口仍可工作于方式 0 或 1</td><td>双向数据总线</td></tr></tbody></table></div>
+<p><strong>方式控制字格式</strong>（D7=1 表示方式设置）：</p>
+<pre><code>D7 D6 D5  D4   D3   D2  D1   D0
+1  方式A  PA入 PC上入 方式B PB入 PC下入
+   00=0   1/0  1/0   0/1  1/0  1/0    （1=输入，0=输出）
+   01=1
+   1X=2</code></pre>
+<p>对应实验几个实验的方式字，都是<strong>方式 0</strong>，只是方向不同：</p>
+<ul>
+<li><code>80H = 1000 0000B</code> → PA/PB/PC 全输出（实验八数码管）</li>
+<li><code>89H = 1000 1001B</code> → PA 出、PB 出、<strong>PC 入</strong>（实验九要读键盘行 Y1~Y4）</li>
+<li><code>98H = 1001 1000B</code> → <strong>PA 入</strong>、PB 出（实验一读拨动开关 K0~K7）</li>
+</ul>
+<p>一句话记：<strong>方式 0 是&quot;直接读写&quot;，方式 1 是&quot;带握手/中断&quot;，方式 2 是&quot;A 口双向&quot;</strong>；本门实验全部只用方式 0。</p>
+<h4>问 2：方式控制字中的方式A和方式B是什么意思</h4>
+<p>8255 内部把 3 个端口<strong>分成两组</strong>，这就是&quot;方式 A&quot;和&quot;方式 B&quot;的由来：</p>
+<pre><code>          ┌───────────── A组 ─────────────┐   ┌──── B组 ────┐
+          │   PA口(8位)  +  PC口高4位      │   │ PB口(8位) + PC口低4位 │
+          │  PA0~PA7       PC4~PC7         │   │ PB0~PB7     PC0~PC3 │
+          └───────────────────────────────┘   └─────────────────────┘
+            由 D6 D5（方式A）统一设定          由 D2（方式B）统一设定</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>控制字位</th><th>叫法</th><th>管哪一组</th><th>影响哪些引脚</th><th>可选方式</th></tr></thead><tbody><tr><td><strong>D6 D5</strong></td><td>方式 A（A 组方式）</td><td>A 组</td><td>PA 口 + PC 口<strong>高 4 位</strong>（PC4~PC7）</td><td>方式 0 / 1 / <strong>2</strong></td></tr><tr><td><strong>D2</strong></td><td>方式 B（B 组方式）</td><td>B 组</td><td>PB 口 + PC 口<strong>低 4 位</strong>（PC0~PC3）</td><td>方式 0 / 1（<strong>没有方式 2</strong>）</td></tr></tbody></table></div>
+<p>所以&quot;方式 A&quot;不是&quot;PA 口的方式&quot;，而是<strong>整个 A 组（PA + PC 上半）的方式</strong>；&quot;方式 B&quot;同理管 PB + PC 下半。</p>
+<p><strong>为什么要分两组</strong>：8255 芯片内部有两套相互独立的方式控制逻辑，C 口因此被&quot;劈成两半&quot;分给两组用。方式 1 时 A 组占用 PC4~~PC7 做握手信号，B 组占用 PC0~~PC3 做握手；两组各用各的互不干扰。方式 2 只有 A 组有（只有 PA 口能做双向总线），所以 A 组方式用 2 位编码（00/01/1X 三种）、B 组只用 1 位（0/1 两种）。</p>
+<p>对照实验里的控制字（A 组=B 组=方式 0，所以 D6D5=00、D2=0）：</p>
+<div class="table-wrapper"><table><thead><tr><th>方式字</th><th>二进制</th><th>A 组方式(D6D5)</th><th>A 组方向(D4/D3)</th><th>B 组方式(D2)</th><th>B 组方向(D1/D0)</th></tr></thead><tbody><tr><td>80H</td><td>1000 0000</td><td>00 → 方式 0</td><td>PA 出、PC 上出</td><td>0 → 方式 0</td><td>PB 出、PC 下出</td></tr><tr><td>89H</td><td>1000 1001</td><td>00 → 方式 0</td><td>PA 出、PC 上出</td><td>0 → 方式 0</td><td>PB 出、<strong>PC 下入</strong></td></tr><tr><td>98H</td><td>1001 1000</td><td>00 → 方式 0</td><td><strong>PA 入</strong>、PC 上出</td><td>0 → 方式 0</td><td>PB 出、PC 下出</td></tr></tbody></table></div>
+<p>以 89H（实验九）为例，要<strong>只让 PC0~PC3 作键盘行输入</strong>，必须把 B 组的 PC 下半设成输入（D0=1），PB 仍输出段码（D1=0）——这正是&quot;方式 B 管 PC 下半&quot;的直接体现。</p>
+<h4>问 3：完整讲完方式A和方式B与实际输入输出的对应关系</h4>
+<p>8 位控制字分成两半管：</p>
+<pre><code> D7  D6 D5  D4   D3    D2   D1   D0
+ 1   方式A  PA   PC上  方式B  PB   PC下
+      \____/ |    |     \___/ |    |
+        A组 方向 方向     B组 方向 方向
+        └──── 管 PA7~0 + PC7~4 ────┘  └── 管 PB7~0 + PC3~0 ──┘</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>位</th><th>名称</th><th>管辖对象</th><th>取值含义</th></tr></thead><tbody><tr><td>D7</td><td>方式设置标志</td><td>整个 8255</td><td>1=方式控制字（0=位操作）</td></tr><tr><td><strong>D6 D5</strong></td><td><strong>方式 A</strong></td><td>PA 口 + PC 高 4 位</td><td>00=方式0，01=方式1，1X=方式2</td></tr><tr><td>D4</td><td>PA 方向</td><td>PA0~PA7</td><td>1=输入，0=输出</td></tr><tr><td>D3</td><td>PC 上方向</td><td>PC4~PC7</td><td>1=输入，0=输出</td></tr><tr><td><strong>D2</strong></td><td><strong>方式 B</strong></td><td>PB 口 + PC 低 4 位</td><td>0=方式0，1=方式1（<strong>无方式2</strong>）</td></tr><tr><td>D1</td><td>PB 方向</td><td>PB0~PB7</td><td>1=输入，0=输出</td></tr><tr><td>D0</td><td>PC 下方向</td><td>PC0~PC3</td><td>1=输入，0=输出</td></tr></tbody></table></div>
+<p><strong>核心结论</strong>：方式位（D6D5 / D2）决定&quot;这组工作在哪种协议&quot;，方向位（D4/D3/D1/D0）决定&quot;方式 0 下引脚朝哪边&quot;。方式 1/2 时方向位大部分失效，因为 C 口被握手信号自动征用了。</p>
+<p><strong>方式 0</strong>：方向位 100% 有效</p>
+<div class="table-wrapper"><table><thead><tr><th>控制字位</th><th>对应实际引脚</th><th>1（输入）时</th><th>0（输出）时</th></tr></thead><tbody><tr><td>D4</td><td>PA0~PA7</td><td>CPU 从 PA 读外设（如拨动开关）</td><td>CPU 写数据到 PA（如位选 X1~X6）</td></tr><tr><td>D3</td><td>PC4~PC7</td><td>CPU 从 PC 上半读</td><td>CPU 写 PC 上半</td></tr><tr><td>D1</td><td>PB0~PB7</td><td>CPU 从 PB 读</td><td>CPU 写 PB（如段码 A~Dp）</td></tr><tr><td>D0</td><td>PC0~PC3</td><td>CPU 从 PC 下半读（如键盘行 Y1~Y4）</td><td>CPU 写 PC 下半</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>实验</th><th>方式字</th><th>二进制拆位</th><th>实际效果</th></tr></thead><tbody><tr><td>实验一 开关→灯</td><td><strong>98H</strong></td><td><code>1 00 1 1 0 0 0 0</code></td><td>A 组方式0，<strong>PA 入</strong>（读 K0~K7），PC 上出；B 组方式0，<strong>PB 出</strong>（驱动灯），PC 下出</td></tr><tr><td>实验八 数码管</td><td><strong>80H</strong></td><td><code>1 00 0 0 0 0 0 0</code></td><td>A 组方式0，PA 出（位选）、PC 上出；B 组方式0，PB 出（段码）、PC 下出</td></tr><tr><td>实验九 键盘+数码管</td><td><strong>89H</strong></td><td><code>1 00 0 0 0 0 0 1</code></td><td>同上，但 <strong>D0=1 → PC 下半（PC0~PC3）作输入</strong>，正好接 Y1~Y4 读按键</td></tr></tbody></table></div>
+<p><strong>方式 1</strong>：C 口被握手信号征用，方向位部分失效。A 组输入：PC4=<code>STB_A</code>(入)、PC5=<code>IBF_A</code>(出)、PC3=<code>INTR_A</code>(出)，PC6/PC7 剩给 D3；A 组输出：PC7=<code>OBF_A</code>(出)、PC6=<code>ACK_A</code>(入)、PC3=<code>INTR_A</code>(出)，PC4/PC5 剩给 D3；B 组输入：PC0=<code>INTR_B</code>、PC1=<code>IBF_B</code>、PC2=<code>STB_B</code>；B 组输出：PC0=<code>ACK_B</code>、PC1=<code>OBF_B</code>、PC2=<code>INTR_B</code>（PC0~PC2 全被征用，D0 失效）。</p>
+<p><strong>方式 2</strong>：仅 A 组，双向总线。PC4=<code>STB_A</code>(入)、PC5=<code>IBF_A</code>(出)、PC6=<code>ACK_A</code>(入)、PC7=<code>OBF_A</code>(出)、PC3=<code>INTR_A</code>(出)；PC0~~PC2 剩给 D0 控制（B 组方式 0 时）。D4/D3 对 PA 与 PC4~~PC7 完全失效。</p>
+<p><strong>一句话记忆法</strong>：方式 0 下某脚作输入还是输出看 D4→PA、D3→PC上、D1→PB、D0→PC下（1=输入，0=输出）；这组用什么协议看 D6D5→A 组、D2→B 组（A 组有 0/1/2，B 组只有 0/1）；方式 1/2 下 C 口只剩未被征用的位能当普通 I/O。本门实验 1~9 全部是方式 0，只需牢记 4 个方向位对应关系。</p>
+<h3 id="sec-76">附录标记 #2 —— INT 21H 显示字符的固定调用组合</h3>
+<ul>
+<li><strong>标记时间</strong>：2026-11-19 15:56</li>
+<li><strong>触发指令</strong>：将这次问答标记</li>
+<li><strong>主题</strong>：<code>MOV AH,02H / MOV DL,&#x27;7&#x27; / INT 21H</code> 是否为固定输入组合；中断服务程序中显示字符的调用模板</li>
+</ul>
+<h4>问：<code>MOV AH,02H / MOV DL,&#x27;7&#x27; / INT 21H</code> 所以这是一个固定输入组合吗</h4>
+<p><strong>对，这是一个固定组合，但&quot;固定&quot;的是功能号和调用指令，<code>DL</code> 里的内容是可变的入口参数。</strong></p>
+<p>这三句的本质是 <strong>DOS 中断 <code>INT 21H</code> 的 02H 号功能</strong>——&quot;显示 DL 中的一个字符&quot;的标准调用套路：</p>
+<pre><code>MOV AH,02H      ; 固定：功能号 02H = 显示单字符
+MOV DL,&#x27;7&#x27;      ; 可变：入口参数，想显示什么就放什么
+INT 21H         ; 固定：发中断，让 DOS 执行这个功能</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>部分</th><th>是否固定</th><th>说明</th></tr></thead><tbody><tr><td><code>MOV AH,02H</code></td><td>✅ 固定</td><td>告诉 DOS&quot;我要显示一个字符&quot;</td></tr><tr><td><code>INT 21H</code></td><td>✅ 固定</td><td>调用入口</td></tr><tr><td><code>MOV DL,?</code></td><td>❌ 可变</td><td>你要显示的字符，就是这里传进去的</td></tr></tbody></table></div>
+<p>所以它是一个&quot;填好 DL、敲固定两句、调用&quot;的模板。只要改 <code>DL</code>，就能显示不同字符：</p>
+<pre><code>MOV DL,&#x27;A&#x27;   ; 显示 A
+MOV DL,&#x27;M&#x27;   ; 显示 M（实验六计数中断就是显示 &#x27;M&#x27;）
+MOV DL,&#x27;7&#x27;   ; 显示 7（本实验）</code></pre>
+<blockquote>印证：实验六的计数中断服务程序里就是 <code>MOV AH,02H / MOV DL,&#x27;M&#x27; / INT 21H</code>——<code>AH</code> 和 <code>INT 21H</code> 一模一样，只换了 <code>DL</code>。这是&quot;固定组合&quot;最好的证明。</blockquote>
+<p><strong>两个延伸（了解即可）</strong></p>
+<p>① <strong>显示数字变量要转换</strong>：如果 <code>DL</code> 里是一个数值（比如键值 5），直接 <code>MOV DL,5</code> 显示的是 ASCII 码 5 对应的控制字符，不是字符 &#x27;5&#x27;。要显示数字得先加 <code>30H</code>（<code>ADD DL,30H</code>）转成 ASCII。这是键盘实验里常见的处理。</p>
+<p>② <strong>显示一整串字符用另一个功能号</strong>：02H 一次只显示一个字符；要显示字符串（如 &quot;HELLO&quot;）用 <strong>AH=09H</strong>，且 <code>DX</code> 要指向字符串首地址、字符串以 <code>&#x27;$&#x27;</code> 结尾：</p>
+<pre><code>MOV AH,09H          ; 固定：功能号 09H = 显示字符串
+MOV DX,OFFSET MSG   ; 入口参数：字符串首地址（串必须以 &#x27;$&#x27; 结尾）
+INT 21H             ; 固定：发中断，逐个显示字符直到 &#x27;$&#x27;</code></pre>
+<p><strong>一句话总结</strong>：<code>MOV AH,02H / MOV DL,字符 / INT 21H</code> 是&quot;显示单个字符&quot;的固定三句模板——前两句的 <code>AH=02H</code> 和第三句 <code>INT 21H</code> 固定不变，唯一的输入就是 <code>DL</code> 里的字符——换成 <code>&#x27;M&#x27;</code> 就显示 M，这就是它的&quot;可变参数位&quot;。</p>
+<h2 id="sec-77">附录 E 知识盲区系统梳理（多轮对话沉淀）</h2>
+<blockquote>本附录整理自多轮答疑中被反复追问、最容易混淆的知识点，按&quot;汇编基础 → 芯片工作方式与控制字 → 8259/8254 深化 → 数据流向 → 总线硬件&quot;归档，作为正文与附录 A~D 的补充。附录 D 已详述的 8255 方式 A/B 与 INT 21H 不再重复。</blockquote>
+<h3 id="sec-78">E.0 盲区速览</h3>
+<div class="table-wrapper"><table><thead><tr><th>#</th><th>盲区</th><th>一句话结论</th></tr></thead><tbody><tr><td>1</td><td>LOOP 与跳转指令是否减 CX</td><td>只有 LOOP 自动减 CX，JMP/Jcc/JCXZ 都不减</td></tr><tr><td>2</td><td>RET 与 IRET</td><td>IRET 多弹一个 FLAGS，专用于中断返回</td></tr><tr><td>3</td><td>延时初值对应多久</td><td>5MHz 下 0FFFFH ≈ 0.25s</td></tr><tr><td>4</td><td>延时子程序为何保护 CX</td><td>调用者用 CL 作计数器，LOOP 会把它冲掉</td></tr><tr><td>5</td><td>CALL DELAY 放 POP 前后</td><td>放 POP 前（恢复现场是最后一件事）</td></tr><tr><td>6</td><td>SEGMENT STACK 的 STACK</td><td>让链接器自动设 SS:SP</td></tr><tr><td>7</td><td>变量/PUBLIC 位置、多数据段</td><td>变量先定义后用；PUBLIC 位置自由；多段切 DS 或 ES</td></tr><tr><td>8</td><td>各芯片工作方式与控制字</td><td>见 E.2 总表</td></tr><tr><td>9</td><td>8259 ICW 哪些固定、EOI 配套</td><td>见 E.3</td></tr><tr><td>10</td><td>8254 六方式、控制字、级联、无默认波形</td><td>见 E.4</td></tr><tr><td>11</td><td>A/D、D/A 数据流向</td><td>波形由芯片产生，IN0 只是观察窗</td></tr><tr><td>12</td><td>IOY/片内选址、灯正逻辑、LED 接法</td><td>见 E.6</td></tr></tbody></table></div>
+<h3 id="sec-79">E.1 汇编语言基础盲区</h3>
+<h4>E.1.1 LOOP 与跳转指令对 CX 的影响</h4>
+<p><strong>只有 <code>LOOP</code> 会自动 <code>CX ← CX-1</code></strong> 再判断；其他跳转指令一概不碰 CX：</p>
+<div class="table-wrapper"><table><thead><tr><th>指令</th><th>是否减 CX</th><th>说明</th></tr></thead><tbody><tr><td><code>LOOP 标号</code></td><td>✅ 减 1</td><td>先减 CX，不为 0 则跳；CX=0 顺序执行</td></tr><tr><td><code>JMP</code></td><td>❌</td><td>无条件跳转</td></tr><tr><td><code>JZ/JE/JNZ/JAE/…</code>（Jcc）</td><td>❌</td><td>按标志位跳转</td></tr><tr><td><code>JCXZ</code></td><td>❌</td><td>CX=0 时跳，但自己不减 CX</td></tr></tbody></table></div>
+<p><strong>易错</strong>：<code>MOV CX,0FFFFH</code> 必须写在循环标号<strong>外面</strong>。若写在标号下面，<code>LOOP</code> 跳回时会重装 CX，永远减不到 0 → 死循环（实验四、锯齿波都踩过这个坑）。</p>
+<h4>E.1.2 RET 与 IRET 的区别</h4>
+<div class="table-wrapper"><table><thead><tr><th>对比</th><th>RET</th><th>IRET</th></tr></thead><tbody><tr><td>用途</td><td>普通子程序（配 CALL）</td><td>中断服务程序</td></tr><tr><td>弹出</td><td>IP（近）/ CS:IP（远）</td><td>IP、CS、<strong>FLAGS</strong> 共 6 字节</td></tr><tr><td>恢复标志位</td><td>❌</td><td>✅</td></tr><tr><td>混用后果</td><td>中断里用 RET → FLAGS 残留，堆栈失衡跑飞</td><td>普通子程序用 IRET → 多弹内容出错</td></tr></tbody></table></div>
+<h4>E.1.3 软件延时与 CX 保护</h4>
+<p><strong>延时时长</strong>（5MHz，循环体 <code>NOP(3T)+LOOP(16T)=19T</code>）：</p>
+<p>$65535\times19T \approx 1.24\times10^6 T \times 0.2\mu s \approx 0.25s$</p>
+<ul>
+<li>单次循环最长约 0.25s（CX 是 16 位，上限 0FFFFH）；更长需双重循环或 8254 硬件定时。</li>
+<li><strong>CX 保护</strong>：若调用者用 CL 作周期计数器，延时子程序必须 <code>PUSH CX</code>/<code>POP CX</code>，否则 <code>MOV CX,初值</code> 会把 CL 冲掉，<code>DEC CL</code> 失效。</li>
+<li><strong>CALL DELAY 位置</strong>：应放在 <code>POP</code> <strong>之前</strong>。ISR 标准结构是&quot;保护现场 → 处理 → 恢复现场 → IRET&quot;，恢复现场应是返回前最后一件事（若以后改动 DELAY 碰了 AX/DX，放 POP 后就无法挽回了）。</li>
+</ul>
+<h5>E.1.4 段定义与变量声明</h5>
+<div class="table-wrapper"><table><thead><tr><th>疑问</th><th>结论</th></tr></thead><tbody><tr><td><code>SSTACK SEGMENT STACK</code> 为何多 STACK</td><td>STACK 是<strong>组合类型</strong>，让链接器自动设 SS=段基址、SP=段末（栈顶）；漏写则 SS:SP 不初始化</td></tr><tr><td><code>DATA SEGMENT</code> 为何不写</td><td>DS 不自动设置，需程序里 <code>MOV AX,DATA / MOV DS,AX</code> 手动装填</td></tr><tr><td><code>ASSUME</code> 是否赋值</td><td>❌ 只声明映射关系供汇编器换算，不真正装段寄存器</td></tr><tr><td>变量必须放最前吗</td><td>不必，但必须<strong>先定义后使用</strong>（这是放前面的真正原因）</td></tr><tr><td><code>PUBLIC VALUE</code> 位置</td><td>几乎任意，只是&quot;对外可见&quot;的声明；但被声明符号必须真的定义过</td></tr><tr><td>多个数据段</td><td>切 DS（<code>MOV AX,DATA2/MOV DS,AX</code>）或挂 ES 用段跨越前缀 <code>ES:VAR</code>；ASSUME 须与实际装填一致</td></tr></tbody></table></div>
+<h3 id="sec-80">E.2 各芯片工作方式与控制字总表</h3>
+<h4>E.2.1 工作方式一览</h4>
+<div class="table-wrapper"><table><thead><tr><th>芯片</th><th>工作方式</th><th>本门课用到</th></tr></thead><tbody><tr><td><strong>8255</strong></td><td>方式0 基本I/O、方式1 选通I/O（C口握手）、方式2 双向（仅A口）</td><td><strong>全部方式0</strong></td></tr><tr><td><strong>8259</strong></td><td>全嵌套/特殊全嵌套、普通EOI/自动EOI、缓冲/非缓冲</td><td>普通EOI 与 自动EOI 两种</td></tr><tr><td><strong>8254</strong></td><td>0计数结束中断、1单稳态、2分频器、<strong>3方波发生器</strong>、4软件触发选通、5硬件触发选通</td><td><strong>几乎全是方式3</strong></td></tr><tr><td><strong>ADC0809</strong></td><td>8路模拟输入逐次逼近，非&quot;方式&quot;概念</td><td>单通道 IN0 查询</td></tr></tbody></table></div>
+<h4>E.2.2 8254 控制字逐位（D7~D0）</h4>
+<pre><code>D7 D6 | D5 D4 | D3 D2 D1 | D0
+计数器 | 读写  | 工作方式  | 计数制
+00=C0  | 01=低 | 000=方式0 | 0=二进制
+01=C1  | 10=高 | 010=方式2 | 1=BCD
+10=C2  | 11=低后高 | 011=方式3 | 
+11=读出 |       | 100/101=方式4/5 |</code></pre>
+<ul>
+<li><code>16H=0001 0110</code>：C0、先低后高、方式3、二进制</li>
+<li><code>36H=0011 0110</code>：C0、先低后高、方式3（16位初值 4800H）</li>
+<li><code>76H=0111 0110</code>：C1、先低后高、方式3（初值 0064H）</li>
+<li><strong>&quot;先低后高&quot;必须分两次写同一端口，先低字节后高字节</strong></li>
+</ul>
+<h4>E.2.3 8255 控制字逐位（见附录 D 问 3，此处给速记）</h4>
+<pre><code>D7=1 | D6D5=方式A | D4=PA方向 | D3=PC上方向 | D2=方式B | D1=PB方向 | D0=PC下方向</code></pre>
+<p>方向位 1=输入、0=输出；方式A(00/01/1X) 管 PA+PC上，方式B(0/1) 管 PB+PC下。</p>
+<h3 id="sec-81">E.3 8259 深化：固定项与变化项</h3>
+<div class="table-wrapper"><table><thead><tr><th>项目</th><th>值</th><th>固定/变化</th></tr></thead><tbody><tr><td>ICW1</td><td>11H</td><td>固定（边沿、级联、要 ICW4）</td></tr><tr><td>ICW2</td><td>08H</td><td>固定（类型基址）</td></tr><tr><td>ICW3</td><td>04H</td><td>固定（从片挂 IR2）</td></tr><tr><td>ICW4</td><td>01H / 03H</td><td><strong>变化</strong>：普通EOI / 自动EOI</td></tr><tr><td>OCW1</td><td>7F/2F/6F…</td><td><strong>变化</strong>：按开放哪些 IR 改（写1屏蔽、写0开放）</td></tr><tr><td>OCW2=20H</td><td></td><td><strong>仅普通EOI</strong>服务程序中送；自动EOI 时没有</td></tr></tbody></table></div>
+<p><strong>EOI 配套（最关键）</strong>：</p>
+<div class="table-wrapper"><table><thead><tr><th>ICW4</th><th>EOI 方式</th><th>服务程序结尾</th></tr></thead><tbody><tr><td>01H</td><td>普通 EOI</td><td><strong>必须</strong> <code>MOV AL,20H / OUT 20H,AL</code> 再 IRET</td></tr><tr><td>03H</td><td>自动 EOI</td><td><strong>不写</strong> 20H，直接 IRET</td></tr></tbody></table></div>
+<ul>
+<li>向量地址 = 类型号×4：IR6→0038H/003AH，IR7→003CH/003EH。只要中断标号固定叫 MIR6/MIR7，填向量那段就是模板。</li>
+<li>填向量可用 <code>DS:SI</code>（需 PUSH/POP DS）或 <code>ES:DI</code>（不破坏 DS，更简洁）。</li>
+</ul>
+<h3 id="sec-82">E.4 8254 深化</h3>
+<h4>E.4.1 没有&quot;默认波形&quot;</h4>
+<p>8254 上电后<strong>不输出任何确定波形</strong>，必须先写控制字初始化。输出什么由控制字的工作方式位 D3D2D1 决定，<strong>只有方式3输出对称方波</strong>。本门实验反复选方式3，才造成&quot;8254=方波&quot;的印象。</p>
+<h4>E.4.2 方式3 自动重装</h4>
+<p>写初值 N 后 OUT 变高，每个 CLK 减 1，过半变低，减到 0 变高并<strong>自动重装 N</strong>——所以不需要 CPU 介入，OUT 就是连续方波，周期 = N 个 CLK。</p>
+<h4>E.4.3 级联分频（为何两级）</h4>
+<p>单计数器 16 位，最大分频 65536 &lt; 1843200（1Hz 所需）。拆分：</p>
+<p>$1.8432\text{MHz} \div \underbrace{18432}_{C0}=100\text{Hz}\;(T=0.01s) \xrightarrow{\text{OUT0→CLK1}} \div\underbrace{100}_{C1}=1\text{Hz}$</p>
+<p><strong>OUT0→CLK1 这根级联线是命门</strong>，漏接则 C1 不计数、OUT1 无波形。OUT0 直接接 IN0 看到的是 100Hz（10ms）方波，肉眼因视觉暂留看似常亮；只有 OUT1 的 1Hz 才能看 LED 闪烁。</p>
+<h3 id="sec-83">E.5 A/D 与 D/A 的数据流向盲区</h3>
+<h4>E.5.1 ADC0809 接口含义</h4>
+<div class="table-wrapper"><table><thead><tr><th>接口</th><th>作用</th></tr></thead><tbody><tr><td>IN0~IN7</td><td>8 路模拟输入，本门只用 IN0</td></tr><tr><td>ADDA/B/C</td><td>3 位通道号，A 最低位 C 最高位，000 选 IN0</td></tr><tr><td>ALE</td><td>上升沿锁存通道号</td></tr><tr><td>START</td><td>上升沿启动转换</td></tr><tr><td>EOC</td><td>转换中低、完成高（本门用软件延时代替查询）</td></tr><tr><td>OE</td><td>高电平打开三态门输出 D0~D7</td></tr><tr><td>CLOCK</td><td>典型 640kHz，转换约 100μs</td></tr><tr><td>Vref(±)</td><td>决定量程，5V/0V 时 0~~5V↔00H~~FFH</td></tr></tbody></table></div>
+<p><strong>时序</strong>：送通道号 → ALE↑+START↑ → 延时等 EOC → OE↑ → <code>IN AL,DX</code> 读结果。</p>
+<h4>E.5.2 输出本身就是波形，IN0 只是观察窗</h4>
+<ul>
+<li><strong>实验五</strong>：DAC 把数字序列转成<strong>模拟波形</strong>（锯齿/矩形/三角/阶梯），OUT 脚上就是目标波形。</li>
+<li><strong>实验六(2)</strong>：8254 输出 <strong>TTL 数字方波</strong>（0/5V）。</li>
+<li>两者接回 IN0 是为了让 PC 软件示波器<strong>采样显示</strong>（信号→A/D→数字量→画图），不是电脑&quot;生成&quot;波形。电平都落在 0~5V 量程内所以能接。</li>
+<li><strong>注意</strong>：实验六(1) 是计数中断显示 &#x27;M&#x27;，<strong>不输出周期波形</strong>。</li>
+</ul>
+<h3 id="sec-84">E.6 总线与硬件接线盲区</h3>
+<h4>E.6.1 IOY 信号怎么&quot;传到&quot;芯片</h4>
+<p>CPU 在总线上发地址 → 译码器识别出 IOY0（0600H 段）或 IOY1（0640H 段）→ 该信号只作芯片的 <strong>CS（片选）</strong>。芯片内部寄存器选择只看 <strong>XA1、XA2</strong>（接芯片 A0、A1），所以 4 个端口间隔 2：<code>+0/+2/+4/+6</code>。数据经 XD0~XD7 传输，WR/RD 控制读写方向。</p>
+<h4>E.6.2 灯的正逻辑</h4>
+<p>数据灯是<strong>正逻辑</strong>：写 1 亮、写 0 灭。<code>0FH</code>=低4位亮，<code>0F0H</code>=高4位亮。<code>MOV DX,0642H / MOV AL,0F0H / OUT DX,AL</code> 即点亮 PB 口高 4 位对应的灯。</p>
+<h4>E.6.3 LED 杜邦线接法与共阴/共阳</h4>
+<p>实验箱 LED 多用杜邦线连接，且<strong>已内置限流电阻</strong>（不必外接）：</p>
+<div class="table-wrapper"><table><thead><tr><th>类型</th><th>接法</th><th>点亮条件</th></tr></thead><tbody><tr><td>共阴（常见）</td><td>信号接阳极插孔</td><td>输出高(5V)亮</td></tr><tr><td>共阳</td><td>信号接阴极插孔</td><td>输出低(0V)亮</td></tr></tbody></table></div>
+<p><strong>判断方法</strong>：用杜邦线把 LED 输入瞬间碰 +5V，亮→共阴；不亮再碰 GND，亮→共阳。接到 OUT1 后，两种接法都能看到闪烁，只是亮灭相位相反。注意共地、接 OUT1（非 OUT0）、级联线 OUT0→CLK1 不能漏。</p>
+<p><strong>附录 E 一句话总结</strong>：本门课的知识盲区不在&quot;背代码&quot;，而在三处——① 汇编机制（LOOP 减 CX、RET/IRET、CX 保护、段与变量规则）；② 芯片工作方式与控制字（8254 六方式只有方式3出方波、8259 普通/自动 EOI 的配套、8255 全用方式0）；③ 软硬件边界（波形由芯片产生、IN0 只负责显示、IOY 只作片选、灯正逻辑）。把这三点想通，九个实验就是同一套逻辑的九种组合。</p>
+<h2 id="sec-85">附录 F 实验八数码管代码问答梳理（近几轮沉淀）</h2>
+<blockquote>附录 E 梳理的是跨实验的通用盲区；本附录聚焦近几轮围绕<strong>实验八（数码管动态显示）</strong>&amp;#x53CD;复追问的细节——这些都是&quot;代码能跑、但原理说不清&quot;的高频卡点。</blockquote>
+<h3 id="sec-86">F.0 速览</h3>
+<div class="table-wrapper"><table><thead><tr><th>疑问</th><th>一句话结论</th></tr></thead><tbody><tr><td>每位亮 1ms 是谁决定的？</td><td>SHORT_DELAY 决定&quot;亮多久&quot;，位选扫描决定&quot;轮到谁&quot;，视觉暂留让它看起来&quot;同时亮&quot;</td></tr><tr><td>消隐（消影）有什么用？</td><td>换位前把段码清零，防止上一位数字串到新位造成重影；仅动态扫描需要</td></tr><tr><td>为什么用 XLAT 不用 LEA？</td><td>LEA 目标须 16 位且不支持 <code>[BX+AL]</code>；XLAT 才是 <code>AL←[BX+AL]</code> 的查表指令</td></tr><tr><td>为什么不能 PUSH AL？</td><td>8086 的 PUSH/POP 只能对 16 位字操作，8 位必须用 AX</td></tr><tr><td>为什么送位选前要 NOT？</td><td>共阴极数码管位选低电平有效；漏 NOT 会变成&quot;5 位亮、1 位灭&quot;</td></tr><tr><td>为什么位选要 SHL/SHR AH？</td><td>靠它把选中位逐位挪动；漏掉则永远只有一位亮</td></tr><tr><td>延时子程序为什么要 PUSH CX？</td><td>内部 LOOP 会改 CX，调用者若用 CX 计数必须先存后恢复</td></tr></tbody></table></div>
+<h3 id="sec-87">F.1 动态扫描：点亮时长 vs 轮流切换</h3>
+<p>&quot;每位亮约 1ms&quot;其实是<strong>两个动作配合</strong>的结果，缺一不可：</p>
+<ul>
+<li><strong>亮多久 → <code>CALL SHORT_DELAY</code></strong>：<code>CX=100H</code>（约 256 次 LOOP），5MHz 下约 0.8ms，近似 1ms。它决定每位数码管导通的时长（横向停留）。</li>
+<li><strong>轮到谁 → 位选扫描</strong>：位选码 <code>AH</code>（初值 20H 或 01H）经 <code>SHR AH,1</code> / <code>SHL AH,1</code> 逐位移动，配合 <code>LOOP</code> 扫完 6 位。它决定&quot;轮流&quot;这个动作。</li>
+<li><strong>看起来同时亮 → 视觉暂留</strong>：一帧 6 位约 5ms，每秒约 200 帧，远超人眼视觉暂留（约 1/24 秒），所以肉眼看到 6 位稳定显示。若把延时加大到 <code>0FFFFH</code>，帧率骤降，就会看到一位一位轮流亮、明显闪烁。</li>
+</ul>
+<blockquote>一句话：<code>SHORT_DELAY</code> 管&quot;亮多久&quot;，位选扫描管&quot;轮到谁&quot;，两者合起来 + 视觉暂留 = 稳定显示。</blockquote>
+<h3 id="sec-88">F.2 消隐（消影）的作用</h3>
+<p>位选和段码是<strong>分两条 <code>OUT</code> 指令</strong>送出的，中间存在&quot;位选已切换、段码还是旧值&quot;的过渡窗口。消隐的做法是：在延时结束后、换下一位之前，先送 <code>00H</code> 到段码口让数码管<strong>全灭</strong>，这样切换位选时屏幕是黑的，上一位数字就不会串到下一位——消除<strong>重影/拖尾</strong>。</p>
+<ul>
+<li>不消隐的后果：每位显示正确数字前会先闪一下上一位数字，显示发虚、有拖影，快速扫描时尤其明显。</li>
+<li><strong>只有动态扫描（多位共用段码口）才需要消隐</strong>；若每位都有独立锁存器静态显示，则无此问题。</li>
+</ul>
+<h3 id="sec-89">F.3 查表指令 XLAT（为什么 <code>LEA AL,BX+AL</code> 错）</h3>
+<ul>
+<li><code>LEA</code> 的目标操作数必须是 <strong>16 位寄存器</strong>（它只取有效地址、不取内容），<code>AL</code> 是 8 位 → 语法非法；</li>
+<li>8086 也不支持 <code>[BX+AL]</code> 这种&quot;基址 + 8 位变址&quot;的寻址方式；</li>
+<li><code>XLAT</code> 专门干这件事：<code>AL ← DS:[BX+AL]</code>——BX 装表首、AL 装索引，一条指令取出段码。所以准备好 <code>MOV AL,NUM[SI]</code> + <code>LEA BX,TAB</code> 后，直接 <code>XLAT</code> 即可。</li>
+</ul>
+<h3 id="sec-90">F.4 PUSH/POP 必须是 16 位</h3>
+<p>8086 的 <code>PUSH</code>/<code>POP</code> 以<strong>字（16 位）</strong>&amp;#x4E3A;单位，没有 <code>PUSH AL</code> / <code>POP AL</code> 这种写法，汇编器直接报错。想保护 <code>AL</code> 就连 <code>AH</code> 一起保护，写 <code>PUSH AX</code> / <code>POP AX</code>。实验八&quot;移动显示&quot;代码里的 4 处 <code>PUSH AL</code>/<code>POP AL</code> 全部要改成 AX。</p>
+<h3 id="sec-91">F.5 位选极性与轮换</h3>
+<ul>
+<li><strong>极性</strong>：共阴极数码管位选<strong>低电平有效</strong>，送出的位选码要先 <code>NOT AL</code> 取反。漏掉 NOT，原本&quot;只亮一位&quot;会变成&quot;5 位亮、1 位灭&quot;，看到一个暗点在移动。</li>
+<li><strong>轮换</strong>：<code>SHL AH,1</code>（低位→高位）或 <code>SHR AH,1</code>（高位→低位）把选中位逐位挪动；漏掉则 AH 恒定，永远只有一位亮、且该位高速轮播所有数字。</li>
+</ul>
+<h3 id="sec-92">F.6 延时子程序的 CX 保护</h3>
+<p>主循环常用 CX（或 CL/CH）做计数（位数、周期数），而延时子程序内部用 <code>LOOP</code> 必然改 CX。所以延时子程序开头必须 <code>PUSH CX</code>、返回前 <code>POP CX</code>。若漏了 <code>POP CX</code>：</p>
+<ul>
+<li class="ol-item"><strong>1.</strong> 调用者的 CX 计数被冲成 0 → <code>LOOP</code> 次数错乱（如从 0 减到 FFFFH，循环 65536 次）；</li>
+<li class="ol-item"><strong>2.</strong> 堆栈只压不弹，每次调用泄漏 2 字节 → 长期运行必然跑飞。</li>
+</ul>
+<h3 id="sec-93">F.7 段码表与显示缓冲的设计</h3>
+<ul>
+<li>段码表 <code>TAB</code> 存 0~F 的共阴极段码，末尾<strong>多留一项 <code>00H</code></strong>（索引 10H）作为&quot;熄灭码&quot;；</li>
+<li>显示缓冲（如 T1~~T6）不直接存段码，而存<strong>索引</strong>：0~~F 显示对应数字，10H 查到末尾 00H → 该位熄灭。这样&quot;显示数字&quot;和&quot;不显示&quot;用同一套查表逻辑，非常简洁。</li>
+</ul>
+<p><strong>附录 F 一句话总结</strong>：这几轮追问看似零散，其实都指向动态扫描的三个核心机制——① 时序（<code>SHORT_DELAY</code> 定亮多久、位选扫描定轮到谁、视觉暂留定&quot;同时亮&quot;）；② 换位的干净性（消隐防重影、NOT 定极性、SHL/SHR 定轮换）；③ 8086 硬规则（PUSH/POP 必须 16 位、查表用 XLAT、延时子程序保护 CX）。把这些机制想通，数码管代码就能自己推出来，而不必死记。</p>
+<h2 id="sec-94">附录 G 实验十（综合实验）代码检查问答梳理</h2>
+<blockquote>附录 F 聚焦实验八数码管；本附录整理最近围绕<strong>实验十综合实验（倒计时定时器）</strong>&amp;#x4EE3;码检查暴露的知识点——综合实验把前几个实验的芯片全用上，最容易在&quot;多芯片共存、中断向量、时基分频&quot;处翻车。</blockquote>
+<h3 id="sec-95">G.0 速览</h3>
+<div class="table-wrapper"><table><thead><tr><th>疑问</th><th>一句话结论</th></tr></thead><tbody><tr><td>填了向量却还是跑飞？</td><td>先查 ES 有没有设 0000H——中断向量表在 0000:0000，ES 默认指向 PSP 不算数</td></tr><tr><td>单实验能跑、综合实验却崩？</td><td>综合实验 PUSH/CALL/中断多，必须自建堆栈段并在 ASSUME 声明 SS</td></tr><tr><td>ICW4 写 07H 行不行？</td><td>BUF=0 时 M/S 位无效，功能同 03H，但规范写 03H</td></tr><tr><td>OCW1 能不能多开几个 IR？</td><td>开哪个 IR 就必须有对应服务程序，否则误触发跑飞；只用 IR6 就写 BFH</td></tr><tr><td>中断服务程序里能 STI 吗？</td><td>若服务里有长延时/耗时操作，STI 允许嵌套会导致重入，应关中断</td></tr><tr><td>定时器设了却倒计时飞快？</td><td>100Hz 时基不等于 1 秒，要软件分频计满 100 次才减 1 秒</td></tr><tr><td>为什么两片芯片用两套地址？</td><td>8254 挂 IOY1、8255 挂 IOY0，同时挂总线不能冲突</td></tr><tr><td>返回 DOS、返回调用者、中断返回一样吗？</td><td>完全不同：INT 21H 的 4CH 退出、RET、IRET 各有用途</td></tr></tbody></table></div>
+<h3 id="sec-96">G.1 中断向量写对位置的前提：ES=0000H</h3>
+<p>综合实验里代码用 <code>MOV [ES:SI],AX</code> 填 IR6 向量，注释说&quot;因为导入了数据段，改用 ES:SI&quot;——<strong>思路对，但漏了给 ES 赋值</strong>。程序只有 <code>MOV AX,DATA / MOV DS,AX</code>，ES 从未指向 0000H。DOS 下 ES 默认指向程序段前缀 PSP，中断向量表却在 <code>0000:0000</code>，于是向量写到 <code>PSP:0038H</code>，IR6 一来就跳错地址跑飞。</p>
+<ul>
+<li>正确写法（与实验六(1) 一致）：填向量前先 <code>MOV AX,0000H / MOV ES,AX</code>；</li>
+<li>或者回到 DS:SI 写法：<code>PUSH DS / MOV AX,0 / MOV DS,AX / 填向量 / POP DS</code>；</li>
+<li>关键认知：<strong><code>[ES:SI]</code> 只是指定了用哪个段寄存器，段寄存器里装的什么值还得你自己设置</strong>。</li>
+</ul>
+<h3 id="sec-97">G.2 综合实验必须自建堆栈段</h3>
+<p>前面单芯片实验常写 <code>ASSUME CS:CODE</code>（无堆栈段），靠环境默认栈勉强能跑。综合实验不一样：<code>PUSH/POP</code> 密集、<code>CALL</code> 多层嵌套、中断还要压 FLAGS/CS/IP，默认栈远远不够。必须：</p>
+<pre><code>SSTACK  SEGMENT STACK    ; 堆栈段
+        DW 64 DUP(?)     ; 分配 64 字堆栈空间
+SSTACK  ENDS             ; 堆栈段结束
+; 记得在 ASSUME 里加 SS:SSTACK</code></pre>
+<p>这也是&quot;实验越综合、规范越不能省&quot;的体现。</p>
+<h3 id="sec-98">G.3 ICW4 的 07H 与 03H</h3>
+<div class="table-wrapper"><table><thead><tr><th>写法</th><th>二进制</th><th>差别</th></tr></thead><tbody><tr><td>03H</td><td>0000 0011</td><td>BUF=0、M/S=0、AEOI=1、μPM=1（规范）</td></tr><tr><td>07H</td><td>0000 0111</td><td>仅 M/S=1，但 BUF=0 时 M/S 位<strong>无意义</strong>，功能等价 03H</td></tr></tbody></table></div>
+<p>两者都是&quot;8086 模式 + 自动 EOI&quot;，与 ISR 里不送 20H 自洽。写 03H 更规范、可读性更好。</p>
+<blockquote>顺带复习：自动 EOI（AEOI=1）时 8259 在中断响应结束即清 ISR 位，服务程序<strong>不能</strong>再送 <code>MOV AL,20H/OUT 20H,AL</code>；普通 EOI（ICW4=01H）则<strong>必须</strong>送。</blockquote>
+<h3 id="sec-99">G.4 OCW1 只开实际使用的中断</h3>
+<p>OCW1 <strong>写 1 屏蔽、写 0 开放</strong>。<code>2FH=0010 1111B</code> 开放 IR4、IR6、IR7，但程序只写了 MIR6 一个服务程序。IR4/IR7 一旦有请求，CPU 跳到未初始化的向量处跑飞。改成 <code>BFH=1011 1111B</code>，只开放 IR6。</p>
+<p>原则：<strong>开了哪个 IR，就必须有它的向量 + 服务程序</strong>；用不到的一律屏蔽。这与实验三&quot;OCW1 多开 IR4 是隐患&quot;是同一个问题。</p>
+<h3 id="sec-100">G.5 中断服务程序里的 STI 与重入</h3>
+<p>原 MIR6 开头写了 STI（开中断），配合自动 EOI 允许同级/高级中断嵌套。但本实验的 <code>TIME_END</code> 在中断里执行长延时闪烁（<code>DELAY_LONG</code> 双重循环，耗时几十毫秒）。若此时再来中断会<strong>重入</strong>——新一层中断打断正在进行的闪烁，时序全乱。修正：去掉 STI（保持 CLI 后的关中断状态），服务完用 IRET 由硬件恢复 IF。</p>
+<ul>
+<li>需要嵌套的场景：ISR 短小、无共享资源冲突；</li>
+<li>不应嵌套的场景：ISR 有长延时、操作共享显示缓冲/变量（本实验）。</li>
+</ul>
+<h3 id="sec-101">G.6 时基 ≠ 计时单位：软件分频</h3>
+<p>8254 C0 方式3 初值 4800H，输入 1.8432MHz，得到 <code>1.8432MHz / 18432 = 100Hz</code>，即每 10ms 一个脉冲触发 IR6。若每次中断就让秒减 1，倒计时会<strong>快 100 倍</strong>（设 1 分钟约 0.6 秒走完）。</p>
+<p>修正：加软件分频变量 <code>CNT</code>，每次中断 <code>INC CNT</code>，只有计满 100（64H）才调用一次 <code>TIME_DEC</code>（减 1 秒）并把 CNT 清零。<code>100 × 10ms = 1s</code>，倒计时恢复真实速度。</p>
+<blockquote>实现&quot;1 秒&quot;的两条路：① 硬件级联分频（实验六(2) 两级 8254，C0 分到 100Hz、C1 再分到 1Hz）；② 保留 100Hz 时基 + 软件计数分频（本实验）。前者不占 CPU、后者省一个计数器，按需要选。</blockquote>
+<h3 id="sec-102">G.7 多芯片共存的两套片选</h3>
+<p>本实验 8254 用 IOY1（C0=0640H、CTL=0646H），8255 用 IOY0（0600H~0606H）——和前面单芯片实验的接线<strong>正好对调</strong>。要点：</p>
+<ul>
+<li>两片芯片同时挂总线，片选不能重叠，否则地址冲突、互相干扰；</li>
+<li>每个芯片内部仍按 XA1/XA2 选出 4 个端口，地址间隔 2；</li>
+<li>换实验/换芯片时，端口常量（EQU）和接线要一起核对，不能照抄上一个实验。</li>
+</ul>
+<h3 id="sec-103">G.8 三种&quot;返回&quot;别混用</h3>
+<div class="table-wrapper"><table><thead><tr><th>指令</th><th>用途</th><th>恢复内容</th></tr></thead><tbody><tr><td><code>MOV AH,4CH / INT 21H</code></td><td>程序结束返回 DOS</td><td>结束进程</td></tr><tr><td><code>RET</code></td><td>普通子程序返回（配 CALL）</td><td>弹 IP（或 CS:IP）</td></tr><tr><td><code>IRET</code></td><td>中断服务返回</td><td>弹 IP、CS、FLAGS</td></tr></tbody></table></div>
+<p>综合实验三种都出现：C 键退出用 INT 21H 的 4CH；<code>SHOW</code>/<code>JUDGE</code>/<code>TIME_DEC</code> 等子程序用 RET；<code>MIR6</code> 用 IRET。写错任何一个都会堆栈失衡、程序跑飞。</p>
+<h3 id="sec-104">G.9 键盘键值解码与 STATE 状态机</h3>
+<ul>
+<li><strong>键值解码</strong>：<code>键值 = 行基值 + 列号(CL) - 5</code>。行基值取 NOT 后的行码（04H/08H/0CH/10H），CL 是扫描列计数（4→1），相加减 5 恰好拼出连续的 00H~0FH，覆盖 16 键。这与实验九&quot;行号×4+列号&quot;是两种不同的编码思路，结果都能唯一定位按键。</li>
+<li><strong>FLAG 防连击</strong>：按键后置 FLAG=4，无键时每扫一列减 1，减到 0 才能响应下次；按住键期间 FLAG 被反复重置为 4，只触发一次。</li>
+<li><strong>STATE 状态机</strong>：00 初始（可设分）→ A 键 → 01 计时 → B 键 ↔ 02 暂停 → 减到 0 → 03 结束（闪烁）→ 回 00；C 键任意时刻清零退出。用状态变量统筹多按键行为，是综合实验的常用手法。</li>
+</ul>
+<h3 id="sec-105">G.10 BCD 借位减法（倒计时 Why 09H/05H）</h3>
+<p><code>TIME_DEC</code> 是十进制（BCD）借位减法，不是纯二进制：</p>
+<pre><code>秒个位 T4 够减 → DEC T4
+T4=0 借位 → T4=09H，看秒十位 T3
+T3=0 借位 → T3=05H（秒十位模6，即 59→00），看分个位 T2
+T2=0 借位 → T2=09H，看分十位 T1
+T1=0 借无可借 → 计时结束</code></pre>
+<p>秒十位借位变 5（不是 9），是因为秒范围 00~~59，十位只能是 0~~5；分十位借位变 9，是因为分范围 00~99。这样倒计时显示始终是正确的十进制&quot;分:秒&quot;。</p>
+<p><strong>附录 G 一句话总结</strong>：综合实验的坑不在单条指令，而在&quot;多角色协作&quot;——① 中断要写对位置（ES=0000H）且只开有用 IR、ISR 防重入；② 多芯片共存要分片选、补堆栈；③ 时基要分频才等于计时单位；④ 三种返回、状态机、BCD 调整各司其职。把这些&quot;协作规则&quot;理清，综合实验就是前几个实验的有机组合，而非新的难题。</p>
+</main>
+</div>
+<footer>— 完 —<br>本文由 黄杰 整理 · 微机系统与接口实验复盘笔记</footer>
+</body>
+</html>

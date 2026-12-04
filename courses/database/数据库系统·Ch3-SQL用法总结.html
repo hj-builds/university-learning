@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据库系统 · Ch3 SQL 用法总结</title>
+<style>
+:root{
+  --paper:#f6f8fb; --page:#fefefe; --ink:#22262e; --ink2:#5a6472; --ink3:#8b95a3;
+  --gold:#155fa0; --line:#dde4ec;
+  --serif:'Noto Serif SC','Songti SC','SimSun',serif;
+  --sans:'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'SF Mono','Consolas',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip;}
+body{background:radial-gradient(900px 500px at 50% -20%,#eef4fb 0%,transparent 60%),var(--paper);
+  color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.95;letter-spacing:.02em;
+  -webkit-font-smoothing:antialiased;padding:60px 16px 60px;max-width:100%;overflow-x:clip;}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),#6c9bd1);z-index:99;}
+.toolbar{position:fixed;top:38px;right:14px;z-index:130;display:flex;gap:8px;font-family:var(--sans);}
+.toolbar button{font-size:13px;color:var(--ink2);background:#fcfdfe;border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 10px rgba(40,70,120,.12);transition:.18s;white-space:nowrap;}
+.toolbar button:hover{border-color:var(--gold);color:var(--gold);}
+.fsgroup{display:inline-flex;align-items:center;background:#fcfdfe;border:1px solid var(--line);
+  border-radius:999px;box-shadow:0 2px 10px rgba(40,70,120,.12);overflow:hidden;}
+.fsgroup button{border:0;background:transparent;box-shadow:none;border-radius:0;padding:8px 11px;font-size:13px;color:var(--ink2);}
+.fsgroup button:hover{background:#eef4fb;color:var(--gold);}
+#fsNum{font-family:var(--mono);font-size:11.5px;color:var(--ink3);min-width:42px;text-align:center;}
+.wrap{max-width:780px;margin:0 auto;background:var(--page);border:1px solid var(--line);
+  border-radius:4px;box-shadow:0 10px 30px rgba(40,70,120,.08);padding:52px 56px 46px;zoom:var(--fs,1);overflow-wrap:break-word;}
+.hero{padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:26px;}
+.eyebrow{font-family:var(--sans);font-size:11.5px;letter-spacing:.18em;color:var(--gold);}
+h1{font-size:30px;line-height:1.5;font-weight:600;margin:14px 0 10px;}
+.sub{font-style:italic;color:var(--ink2);font-size:15.5px;}
+.meta{margin-top:14px;font-family:var(--sans);font-size:12px;color:var(--ink3);}
+.meta .chip{margin-right:14px;}
+.toc{margin:22px 0 8px;}
+.toc h2{font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--ink3);margin-bottom:12px;border:none;}
+.toc ol{list-style:none;}
+.toc li{margin:7px 0;}
+.toc a{color:var(--ink);text-decoration:none;font-size:15px;display:flex;gap:14px;align-items:baseline;}
+.toc a:hover{color:var(--gold);}
+.toc .num{flex:0 0 46px;font-family:var(--mono);font-size:12.5px;color:var(--gold);}
+.blk{margin-bottom:46px;scroll-margin-top:80px;}
+h2.blk-t{font-size:22px;font-weight:600;line-height:1.6;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+h2.blk-t .num{font-family:var(--mono);font-size:13px;color:var(--gold);margin-right:12px;letter-spacing:.06em;}
+h3{font-size:16.5px;font-weight:600;margin:22px 0 8px;color:#1f2a38;}
+h3 .lab{font-family:var(--sans);font-size:12px;letter-spacing:.1em;color:var(--gold);margin-right:10px;}
+p{margin:12px 0;text-align:justify;}
+strong{font-weight:600;color:#1a1510;}
+code{font-family:var(--mono);font-size:13.5px;background:#eef3fa;padding:1px 5px;border-radius:3px;color:#155fa0;}
+pre{font-family:var(--mono);font-size:13.2px;line-height:1.7;background:#f1f5fa;color:#24344d;
+  padding:14px 18px;overflow-x:auto;margin:12px 0;white-space:pre;border-radius:3px;max-width:100%;}
+pre .kw{color:#155fa0;font-weight:600;}
+pre .st{color:#a06a12;}
+pre .cm{color:#8b95a3;font-style:italic;}
+.lab-box{border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:16px 0;background:#fbfcfe;}
+.lab-box .bt{font-family:var(--sans);font-size:11.5px;letter-spacing:.14em;color:var(--ink3);margin-bottom:8px;}
+.lab-box.sql{background:#f7fafd;}
+.lab-box.demo{background:#f9fbf7;border-color:#dfe8d8;}
+.lab-box.demo .bt{color:#5e7d4a;}
+.note{background:#f5f8fc;border:1px solid #dbe6f2;padding:12px 16px;margin:14px 0;font-size:14.8px;color:#3d5878;border-radius:2px;}
+.warn{background:#fdf5f3;border:1px solid #f0d6cf;border-left:3px solid #c2543d;padding:12px 16px;margin:14px 0;
+  font-size:14.8px;color:#7c3a2a;border-radius:0 4px 4px 0;}
+.warn b{font-family:var(--sans);}
+.ok{background:#f2f8f4;border:1px solid #d6ecdc;padding:12px 16px;margin:14px 0;font-size:14.8px;color:#2c5c42;}
+.table-wrap{overflow-x:auto;margin:12px 0;max-width:100%;-webkit-overflow-scrolling:touch;}
+table{border-collapse:collapse;font-size:13.6px;min-width:min(430px,100%);width:100%;}
+th{text-align:left;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink2);
+  padding:7px 14px 7px 0;border-bottom:1px solid var(--ink2);white-space:nowrap;}
+td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+td.mono,th.mono{font-family:var(--mono);font-size:12.6px;}
+tr.hit td{background:#f5f9ff;}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0;}
+.pair>div{min-width:0;}
+.concl{margin:18px 0;padding:16px 20px;background:#f6f9fc;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);font-size:15.2px;}
+.concl .lab{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;color:var(--gold);margin-bottom:8px;}
+footer{text-align:center;font-family:var(--sans);color:var(--ink3);font-size:12px;margin-top:26px;padding-top:16px;border-top:1px dotted var(--line);}
+@media (max-width:700px){
+  body{padding:70px 10px 50px;font-size:15.5px;}
+  .wrap{padding:28px 20px 26px;}
+  h1{font-size:23px;} h2.blk-t{font-size:19px;}
+  .pair{grid-template-columns:1fr;}
+  .toolbar{top:38px;right:10px;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px);}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+<div class="toolbar">
+  <button id="backBtn" title="返回学习总台">⌂ 总台</button>
+  <span class="fsgroup"><button id="fsDown">A−</button><span id="fsNum">100%</span><button id="fsUp">A+</button></span>
+</div>
+
+<div class="wrap" id="wrap">
+<header class="hero">
+  <span class="eyebrow">数据库系统 · Chapter 3 · SQL 用法总结（复习卡）</span>
+  <h1>Ch3 SQL 基础 · 用法全总结</h1>
+  <p class="sub">22 个条目 · 每条：语句格式 → 逐句讲解 → 课本例子 → 迷你表实算 → 易错点</p>
+  <div class="meta">
+    <span class="chip">配套课件：数据库系统·05-SQL基础（76 页）</span>
+    <span class="chip">2026-11-28</span>
+  </div>
+  <nav class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#d1"><span class="num">01–04</span>建库与查库地基：建表约束 / 删改表 / 查询骨架 / 去重</a></li>
+      <li><a href="#d5"><span class="num">05–09</span>行级加工：改名算术 / between·in / like / 排序 / 自连接</a></li>
+      <li><a href="#d10"><span class="num">10–14</span>集合与汇总：union 家族 / null 三值逻辑 / 聚合 / group·having</a></li>
+      <li><a href="#d15"><span class="num">15–20</span>子查询全家桶：in·some·all / exists / 双 not / unique / with / 标量</a></li>
+      <li><a href="#d21"><span class="num">21–22</span>改库：delete·insert / update·case</a></li>
+      <li><a href="#d23"><span class="num">附录</span>执行顺序 · 需求速查表</a></li>
+    </ol>
+  </nav>
+</header>
+
+<div class="lab-box demo" id="data0">
+  <div class="bt">示例数据（全篇小例子统一使用，结果均可口算验证）</div>
+  <p style="margin-top:0"><strong>instructor</strong>（教师表，5 行）</p>
+  <div class="table-wrap"><table>
+    <tr><th class="mono">ID</th><th>name</th><th>dept_name</th><th class="mono">salary</th></tr>
+    <tr><td class="mono">10101</td><td>Srinivasan</td><td>Comp. Sci.</td><td class="mono">65000</td></tr>
+    <tr><td class="mono">12121</td><td>Wu</td><td>Finance</td><td class="mono">90000</td></tr>
+    <tr><td class="mono">15151</td><td>Mozart</td><td>Music</td><td class="mono">40000</td></tr>
+    <tr><td class="mono">22222</td><td>Einstein</td><td>Physics</td><td class="mono">95000</td></tr>
+    <tr><td class="mono">33456</td><td>Gold</td><td>Physics</td><td class="mono">87000</td></tr>
+  </table></div>
+  <p><strong>department</strong>（系表，3 行，仅 19 / 20 节使用）</p>
+  <div class="table-wrap"><table>
+    <tr><th>dept_name</th><th class="mono">budget</th></tr>
+    <tr><td>Comp. Sci.</td><td class="mono">100</td></tr>
+    <tr><td>Finance</td><td class="mono">90</td></tr>
+    <tr><td>History</td><td class="mono">10</td></tr>
+  </table></div>
+</div>
+
+<!-- 01 -->
+<section class="blk" id="d1">
+<h2 class="blk-t"><span class="num">01</span>建表与完整性约束（create table）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>create table 表名 (
+    列名 类型 [not null],
+    ...
+    primary key (列),
+    foreign key (列) references 另一表(列),
+    check (条件)
+);</pre></div>
+<p><strong>逐句讲解</strong>：建表 = 声明"这个关系有哪些属性、每个属性取值来自哪个域"。四类约束由数据库替你把门，违反就拒绝写入：</p>
+<ul>
+<li><code>primary key</code>：主键，隐含 <strong>not null + unique</strong>——整张表的行靠它区分身份；</li>
+<li><code>foreign key ... references</code>：外键引用完整性——你写的值必须在被引用表里真实存在（如 instructor 的 dept_name 必须是 department 里已有的系）；</li>
+<li><code>not null</code>：该列不许留空；</li>
+<li><code>check</code>：任意行级条件，如工资非负。</li>
+</ul>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>create table instructor (
+    ID        char(5),
+    name      varchar(20) not null,
+    dept_name varchar(20),
+    salary    numeric(8,2),
+    primary key (ID),
+    foreign key (dept_name) references department(dept_name),
+    check (salary >= 0)
+);</pre></div>
+<div class="lab-box demo"><div class="bt">小例子（对着示例表想）</div>
+<ul style="margin:6px 0 6px 22px">
+<li>插入 <code>('15151','Mozart','Music',-5)</code> → <strong>被拒</strong>，违反 check(salary&gt;=0)；</li>
+<li>再插一个 ID=15151 → <strong>被拒</strong>，主键重复；</li>
+<li>删除 department 里的 Music 行 → <strong>被拒</strong>，Mozart 的外键还引用着它。</li>
+</ul></div>
+<div class="warn"><b>易错</b>：主键天然非空唯一，不用再写 not null；外键默认"被引用行不许删"，想级联删除要显式加 on delete cascade。</div>
+<p><strong>常用域类型</strong>：char(n) 固定长 / varchar(n) 可变长 / int / numeric(p,d)（p 位有效数字、d 位小数）/ date / time。</p>
+</section>
+
+<!-- 02 -->
+<section class="blk" id="d2">
+<h2 class="blk-t"><span class="num">02</span>删表与改表（drop / alter）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>drop table 表名;                    -- 结构+数据一起没
+alter table 表名 add 列名 类型;     -- 加列
+alter table 表名 drop column 列名;  -- 删列</pre></div>
+<p><strong>逐句讲解</strong>：<code>drop table</code> 连表的定义一起删掉，区别于 <code>delete</code>（只删数据、表还活着）。<code>alter</code> 改结构最常用的是加列——注意新列对已有行都是 null，因为老数据"出生时"没有这一列。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>drop table instructor;
+alter table instructor add office varchar(20);</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>对示例表执行 add office 后：5 位教师的 office 全是 null，直到逐行 update 填值。执行 drop table instructor 则整张表（含定义）消失，再查询直接报"表不存在"。</p></div>
+</section>
+
+<!-- 03 -->
+<section class="blk" id="d3">
+<h2 class="blk-t"><span class="num">03</span>查询骨架（select · from · where）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>select A1, A2, ..., An    -- 要哪些列（或表达式）
+from   r1, r2, ..., rm    -- 从哪些表（可起别名）
+where  P;                 -- 行级条件，true 才保留</pre></div>
+<p><strong>逐句讲解</strong>：SQL 查询的语义不是"怎么算"而是"结果长什么样"，执行顺序固定是 <code>from → where → select</code>：先把表拿出来（多表则做笛卡尔积），再逐行过滤，最后投影出想要的列。where 只放行条件为 <strong>true</strong> 的行——false 和 unknown 都被丢弃（第 11 节细说）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select name
+from instructor
+where dept_name = 'Comp. Sci.';</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<div class="pair"><div>
+<p style="margin-top:0">查询：</p>
+<pre>select name
+from instructor
+where dept_name = 'Comp. Sci.'</pre>
+</div><div>
+<p style="margin-top:0">结果（1 行）：</p>
+<div class="table-wrap"><table>
+<tr><th>name</th></tr>
+<tr class="hit"><td>Srinivasan</td></tr>
+</table></div>
+</div></div></div>
+<p><strong>细节</strong>：SQL 关键字大小写不敏感，但字符串值 <code>'Comp. Sci.'</code> 大小写敏感；名字里有空格所以必须带引号。</p>
+</section>
+
+<!-- 04 -->
+<section class="blk" id="d4">
+<h2 class="blk-t"><span class="num">04</span>去重（distinct / all · 重复语义）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>select distinct 列 from ...;   -- 结果按整行去重
+select all 列 from ...;        -- 显式保留重复（默认行为，可省略）</pre></div>
+<p><strong>逐句讲解</strong>：SQL 的关系是<strong>多重集合（bag）</strong>——完全相同的行可以出现多次，和数学上的"集合"不同。重复三大来源：多表配对、投影删列、集合运算累积。去重需要先排序把相同行聚到一起，<strong>代价大</strong>，所以 SQL 默认不去重（等价于写了 all）；想要集合语义必须显式加 distinct。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<p>课件 3.26：对 instructor 查 dept_name，默认结果里 Comp. Sci. ×3、Physics ×2 等；加 distinct 后每系只剩一行；加 all 与默认完全相同。</p></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<pre>select dept_name from instructor;</pre>
+<div class="table-wrap"><table>
+<tr><th>无 distinct（5 行）</th><th>加 distinct（4 行）</th></tr>
+<tr><td>Comp. Sci., Finance, Music, Physics, Physics</td><td>Comp. Sci., Finance, Music, Physics</td></tr>
+</table></div>
+<p>Physics 出现两次不是数据里有重复行，而是<strong>投影删掉 ID/name/salary 后</strong>，Einstein 和 Gold 两行在剩下的列上变相同了——重复是操作过程中被制造出来的。</p></div>
+<div class="warn"><b>易错</b>：distinct 以<strong>整行</strong>为单位，不存在"对某一列 distinct"；大查询里不要习惯性加 distinct，去重的排序开销可能拖慢一个数量级。</div>
+</section>
+
+<!-- 05 -->
+<section class="blk" id="d5">
+<h2 class="blk-t"><span class="num">05</span>改名与算术（as · 表达式投影）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>select 列名或表达式 as 新名 from ...;   -- as 可省略</pre></div>
+<p><strong>逐句讲解</strong>：select 列表里可以放算术表达式（+ − × ÷），对结果<strong>逐行计算</strong>；<code>as</code> 给结果列起显示名，不改原表。<code>as</code> 也用于表改名（第 09 节），且可省略——<code>instructor T</code> 等价于 <code>instructor as T</code>。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select ID, name, salary/12 as monthly_salary
+from instructor;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>限定 Physics 两人：Einstein → 95000/12 ≈ <strong>7916.67</strong>；Gold → 87000/12 ≈ <strong>7250</strong>。列头显示 monthly_salary，表里 salary 原值不动。</p></div>
+</section>
+
+<!-- 06 -->
+<section class="blk" id="d6">
+<h2 class="blk-t"><span class="num">06</span>between 与 in</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where 列 between 值1 and 值2;        -- 闭区间，含两端
+where 列 in (值1, 值2, ...);         -- 属于这个集合
+where 列 not in (...);               -- 不属于</pre></div>
+<p><strong>逐句讲解</strong>：两者都是 where 的缩写糖——<code>between a and b</code> 完全等价于 <code>列>=a and 列<=b</code>；<code>in</code> 等价于一串 or。in 括号里也可以放<strong>子查询</strong>（第 15 节），那时它就从"枚举"升级成"对子查询结果集做成员测试"。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select name from instructor
+where salary between 40000 and 90000;
+
+select name from instructor
+where dept_name not in ('Comp. Sci.', 'Finance');</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<ul style="margin:6px 0 6px 22px">
+<li>between 40000 and 90000 → Srinivasan(65000)、Wu(90000)、Mozart(40000)、Gold(87000)；<strong>Einstein(95000) 出局</strong>——注意两端都含；</li>
+<li>in ('Comp. Sci.','Physics') → Srinivasan、Einstein、Gold 三人。</li>
+</ul></div>
+</section>
+
+<!-- 07 -->
+<section class="blk" id="d7">
+<h2 class="blk-t"><span class="num">07</span>字符串匹配（like · escape）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where 列 like '模式';                 -- % 任意长任意字符；_ 恰一个字符
+where 列 like '模式' escape '转义符'; -- 匹配含字面 % 或 _ 的值</pre></div>
+<p><strong>逐句讲解</strong>：like 是"模式匹配"而非相等比较：百分号 <code>%</code> 匹配任意长度（含 0 长）的任意字符，下划线 <code>_</code> 恰好匹配一个字符。要匹配字面上的 % 或 _ 时，用 escape 声明转义符，如 <code>like '\_%' escape '\'</code> 找真正以下划线开头的名字。like 对大小写敏感（按标准）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>-- 找楼名含 Watson 的系
+select dept_name from department
+where building like '%Watson%';</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p><code>name like '%dar%'</code> → 只有 <strong>Srinivasan</strong> 命中（含 "dar"）。<code>name like '_o%'</code>（第二个字母是 o）→ Mozart（M-<strong>o</strong>…）命中；Gold 的第二个字母也是 o，同样命中——写模式前先把"从第几个字符数起"想清楚。</p></div>
+</section>
+
+<!-- 08 -->
+<section class="blk" id="d8">
+<h2 class="blk-t"><span class="num">08</span>排序（order by）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>order by 列1 [asc|desc], 列2 [asc|desc], ...;   -- 默认 asc 升序</pre></div>
+<p><strong>逐句讲解</strong>：order by 是 select 里<strong>最后执行</strong>的子句，对去重后的最终结果排序。多关键字时先按第一列排，第一列相同的行再按第二列排——依次类推。desc 降序，asc 升序（默认）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select name, salary
+from instructor
+order by salary desc, name asc;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<pre>select name, salary from instructor order by salary desc;</pre>
+<p>→ Einstein 95000 → Wu 90000 → Gold 87000 → Srinivasan 65000 → Mozart 40000。若有两行工资相同，第二关键字 name 决定先后。</p></div>
+</section>
+
+<!-- 09 -->
+<section class="blk" id="d9">
+<h2 class="blk-t"><span class="num">09</span>表改名与自连接（元组变量）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>from 表名 as 别名1, 表名 as 别名2   -- 同一张表当两个副本用</pre></div>
+<p><strong>逐句讲解</strong>：要"表内两行互相比"（如比工资大小），必须把同一张表在 from 里写两遍、各起一个别名——两个别名是同一张表的两个<strong>副本</strong>，做笛卡尔积后每行都是"某两行教师的配对"，再用 where 挑出满足关系的配对。因为一个教师可能和多个对象配对成功，结果里常需 distinct 去重。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<p>查工资比计算机系某位教师高的教师姓名（课件 3.20）：</p>
+<pre>select distinct T.name
+from instructor as T, instructor as S
+where T.salary > S.salary and S.dept_name = 'Comp. Sci.';</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>示例表里 Comp. Sci. 只有 Srinivasan（65000），S 被限定在这一行；T 中 90000、95000、87000 都 &gt; 65000 → 结果 {<strong>Wu, Einstein, Gold</strong>}。Srinivasan 不在结果里：65000 &gt; 65000 不成立（"比某位高"允许等于其他系更低者，但不允许不严格大于）。</p></div>
+<div class="note">为什么不直接写 <code>where salary > 'Comp. Sci. 的工资'</code>？因为一个系有多个工资、不是单值——这正是需要副本 S 的原因。</div>
+</section>
+
+<!-- 10 -->
+<section class="blk" id="d10">
+<h2 class="blk-t"><span class="num">10</span>集合运算（union · intersect · except）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>(子查询1) union    [all] (子查询2);   -- 并
+(子查询1) intersect [all] (子查询2);   -- 交
+(子查询1) except   [all] (子查询2);    -- 差
+-- 带all保留bag重复；不带all自动去重</pre></div>
+<p><strong>逐句讲解</strong>：三个运算符连接两个 select，各出一份结果再合并。在 bag（多重集合）语义下重复的处理规则是记忆重点：并集重复<strong>相加</strong>（m+n 份）、交集取<strong>较少</strong>的那份（min）、差集做<strong>截断</strong>（max(m−n, 0)，不够减就是 0）。不带 all 时先各自去重再做集合运算。每个 select 必须用括号括起，列数与对应列的类型要兼容。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<p>2009 秋开且 2010 春也开的课（课件 3.28 前后）：</p>
+<pre>(select course_id from section where semester = 'Fall'   and year = 2009)
+intersect
+(select course_id from section where semester = 'Spring' and year = 2010);</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>记 P = <code>dept_name='Physics'</code> 的姓名集 {Einstein, Gold}；Q = <code>salary&gt;80000</code> 的姓名集 {Wu, Einstein, Gold}：</p>
+<div class="table-wrap"><table>
+<tr><th>运算</th><th>结果</th><th>原因</th></tr>
+<tr><td class="mono">P union Q</td><td>{Einstein, Gold, Wu}</td><td>自动去重（Einstein 两边都有）</td></tr>
+<tr><td class="mono">P intersect Q</td><td>{Einstein, Gold}</td><td>共同成员</td></tr>
+<tr><td class="mono">P except Q</td><td>{ }</td><td>Physics 两人都超 8 万，被减光</td></tr>
+<tr><td class="mono">P except (salary>90000)</td><td>{Gold}</td><td>Einstein(95000) 被减掉，Gold 留下</td></tr>
+</table></div></div>
+</section>
+
+<!-- 11 -->
+<section class="blk" id="d11">
+<h2 class="blk-t"><span class="num">11</span>null 与三值逻辑（is null）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where 列 is null;         -- 判空的唯一正确写法
+where 列 is not null;</pre></div>
+<p><strong>逐句讲解</strong>：null 表示"值缺失/未知"。任何值与 null 做比较（&gt;、=、&lt;&gt;……），结果都不是 true/false 而是 <strong>unknown</strong>——三值逻辑由此而来。where 子句只保留结果为 <strong>true</strong> 的行，false 和 unknown 一律丢弃。所以判空绝不能写 <code>= null</code>（永远 unknown，恒假），只能用 <code>is null</code>。聚合函数默认忽略 null（count(*) 除外）。</p>
+<div class="lab-box demo"><div class="bt">课本例子（三值逻辑真值表）</div>
+<div class="table-wrap"><table>
+<tr><th>表达式</th><th>结果</th><th>表达式</th><th>结果</th></tr>
+<tr><td>true and unknown</td><td>unknown</td><td>true or unknown</td><td>true</td></tr>
+<tr><td>false and unknown</td><td>false</td><td>false or unknown</td><td>unknown</td></tr>
+<tr><td>not unknown</td><td>unknown</td><td>null = null</td><td>unknown（不是 true！）</td></tr>
+</table></div></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>假设 Mozart 的 salary 是 null：</p>
+<ul style="margin:6px 0 6px 22px">
+<li><code>where salary &gt; 50000</code> → Mozart 不出现（unknown 被过滤，且不报错）；</li>
+<li><code>where salary is null</code> → 只返回 Mozart；</li>
+<li><code>where salary &gt; 50000 or salary is null</code> → Mozart 回来了（true or unknown = true，这是"把 null 单独捞出来"的常用招）。</li>
+</ul></div>
+</section>
+
+<!-- 12 -->
+<section class="blk" id="d12">
+<h2 class="blk-t"><span class="num">12</span>聚合函数（avg · min · max · sum · count）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>select 聚合函数(列) from ... [where ...];
+-- avg / min / max / sum / count
+-- count(*) 数行数；count(distinct 列) 去重数</pre></div>
+<p><strong>逐句讲解</strong>：聚合把"一组行"折叠成"一个值"。两个默认行为要记牢：① <strong>忽略 null</strong>——avg、sum 只对非 null 值计算（count(*) 数的是行数，不管值）；② 不加 group by 时<strong>整张表是一组</strong>。聚合看到的是 bag：count(dept_name) 数含重复的全部行，count(distinct dept_name) 才数"有几个不同的系"。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select avg(salary)          -- 也可加 distinct
+from instructor
+where dept_name = 'Comp. Sci.';</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<ul style="margin:6px 0 6px 22px">
+<li><code>select avg(salary) from instructor</code> → (65000+90000+40000+95000+87000)/5 = <strong>75400</strong>；</li>
+<li><code>count(*)</code> → 5；<code>count(distinct dept_name)</code> → 4（Physics 两人只算一次）；</li>
+<li><code>select min(salary) from instructor</code> → 40000。</li>
+</ul></div>
+</section>
+
+<!-- 13 -->
+<section class="blk" id="d13">
+<h2 class="blk-t"><span class="num">13</span>分组聚合（group by）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>select 分组列, 聚合函数(列)
+from 表
+[where 行过滤]
+group by 分组列;</pre></div>
+<p><strong>逐句讲解</strong>：group by 把行按分组列的值切成若干组，聚合函数<strong>每组算一次</strong>。规则很硬：select 里出现的列，要么在 group by 里，要么被聚合函数包住——否则一个组里多行值打架，数据库直接报错。having 之外的过滤想作用于"分组前的行"用 where（第 14 节）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select dept_name, avg(salary) as avg_salary
+from instructor
+group by dept_name;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<div class="table-wrap"><table>
+<tr><th>dept_name</th><th class="mono">avg(salary)</th><th>怎么算的</th></tr>
+<tr><td>Comp. Sci.</td><td class="mono">65000</td><td>只有 Srinivasan 一人</td></tr>
+<tr><td>Finance</td><td class="mono">90000</td><td>Wu 一人</td></tr>
+<tr><td>Music</td><td class="mono">40000</td><td>Mozart 一人</td></tr>
+<tr><td>Physics</td><td class="mono">91000</td><td>(95000+87000)/2，两人一组</td></tr>
+</table></div></div>
+</section>
+
+<!-- 14 -->
+<section class="blk" id="d14">
+<h2 class="blk-t"><span class="num">14</span>组级过滤（having）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>... group by 分组列 having 组条件;
+-- having 里可用聚合函数；where 里不行</pre></div>
+<p><strong>逐句讲解</strong>：where 过滤<strong>行</strong>（分组前），having 过滤<strong>组</strong>（分组后）——所以 having 的条件里可以写 avg、count 这些聚合，where 里写聚合直接报错。完整执行顺序：from → where → group by → having → select。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select dept_name, avg(salary)
+from instructor
+group by dept_name
+having avg(salary) > 42000;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>沿用 13 节的分组结果：65000 ✓、90000 ✓、40000 ✗、91000 ✓ → having <code>avg(salary) &gt; 60000</code> 留下 <strong>Comp. Sci.、Finance、Physics</strong> 三组，Music 出局。</p></div>
+</section>
+
+<!-- 15 -->
+<section class="blk" id="d15">
+<h2 class="blk-t"><span class="num">15</span>嵌套子查询（in · some/any · all）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where 列 in (子查询);          -- 属于子查询结果集
+where 列 not in (子查询);
+where 列 > some (子查询);      -- 大于其中某一个即可（some ≡ any）
+where 列 > all  (子查询);      -- 大于全部
+
+-- 记法：= any ≡ in；<> all ≡ not in</pre></div>
+<p><strong>逐句讲解</strong>：子查询先算出一个集合（或一列值），外层拿它当条件。some / all 的语义用"临界值"理解最快：<code>&gt; some</code> 等价于 <code>&gt; 集合最小值</code>（只要大于其中一个就赢）；<code>&gt; all</code> 等价于 <code>&gt; 集合最大值</code>（必须压过全部）。这一节的子查询都是<strong>非相关的</strong>——只算一次，结果是固定的集合。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select name
+from instructor
+where salary > all (select salary
+                    from instructor
+                    where dept_name = 'Biology');</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>子查询 <code>dept_name='Physics'</code> 的工资集合 = {95000, 87000}：</p>
+<div class="table-wrap"><table>
+<tr><th>写法</th><th>等价于</th><th>结果</th></tr>
+<tr><td class="mono">salary > some (...)</td><td>&gt; 87000（最小值）</td><td>{Wu, Einstein}</td></tr>
+<tr><td class="mono">salary > all (...)</td><td>&gt; 95000（最大值）</td><td>空集</td></tr>
+<tr><td class="mono">dept_name = any (...)</td><td>dept_name in ('Physics') 型集合</td><td>Einstein, Gold</td></tr>
+</table></div></div>
+<div class="warn"><b>易错</b>：some/all 配其他比较符同理——<code>&lt; some</code> 即小于最大值即可，<code>&lt;&gt; all</code> 要求与<strong>每一个</strong>都不等（≈ not in）。混记 =all 和 in 是常见错误：in 是"等于其中一个"（= any），不是"等于全部"。</div>
+</section>
+
+<!-- 16 -->
+<section class="blk" id="d16">
+<h2 class="blk-t"><span class="num">16</span>存在测试与相关子查询（exists / not exists）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where exists (子查询);      -- 子查询结果非空 → true
+where not exists (子查询);  -- 子查询结果为空 → true
+-- 子查询惯例写 select *：只看有没有行，不看内容</pre></div>
+<p><strong>逐句讲解</strong>：exists 只关心子查询<strong>非空与否</strong>，不关心返回什么值，所以子查询习惯写 <code>select *</code>。当子查询引用了外层的表别名，它就成了<strong>相关子查询</strong>：不是独立算一次，而是<strong>外层每拿到一行，就把该行的值代入子查询跑一次</strong>——子查询条件"依赖外层当前元组"，故名相关。把 exists 换成 not exists，语义反转：常用来表达集合差（"开过但没开过"）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<p>2009 秋且 2010 春都开的课（课件 3.45）：</p>
+<pre>select course_id
+from section as S
+where semester = 'Fall' and year = 2009
+  and exists (select *
+              from section as T
+              where semester = 'Spring' and year = 2010
+                and T.course_id = S.course_id);</pre></div>
+<div class="lab-box demo"><div class="bt">小例子（用示例表）</div>
+<p>查工资高于某计算机系教师的教师（exists 版"自连接"）：</p>
+<pre>select name from instructor as T
+where exists (select * from instructor as S
+              where S.dept_name = 'Comp. Sci.'
+                and S.salary < T.salary)</pre>
+<p>S 被限定在 Srinivasan(65000)；T 中 90000 / 95000 / 87000 都能使命中 → {<strong>Wu, Einstein, Gold</strong>}，与第 09 节自连接结果一致——exists 是配对写法的等价替身，读起来更接近自然语言。</p></div>
+<div class="warn"><b>易错</b>：相关子查询语义上是"外层每行执行一次"，大表+无索引时可能很慢（优化器可能改写为半连接，但不能指望）；另外 <code>select *</code> 在这里没有"取列"的含义，写 select salary 反而误导读者。</div>
+</section>
+
+<!-- 17 -->
+<section class="blk" id="d17">
+<h2 class="blk-t"><span class="num">17</span>全称查询（双重 not exists）</h2>
+<div class="lab-box sql"><div class="bt">语句格式（固定套路）</div>
+<pre>where not exists (            -- 不存在一个……
+    select * from 目标表 t
+    where t 属于目标范围
+      and not exists (        -- ……使得"我没覆盖它"
+          select * from 关联表 r
+          where r 关联外层我 and r 关联 t
+      )
+);
+-- 原理：∀x P(x) ≡ ¬∃x ¬P(x)  "全部满足"≡"不存在一个不满足的"</pre></div>
+<p><strong>逐句讲解</strong>：SQL 的 where 里<strong>没有全称量词 ∀</strong>——你写不出"对所有生物课都……"。标准改写是把全称拆成两层否定："选了<strong>所有</strong>生物课" ≡ "<strong>不存在</strong>一门生物课是<strong>没选</strong>的"。外层 not exists 负责"不存在"，内层 not exists 负责"没选"，负负得正。三个变量各司其职：外层 = 谁（学生 S），中层 = 哪门课（课程 T），内层 = 选课记录（takes R）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<p>选了生物系所有课程的学生（课件 3.46）：</p>
+<pre>select distinct S.ID, S.name
+from student as S
+where not exists (
+    select * from course as T
+    where T.dept_name = 'Biology'
+      and not exists (select *
+                      from takes as R
+                      where R.ID = S.ID
+                        and R.course_id = T.course_id));</pre></div>
+<div class="lab-box demo"><div class="bt">小例子（迷你三表）</div>
+<p>student：{S1=Ash, S2=Bob}；course（Biology）：{Bio-1, Bio-2}；takes：Ash 选了 Bio-1 和 Bio-2，Bob 只选了 Bio-1。</p>
+<ul style="margin:6px 0 6px 22px">
+<li>对 Bob：Bio-2 是"他没选的" → 内层 not exists 命中 → 外层"不存在没选的课"为假 → 出局；</li>
+<li>对 Ash：找不到任何没选的生物课 → 外层成立 → 入选。</li>
+</ul>
+<p>结果 {<strong>S1, Ash</strong>}。两层否定相乘，最终语义是全称肯定。</p></div>
+<div class="warn"><b>易错</b>：内层关联条件必须<strong>两个都有</strong>——<code>R.ID = S.ID</code>（关联"谁"）和 <code>R.course_id = T.course_id</code>（关联"哪门课"），缺一个语义就塌。自查方法：把"不存在一门没选的课"逐字回译，每个名词对应一个变量。</div>
+</section>
+
+<!-- 18 -->
+<section class="blk" id="d18">
+<h2 class="blk-t"><span class="num">18</span>查重谓词（unique）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where unique (子查询);      -- 子查询结果无重复行 → true
+where not unique (子查询);  -- 有重复行 → true</pre></div>
+<p><strong>逐句讲解</strong>：unique 与 exists 同族——都是"测试型"子查询，只做判断不做取值，但判断对象不同：exists 看<strong>有没有行</strong>，unique 看<strong>有没有重复行</strong>。注意一个反直觉细节：子查询结果为<strong>空集时 unique 为 true</strong>（没有重复 = 成立）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<p>找 2009 年至多开设一次的课（课件 3.47）：</p>
+<pre>select T.course_id
+from course as T
+where unique (select R.course_id
+              from teaches as R
+              where T.course_id = R.course_id
+                and R.year = 2009);</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>2009 年开课记录：Bio-1 开了 2 次、Bio-2 开了 1 次、Bio-3 没开。</p>
+<div class="table-wrap"><table>
+<tr><th>课</th><th>unique 子查询返回</th><th>判定</th></tr>
+<tr><td>Bio-1</td><td>2 行（重复）</td><td>false，出局</td></tr>
+<tr class="hit"><td>Bio-2</td><td>1 行</td><td>true，入选</td></tr>
+<tr class="hit"><td>Bio-3</td><td>0 行（空集）</td><td>true，也入选！</td></tr>
+</table></div>
+<p>"至多一次"含零次——空集也是 unique，恰好和题意吻合；若题目是"恰好开过一次"，就要再加 exists 条件。</p></div>
+</section>
+
+<!-- 19 -->
+<section class="blk" id="d19">
+<h2 class="blk-t"><span class="num">19</span>临时关系（with 子句 · CTE）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>with 名字1 (列1, 列2) as (子查询1),
+     名字2 (列) as (子查询2)      -- 后面的可引用前面的
+select ... from 名字1, 名字2 where ...;</pre></div>
+<p><strong>逐句讲解</strong>：with 在当前这条查询里定义一个<strong>临时关系</strong>——先算好中间结果、贴上名字，主查询随取随用，查询结束即销毁（不是建表）。价值有三：① 复用——同一个名字可以引用多次，子查询就得复制两份；② 链式构建——with 里<strong>后面</strong>的定义可以引用<strong>前面</strong>的，复杂查询拆成一步步有名字的中间步骤；③ 可读性——每个中间结果都有列名声明，像分步函数调用。DB2 对 with 支持很完整，还支持递归 CTE（查组织架构树、BOM 展开）。</p>
+<div class="lab-box demo"><div class="bt">课本例子一（单 CTE）</div>
+<p>找预算最高的系（课件 3.50）：</p>
+<pre>with max_budget (value) as
+    (select max(budget) from department)
+select dept_name
+from department, max_budget
+where department.budget = max_budget.value;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子一</div>
+<p>department 表（见开头）：max(budget) = 100 → 临时表 max_budget = {value:100}；主查询逐行比 budget=100：Comp. Sci. ✓、Finance ✗、History ✗ → 输出 <strong>Comp. Sci.</strong></p></div>
+<div class="lab-box demo"><div class="bt">课本例子二（多 CTE 链）</div>
+<p>找工资总额高于各系平均线的系（课件 3.51）：</p>
+<pre>with dept_total (dept_name, value) as
+    (select dept_name, sum(salary)
+     from instructor group by dept_name),
+dept_total_avg (value) as
+    (select avg(value) from dept_total)
+select dept_name
+from dept_total, dept_total_avg
+where dept_total.value >= dept_total_avg.value;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子二</div>
+<p>dept_total = {Comp. Sci. 65000, Finance 90000, Music 40000, Physics 91000}；对这四个<strong>系总额</strong>（不是对个人）再求平均 = 71500；≥71500 → <strong>Finance、Physics</strong>。两张便利贴按顺序贴，第二张引用第一张。</p></div>
+<div class="warn"><b>易错</b>：with 的临时关系只在<strong>本条查询</strong>内有效，下一条查询再用就报"未定义"；DB2 里需要跨语句复用中间结果时用的是另一套机制（DECLARE GLOBAL TEMPORARY TABLE）。</div>
+</section>
+
+<!-- 20 -->
+<section class="blk" id="d20">
+<h2 class="blk-t"><span class="num">20</span>标量子查询</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>where 列 运算符 (单行单列子查询)   -- 整体当作一个值
+-- 也可出现在 select 列表、having 里</pre></div>
+<p><strong>逐句讲解</strong>：返回<strong>单行单列</strong>的子查询被当作一个标量值（标量 = 单个数），可以塞进任何写数字/值的地方——where 比较、select 列表、having。它是 with 的"无名速写版"：不需要复用、就一个数时更紧凑。行数约束在<strong>运行时</strong>才检查：多行 → 报错；<strong>0 行 → 返回 null</strong>（不报错！）。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>select dept_name
+from department
+where budget > (select avg(budget) from department);</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<p>avg(budget) = (100+90+10)/3 ≈ 66.7 → Comp. Sci.(100) ✓、Finance(90) ✓、History(10) ✗。</p>
+<p><strong>0 行陷阱演示</strong>：把条件改成 <code>dept_name = 'Compter Sci.'</code>（手误）→ 子查询空集 → 返回 null → <code>budget &gt; null</code> 恒 unknown → 查询<strong>安安静静返回空表</strong>，没有任何报错。</p></div>
+<div class="warn"><b>易错</b>：教材注释说"本书的标量子查询都返回单个聚合值"——count/avg 这类聚合天然单行单列，是安全用法；换成自定义条件时必须自己守住"最多一行"。防坑动作：把标量子查询单独拎出来跑一遍。</div>
+</section>
+
+<!-- 21 -->
+<section class="blk" id="d21">
+<h2 class="blk-t"><span class="num">21</span>删数据与插数据（delete · insert）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>delete from 表 where 条件;              -- 无 where = 清空全表（表还在）
+insert into 表 values (值, ...);         -- 插一行
+insert into 表 (列, ...) select ...;     -- 查询结果批量插入</pre></div>
+<p><strong>逐句讲解</strong>：delete 只删数据不删表（结构还在，区别于 drop table）；where 圈定删除范围，条件里可以用子查询。insert 第二种形式"查询即插入"最常用于表间搬运——选中谁、给什么值，一步搬进去。所有写入都要过第 01 节的约束关卡。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>delete from instructor
+where dept_name = 'Finance';
+
+delete from instructor
+where salary < (select avg(salary) from instructor);
+
+insert into course
+values ('CS-437', 'Database Systems', 'Comp. Sci.', 4);
+
+insert into instructor
+select ID, name, dept_name, 18000
+from student
+where dept_name = 'Music' and tot_cred > 144;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<ul style="margin:6px 0 6px 22px">
+<li><code>delete from instructor where dept_name = 'Music'</code> → Mozart 消失，剩 4 行，表定义还在；</li>
+<li><code>insert into instructor values ('40000','Chen','Physics',70000)</code> → 表变 6 行；ID 撞主键会被拒；</li>
+<li>子查询版 delete 有个教材专门指出的怪异点：删一行后 avg 在变，语义近似"逐行评估、边删边重算"。</li>
+</ul></div>
+</section>
+
+<!-- 22 -->
+<section class="blk" id="d22">
+<h2 class="blk-t"><span class="num">22</span>改数据（update · case）</h2>
+<div class="lab-box sql"><div class="bt">语句格式</div>
+<pre>update 表
+set 列 = 表达式
+where 条件;
+
+update 表
+set 列 = case
+            when 条件1 then 值1
+            when 条件2 then 值2
+            else 值n
+         end
+where ...;   -- 分档更新</pre></div>
+<p><strong>逐句讲解</strong>：update 对 where 选中的行<strong>逐行</strong>执行 set 右边的表达式（右边可以引用该行自己的列，如 salary*1.05）。case 表达式在行内做分档：从上到下找到第一个成立的 when，取对应值，都不成立走 else——适合"按工资档位涨薪"这类规则。不加 where 就是全表更新，慎用。</p>
+<div class="lab-box demo"><div class="bt">课本例子</div>
+<pre>update instructor
+set salary = salary * 1.05
+where salary < (select avg(salary) from instructor);
+
+update instructor
+set salary = case
+               when salary <= 100000 then salary * 1.05
+               else salary * 1.03
+             end;</pre></div>
+<div class="lab-box demo"><div class="bt">小例子</div>
+<ul style="margin:6px 0 6px 22px">
+<li>平均 = 75400 → 只有 Mozart(40000) 低于平均，涨到 <strong>42000</strong>，其余 4 人不动；</li>
+<li>case 版对原表分档：Einstein 95000 → 99750（≤10 万档）；Wu 90000 → 94500；每人按自己的档位算。</li>
+</ul></div>
+</section>
+
+<!-- 附录 -->
+<section class="blk" id="d23">
+<h2 class="blk-t"><span class="num">附录A</span>一条 select 的语义执行顺序</h2>
+<p>做"这条查询返回什么"的题时，按这个顺序在脑内走一遍：</p>
+<div class="concl"><span class="lab">执行顺序</span>
+from（笛卡尔积/连接）→ where（行过滤）→ group by（分组）→ having（组过滤）→ select（投影，此处制造重复）→ distinct（去重）→ order by（排序）</div>
+<h2 class="blk-t" style="margin-top:34px"><span class="num">附录B</span>需求 → 用法速查表</h2>
+<div class="table-wrap"><table>
+<tr><th>需求</th><th>用法</th><th>条目</th></tr>
+<tr><td>结果列起名</td><td class="mono">表达式 as 别名</td><td>05</td></tr>
+<tr><td>同表两行比较</td><td class="mono">两个别名自连接 / exists</td><td>09 / 16</td></tr>
+<tr><td>属于集合</td><td class="mono">in / = any</td><td>15</td></tr>
+<tr><td>大于某一个 / 全部</td><td class="mono">&gt; some / &gt; all</td><td>15</td></tr>
+<tr><td>存在 / 不存在</td><td class="mono">exists / not exists</td><td>16</td></tr>
+<tr><td>全部都…（∀）</td><td class="mono">双重 not exists</td><td>17</td></tr>
+<tr><td>无重复行</td><td class="mono">unique（空集也算 true）</td><td>18</td></tr>
+<tr><td>中间结果复用</td><td class="mono">with ... as ...</td><td>19</td></tr>
+<tr><td>把子查询当值用</td><td class="mono">标量子查询（防 0 行 → null）</td><td>20</td></tr>
+<tr><td>集合差</td><td class="mono">except 或 not exists</td><td>10 / 16</td></tr>
+<tr><td>判空</td><td class="mono">is null（不是 = null）</td><td>11</td></tr>
+<tr><td>组级过滤</td><td class="mono">having（不是 where）</td><td>14</td></tr>
+</table></div>
+<div class="ok"><b>下一步</b>：Ch3 已学完，接下来是 Ch4《SQL 中级》——join 的显式语法、视图、事务、完整性约束、授权。开头的 group by / having 直接是 Ch4 视图与约束的基础，衔接很顺。</div>
+</section>
+
+<footer>
+  <div class="end">数据库系统 · 复习总结</div>
+  生成于 2026-11-28 · 配套课件页：数据库系统·05-SQL基础
+</footer>
+</div>
+
+<script>
+// 进度条
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var p = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  document.getElementById('bar').style.width = (p*100) + '%';
+});
+// 字号
+var fs = 1;
+function setFs(v){ fs = Math.min(1.4, Math.max(0.8, v)); document.documentElement.style.setProperty('--fs', fs);
+  document.getElementById('fsNum').textContent = Math.round(fs*100) + '%'; }
+document.getElementById('fsUp').addEventListener('click', function(){ setFs(fs+0.1); });
+document.getElementById('fsDown').addEventListener('click', function(){ setFs(fs-0.1); });
+// 返回总台：iframe 内打开时发消息给总台关闭浮层
+document.getElementById('backBtn').addEventListener('click', function(){
+  if (window.parent !== window) { window.parent.postMessage('cw-close', '*'); }
+  else { location.href = 'index.html'; }
+});
+// 代码块轻量高亮：关键字蓝、字符串棕、注释灰
+(function(){
+  var KW = /\b(select|distinct|all|from|where|group|by|having|order|asc|desc|as|and|or|not|in|between|like|escape|is|null|exists|some|any|unique|with|union|intersect|except|create|table|drop|alter|add|column|primary|key|foreign|references|check|insert|into|values|delete|update|set|case|when|then|else|end|avg|min|max|sum|count|on|cascade)\b/gi;
+  document.querySelectorAll('pre').forEach(function(pre){
+    var html = pre.innerHTML;
+    html = html.replace(/(--[^\n]*)/g, '\u0001$1\u0002');           // 保护注释
+    html = html.replace(/('[^']*')/g, '<span class="st">$1</span>'); // 字符串
+    html = html.replace(KW, function(m){ return '\u0003' + m + '\u0004'; });
+    html = html.replace(/\u0001([\s\S]*?)\u0002/g, function(m,c){ return '<span class="cm">'+c+'</span>'; });
+    html = html.replace(/\u0003([\s\S]*?)\u0004/g, '<span class="kw">$1</span>');
+    pre.innerHTML = html;
+  });
+})();
+</script>
+</body>
+</html>

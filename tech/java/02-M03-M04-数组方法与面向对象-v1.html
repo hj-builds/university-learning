@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 开发 · M03–M04 数组方法与面向对象基础</title>
+<style id="maincss">
+:root{
+  --paper:#f6f8fb; --page:#fefefe; --ink:#22262e; --ink2:#5a6472; --ink3:#8b95a3;
+  --gold:#155fa0; --line:#dde4ec;
+  --serif:'Noto Serif SC','Songti SC','SimSun',serif;
+  --sans:'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'SF Mono','Consolas',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip;}
+body{background:radial-gradient(900px 500px at 50% -20%,#eef4fb 0%,transparent 60%),var(--paper);
+  color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:2.0;letter-spacing:.02em;
+  -webkit-font-smoothing:antialiased;padding:22px 16px 60px;max-width:100%;overflow-x:clip;}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--gold),#6ea3d8);z-index:99;transition:width .2s;}
+
+/* ---------- 工具条 ---------- */
+.toolbar{position:fixed;top:38px;right:14px;z-index:130;display:flex;gap:8px;font-family:var(--sans);}
+.toolbar button{font-family:var(--sans);font-size:13px;color:var(--ink2);background:#fcfdfe;
+  border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(30,60,100,.10);transition:.18s;white-space:nowrap;}
+.toolbar button:hover{border-color:var(--gold);color:var(--gold);}
+.toolbar button.on{background:var(--gold);border-color:var(--gold);color:#fff;}
+.toolbar #saveBtn,.toolbar #resetBtn,.toolbar #insertBtn,
+.toolbar #undoBtn,.toolbar #redoBtn{display:none;}
+body.editing .toolbar #saveBtn,body.editing .toolbar #exportBtn,
+body.editing .toolbar #resetBtn,body.editing .toolbar #insertBtn,
+body.editing .toolbar #undoBtn,body.editing .toolbar #redoBtn{display:inline-block;}
+.toolbar #undoBtn,.toolbar #redoBtn{font-size:15px;line-height:1;padding:8px 12px;}
+.toolbar button:disabled{opacity:.32;cursor:default;box-shadow:none;}
+.toolbar button:disabled:hover{border-color:var(--line);color:var(--ink2);}
+body.dirty .toolbar #saveBtn{background:var(--gold);border-color:var(--gold);color:#fff;}
+/* 字号微调控件（与搜索/编辑同级常显） */
+.fsgroup{display:inline-flex;align-items:center;background:#fcfdfe;border:1px solid var(--line);
+  border-radius:999px;box-shadow:0 2px 10px rgba(30,60,100,.10);overflow:hidden;}
+.fsgroup button{border:0;background:transparent;box-shadow:none;border-radius:0;padding:8px 11px;
+  font-family:var(--sans);font-size:13px;color:var(--ink2);}
+.fsgroup button:hover{background:#eaf2fb;color:var(--gold);}
+.fsgroup button:disabled{opacity:.35;cursor:default;background:transparent;color:var(--ink3);}
+.fsgroup #fsNum{font-family:var(--mono);font-size:11.5px;color:var(--ink3);min-width:42px;
+  text-align:center;letter-spacing:0;}
+
+/* ---------- 纸张 ---------- */
+.wrap{max-width:760px;margin:0 auto;background:var(--page);border:1px solid var(--line);
+  border-radius:4px;box-shadow:0 10px 30px rgba(30,60,100,.08);padding:52px 56px 46px;}
+body.editing .wrap{outline:2px dashed var(--gold);outline-offset:6px;}
+
+/* ---------- 内容 ---------- */
+.hero{padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:22px;}
+.hero-bar{display:none;}
+.eyebrow{font-family:var(--sans);font-size:11.5px;letter-spacing:.18em;color:var(--gold);}
+h1{font-size:30px;line-height:1.5;font-weight:600;margin:14px 0 10px;}
+.sub{font-style:italic;color:var(--ink2);font-size:15.5px;}
+.meta{margin-top:16px;font-family:var(--sans);font-size:12px;color:var(--ink3);}
+.chip{margin-right:14px;}
+.toc{margin-top:20px;}
+.toc h2{font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--ink3);margin-bottom:12px;}
+.toc ol{list-style:none;} .toc li{margin:8px 0;}
+.toc a{color:var(--ink);text-decoration:none;font-size:15.5px;}
+.toc a:hover{color:var(--gold);}
+.toc li a{display:flex;align-items:baseline;gap:14px;min-width:0;}
+.toc .num{flex:0 0 76px;font-family:var(--mono);font-size:12.5px;color:var(--gold);white-space:nowrap;}
+.toc li a>span:last-child,.toc li a{overflow-wrap:break-word;}
+.blk{margin-bottom:40px;scroll-margin-top:70px;}
+/* 字号分档：只缩放纸张，工具条/进度条不受影响 */
+.wrap{zoom:var(--fs,1);max-width:calc(760px / var(--fs,1));overflow-wrap:break-word;}
+/* 任何块都不得把纸张撑宽（横向滚动只允许发生在块内部） */
+.table-wrapper,pre.tree,figure.shot{max-width:100%;}
+table{min-width:min(430px,100%);}
+h2{font-size:23px;font-weight:600;line-height:1.6;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);}
+h2 .pn{font-family:var(--mono);font-size:12.5px;color:var(--gold);margin-right:12px;letter-spacing:.06em;}
+h2 .pages{float:right;font-family:var(--mono);font-size:11.5px;color:var(--ink3);font-weight:400;}
+h3{font-size:17px;font-weight:600;margin:24px 0 8px;color:#1f1a14;}
+p{margin:13px 0;text-align:justify;}
+.lead{color:var(--ink2);font-size:15.5px;}
+strong{font-weight:600;color:#1a1510;}
+code{font-family:var(--mono);font-size:13.5px;background:#f6f1e6;padding:1px 5px;border-radius:3px;color:#6b4b12;}
+.kg{color:#2f7a5e;} .ka{color:#a06a12;} .kr{color:#a33;}
+.quote{border-left:2px solid var(--gold);padding:4px 0 4px 20px;margin:18px 0;
+  color:#4b4437;font-size:15.5px;font-style:italic;}
+.quote .tag{display:block;font-family:var(--sans);font-style:normal;font-size:11px;
+  letter-spacing:.1em;color:var(--ink3);margin-bottom:6px;}
+.note{background:#fdf9ee;border:1px solid #f0e4c8;padding:14px 18px;margin:16px 0;
+  font-size:14.8px;color:#6b5527;border-radius:2px;}
+.warn{background:#fdf5f3;border:1px solid #f0d6cf;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#7c3a2a;}
+.ok{background:#f4faf6;border:1px solid #d6ecdc;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#2c5c42;}
+.table-wrapper{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:430px;}
+th{text-align:left;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink2);
+  padding:8px 12px 8px 0;border-bottom:1px solid var(--ink2);white-space:nowrap;}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.mono{font-family:var(--mono);font-size:12.6px;}
+.hl{background:#eef4fb;}
+pre.tree{font-family:var(--mono);font-size:12.4px;line-height:1.62;background:#f8f4ea;
+  color:#3b352b;padding:16px 18px;overflow-x:auto;margin:16px 0;white-space:pre;border-radius:3px;}
+ul,ol{margin:13px 0 13px 22px;} li{margin:8px 0;}
+ul.plain{list-style:none;margin-left:0;}
+ul.plain li{padding:10px 0;border-bottom:1px dotted var(--line);}
+ul.plain li:last-child{border-bottom:none;}
+.steps{list-style:none;margin-left:0;counter-reset:s;}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 32px;}
+.steps li::before{content:counter(s) "、";position:absolute;left:0;color:var(--gold);font-size:15px;}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0;}
+.mini{font-size:14.8px;color:#4b4437;}
+.mini h4{font-family:var(--sans);font-size:12.5px;color:var(--ink3);margin-bottom:6px;font-weight:600;letter-spacing:.06em;}
+.flow{margin:16px 0;font-size:15px;color:var(--ink2);}
+.flow .step{display:inline;padding:0;border:none;background:none;}
+.flow .arw{margin:0 8px;color:var(--gold);}
+.concl{margin:20px 0;padding:16px 20px;background:#fdfaf2;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);font-size:15.2px;}
+
+/* ---------- 技术栈学习专用块（badge / goal / gate / defer / pit） ---------- */
+.badge{display:inline-block;font-family:var(--sans);font-size:11px;letter-spacing:.08em;
+  padding:2px 9px;border-radius:999px;margin-right:8px;vertical-align:middle;font-weight:600;}
+.badge.main{background:#eef7f1;color:#2c5c42;border:1px solid #cfe6d8;}
+.badge.branch{background:#eef2f8;color:#3a5578;border:1px solid #d3e0f0;}
+.badge.patch{background:#fdf1e6;color:#8a5320;border:1px solid #f0d9c2;}
+.modflags{margin:-4px 0 18px;}
+.goal{background:#f7fbf8;border:1px solid #d8ebe0;border-left:3px solid #4e9a73;
+  padding:14px 20px;margin:18px 0;border-radius:2px;font-size:15px;color:#2f4d3c;}
+.goal .lab,.gate .lab{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;margin-bottom:8px;}
+.goal .lab{color:#2c5c42;}
+.goal ul{margin:8px 0 0 20px;}
+.gate{background:#fdf8ef;border:1px dashed #d9b271;padding:14px 20px;margin:24px 0;border-radius:2px;}
+.gate .lab{color:#9a6b1e;}
+.gate ul{list-style:none;margin:10px 0 0;}
+.gate li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:#4b4437;}
+.gate li::before{content:"□";position:absolute;left:0;top:5px;color:var(--gold);font-size:15px;}
+.gate .expect{margin-top:12px;padding-top:10px;border-top:1px dotted #e3cba0;font-size:14.5px;color:#6b5527;}
+.gate .expect b{font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;color:#9a6b1e;font-weight:600;display:inline-block;margin-right:6px;}
+.defer{display:inline-block;font-family:var(--sans);font-size:11.5px;color:#7a7166;
+  background:#f2efe8;border:1px solid #e6e0d4;border-radius:3px;padding:0 7px;white-space:nowrap;}
+.defer a{color:inherit;text-decoration:none;}
+.pit{margin:16px 0;}
+.pit td:first-child{font-family:var(--mono);font-size:12.3px;color:#8a3b28;width:46%;}
+.ck::before{content:"□";color:var(--gold);margin-right:8px;}
+
+/* ---------- 右侧段落标记导航（rail）：未选中只有短线，选中/悬浮显示名称 ---------- */
+.rail{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:118;
+  display:flex;flex-direction:column;align-items:flex-end;gap:7px;font-family:var(--sans);}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  text-decoration:none;padding:3px 0;cursor:pointer;}
+.rail a i{display:block;width:13px;height:2px;background:var(--line);border-radius:2px;
+  flex:0 0 auto;transition:width .04s ease-out,height .04s ease-out,background .04s ease-out;}
+/* 浮出的文字跟随正文：衬线字、纸色底、正文墨色，无圆角无阴影块感 */
+.rail a .lbl{font-family:var(--serif);font-size:12.8px;line-height:1.45;letter-spacing:.02em;
+  color:var(--ink3);white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(251,249,244,.92);padding:0 6px;border-radius:2px;
+  text-shadow:0 0 8px rgba(254,254,254,.95),0 0 4px rgba(254,254,254,.9);
+  opacity:0;transition:opacity .04s linear,color .04s linear;}
+.rail a:hover i{background:var(--gold);width:20px;}
+.rail a:hover .lbl{opacity:1;color:var(--ink2);}
+.rail a.on i{background:var(--ink);width:26px;height:3px;}
+.rail a.on .lbl{opacity:1;color:var(--ink);font-weight:600;}
+.blk.jump{animation:jumpflash 1.1s ease-out;}
+@keyframes jumpflash{0%{background:#f0f6fc;}100%{background:transparent;}}
+@media (max-width:900px){.rail a .lbl{display:none;}}
+@media (max-width:640px){.rail{right:7px;gap:7px;}.rail a i{width:10px;}}
+@media print{.rail{display:none;}}
+.concl .lab{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;
+  color:var(--gold);margin-bottom:8px;}
+footer{text-align:center;font-family:var(--sans);color:var(--ink3);font-size:12px;
+  margin-top:26px;padding-top:16px;border-top:1px dotted var(--line);}
+footer .end{letter-spacing:.5em;color:var(--ink2);margin-bottom:6px;}
+
+/* ---------- 编辑态：光标 & 手柄 ---------- */
+body.editing .wrap,body.editing .wrap *{cursor:text;}
+.has-del{position:relative;}
+.del,.ins{position:absolute;top:-2px;width:22px;height:22px;border-radius:50%;
+  border:1px solid #bcd2e8;background:#fff;color:var(--gold);font-family:var(--sans);
+  font-size:13px;line-height:1;cursor:pointer!important;opacity:0;transition:.15s;z-index:20;}
+.del{left:-30px;} .ins{left:-56px;font-size:15px;}
+.has-del:hover>.del,.has-del:hover>.ins{opacity:1;}
+.del:hover,.ins:hover{background:#fdf1d8;}
+body.editing .has-del:hover{outline:1px dashed #e6cfa6;outline-offset:3px;}
+body.editing .wrap :focus{outline:none;}
+body.editing .wrap{caret-color:var(--gold);}
+body.editing p:empty,body.editing h3:empty,body.editing li:empty{min-height:1.9em;}
+body.editing p:empty::before{content:'（点这里写内容…）';color:#c9bda6;font-style:italic;}
+body.editing .note:empty::before,body.editing .quote:empty::before{content:'（点这里写内容…）';color:#c9bda6;}
+
+/* ---------- 插入菜单 ---------- */
+.insmenu{position:fixed;z-index:250;display:none;background:#fcfdfe;border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 14px 34px rgba(60,50,30,.18);padding:6px;font-family:var(--sans);min-width:132px;}
+.insmenu.on{display:block;}
+.insmenu button{display:block;width:100%;text-align:left;background:none;border:none;
+  padding:8px 13px;border-radius:7px;font-size:13.5px;color:var(--ink);cursor:pointer;font-family:var(--sans);}
+.insmenu button:hover{background:#fdf4e3;color:#8a6a2a;}
+.insmenu .ttl{font-size:10.5px;letter-spacing:.1em;color:var(--ink3);padding:4px 13px 6px;}
+
+/* ---------- 提示 / 横幅 ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:#2b2620;color:#f6f1e6;font-family:var(--sans);font-size:13px;
+  padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+.banner{max-width:760px;margin:0 auto 14px;background:#fdf9ee;border:1px solid #f0e4c8;
+  border-radius:6px;padding:10px 16px;font-family:var(--sans);font-size:12.5px;color:#6b5527;
+  display:none;align-items:center;gap:10px;}
+.banner.on{display:flex;}
+.banner button{margin-left:auto;font-family:var(--sans);font-size:12.5px;color:#8a6a2a;
+  background:none;border:1px solid #e0cfa8;border-radius:999px;padding:4px 12px;cursor:pointer;}
+
+/* ---------- 搜索 ---------- */
+.panel{position:fixed;inset:0;z-index:200;display:none;background:rgba(43,38,32,.32);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+.panel.on{display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px 12px;}
+.panel-box{width:min(700px,100%);max-height:80vh;display:flex;flex-direction:column;
+  background:var(--page);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(60,50,30,.28);animation:pop .2s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98);}to{opacity:1;transform:none;}}
+.panel-head{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);}
+#q{flex:1;min-width:0;border:1px solid transparent;outline:none;background:#f8f4ea;color:var(--ink);
+  padding:11px 14px;border-radius:8px;font-family:var(--sans);font-size:15px;}
+#q:focus{border-color:var(--gold);background:#fcfdfe;}
+.panel-head button{font-family:var(--sans);font-size:13px;color:var(--ink2);background:none;
+  border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;}
+.panel-head button:hover{color:var(--gold);border-color:var(--gold);}
+.results{overflow:auto;-webkit-overflow-scrolling:touch;}
+.res{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+  padding:12px 16px;border-bottom:1px solid #f5f0e4;font-family:var(--serif);}
+.res:hover,.res:focus{background:#fdfaf2;outline:none;}
+.res .bc{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.05em;color:var(--gold);}
+.res .sn{display:block;font-size:14px;line-height:1.75;color:#3b352b;margin-top:3px;}
+.res mark{background:#ffe9a8;color:#6b4b12;padding:0 2px;border-radius:2px;}
+.empty{padding:16px;color:var(--ink3);font-size:13.5px;text-align:center;font-family:var(--sans);}
+.hit{animation:hitPulse 1.5s ease 2;border-radius:4px;}
+@keyframes hitPulse{0%,100%{background:transparent;}28%{background:#ffe9a8;}}
+
+@media (max-width:700px){
+  body{padding:14px 10px 50px;font-size:15.5px;}
+  .wrap{padding:28px 22px 26px;}
+  h1{font-size:23px;} h2{font-size:19px;} h2 .pages{display:none;}
+  .pair{grid-template-columns:1fr;}
+  .toolbar{top:auto;bottom:10px;right:10px;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px);}
+  .toolbar button{padding:7px 10px;font-size:12.5px;}
+  .del{left:auto;right:-6px;top:-10px;}
+  .ins{left:auto;right:22px;top:-10px;}
+  .panel.on{padding:5vh 8px 8px;}
+}
+
+/* ---------- 内容块补充：图片 / 追问 / 引用 ---------- */
+figure.shot{margin:20px 0 22px;text-align:center;}
+figure.shot img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;
+  box-shadow:0 6px 18px rgba(30,60,100,.10);}
+/* 点图放大 */
+.zoom{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;
+  background:rgba(24,19,12,.92);padding:10px;}
+.zoom.on{display:flex;}
+.zoom img{max-width:100%;max-height:100%;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+.zoom .hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#e9dcc0;
+  font-family:var(--sans);font-size:12px;letter-spacing:.12em;}
+body.editing figure.shot img{cursor:text;}
+figure.shot img{cursor:zoom-in;}
+figure.shot figcaption{margin-top:9px;font-family:var(--sans);font-size:12px;color:var(--ink3);letter-spacing:.04em;}
+blockquote{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:14px 0;
+  color:var(--ink2);font-size:15.5px;line-height:1.9;}
+.q{margin:20px 0;padding:14px 18px;background:#f2f7fd;border-left:3px solid #5b8fc9;border-radius:0 4px 4px 0;}
+.q .tag{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;
+  color:#3d6c9e;background:#e2eefb;border-radius:3px;padding:2px 8px;margin-bottom:6px;}
+.q p{font-size:15.8px;}
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div><div class="toolbar"><button id="homeBtn" title="返回学习总台">⌂ 总台</button><button id="searchBtn">⌕ 搜索</button><span class="fsgroup"><button id="fsDown" title="缩小字号（Ctrl/⌘ -）">A−</button><span id="fsNum">100%</span><button id="fsUp" title="放大字号（Ctrl/⌘ +）">A+</button></span><button id="editBtn">✎ 编辑</button><button id="insertBtn">＋ 插入块</button><button id="undoBtn" title="撤回上一步（Ctrl/⌘+Z）">↶</button><button id="redoBtn" title="前进到下一步（Ctrl/⌘+Shift+Z）">↷</button><button id="saveBtn">⤓ 保存</button><button id="exportBtn">⇩ 导出</button><button id="resetBtn">↺ 还原</button></div><div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div><div class="wrap" id="wrap"><header class="hero"><div class="hero-bar"></div><div class="hero-in"><span class="eyebrow">Java 开发（基础 → JDBC → Web 后端）· 阶段 A 模块 M03–M04</span><h1>Java·M03-M04 数组方法与面向对象基础</h1><p class="sub">一组数据一个名字；用类把数据和操作捆在一起——面向对象的第一步</p><div class="meta"><span class="chip">主链</span><span class="chip">2 段</span><span class="chip">2 个关卡</span><span class="chip">版本锚定 2026-11-22</span></div></div></header>
+<nav class="toc"><h2>本次内容</h2><ol><li><a href="#m03"><span class="num">M03</span><span>数组与方法 <span class="badge main">主链</span></span></a></li><li><a href="#m04"><span class="num">M04</span><span>面向对象基础 <span class="badge main">主链</span></span></a></li></ol></nav>
+<section id="m03" class="blk"><h2><span class="pn">M03</span>数组与方法<span class="pages">M03</span></h2><div class="goal" data-id="m03-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>声明、初始化、遍历数组，能画出栈内存指向堆内存的示意图</li><li>会定义方法（含返回值与参数）、理解重载、能说清数组传参为什么"改了就真改了"</li></ul></div>
+<div class="modflags"><span class="badge main">主链｜数组是集合框架的地基，方法是类的地基，缺一卡后程</span></div>
+<h3 data-id="m03-explain">① 定位</h3>
+<p>承接 M02 的循环：数组是"循环处理一批同类型数据"的载体；方法则是 M04 类的雏形——先把代码段打包，下一批再连数据一起打包。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p><strong>为什么需要数组</strong>：要存 100 个学生的成绩，<code>int s1; int s2; …</code> 写一百行显然荒谬。数组的答案是<strong>一组相关数据的集合，一个名字统一管理</strong>——<code>int[] score = new int[100];</code> 一行搞定。课件原话：数组按维度分为一维数组、二维数组、多维数组。</p>
+<p><strong>声明两步走（本段最难，也是面试常问）</strong>：</p>
+<pre class="tree"><code>int[] score = null;      // 第 1 步：声明数组。score 只是个名字，存在栈内存里，值是 null（引用类型的默认值），还不能用
+score = new int[3];      // 第 2 步：开辟堆内存。new 命令 JVM 按长度分配空间，score 指向这块内存，才能用</code></pre>
+<p>栈内存（stack：方法运行时的临时变量区）里存的永远是<strong>数组名（引用）</strong>，真正装数据的 3 个格子（默认值全是 0）在堆内存（heap：new 出来的对象区）。课件那张经典示意翻译成文字：<code>score</code> 在栈里 → 指向 → 堆里 <code>[0][0][0]</code> 三格，下标 <code>score[0]</code>、<code>score[1]</code>、<code>score[2]</code>。</p>
+<blockquote><p>课件记忆点（原话保留）：一个堆内存空间可以同时被多个栈内存指向——"一个人可以有多个名字，人就相当于堆内存，名字就相当于栈内存"。</p></blockquote>
+<p>两步可以合一步：<code>int[] score = new int[10];</code>（元素 10 个，int 每个 4 字节，共占 40 字节——课件据此讲内存估算）。</p>
+<p><strong>静态初始化</strong>：已知内容时一步给完值，长度由大括号元素个数自动确定：</p>
+<pre class="tree"><code>int[] temp = {1, 3, 5};              // 静态初始化：3 个元素，长度自动为 3
+// 等价写法：int[] temp = new int[]{1, 3, 5};
+for (int i = 0; i &lt; temp.length; i++) {   // temp.length 是数组长度属性；下标从 0 到 length-1
+    System.out.println(temp[i]);         // 逐个取出元素打印
+}</code></pre>
+<p><strong>遍历的现代写法 foreach</strong>（增强 for 循环，JDK 5 引入，课件 1_数组 后段有讲）：</p>
+<pre class="tree"><code>int[] temp = {1, 3, 5};
+for (int x : temp) {     // 读作&quot;for each int x in temp&quot;：把每个元素依次交给 x，不需要管下标
+    System.out.println(x);
+}</code></pre>
+<p><strong>二维数组</strong>：本质是"数组的数组"——第一维存的是行引用，第二维才是数据。</p>
+<pre class="tree"><code>int[][] grid = new int[3][4];        // 3 行 4 列；第一维 3 行，每行指向一个长度 4 的一维数组
+grid[1][2] = 9;                      // 给第 2 行第 3 列赋值（行列都从 0 数）
+int[][] table = { {1, 2}, {3, 4, 5} };  // 静态初始化：各行长度可以不同（Java 允许不规则数组）</code></pre>
+<p><strong>方法（method：一段可重复调用的代码段）</strong>：课件的理由很实在——100 行代码要用三次，复制三份既难改也易错，打包成方法反复调用即可。</p>
+<pre class="tree"><code>public class MethodDemo01 {
+    public static void main(String[] args) {  // 程序入口
+        printInfo();                          // 调用下面的方法，三次执行三遍
+        printInfo();
+        printInfo();
+    }
+    // 因为是 main 直接调用，方法必须加 public static（本阶段固定写法，static 含义 M10 讲）
+    public static void printInfo() {          // void：无返回值
+        System.out.println(&quot;Hello, 方法!&quot;);   // 方法体：被调用的那段代码
+    }
+}</code></pre>
+<p>完整格式：<code>public static 返回值类型 方法名(类型 参数1, 类型 参数2, …) { …; [return 表达式]; }</code>。有返回值就把 <code>void</code> 换成类型并配 <code>return</code>：</p>
+<pre class="tree"><code>public static int add(int a, int b) {   // 声明：接收两个 int，返回一个 int
+    return a + b;                       // 返回值交给调用处
+}
+// main 里调用：int sum = add(3, 5);   // sum 得到 8</code></pre>
+<p><strong>方法重载（overload：方法名相同、参数不同，调用时按参数自动选）</strong>：</p>
+<pre class="tree"><code>public static int add(int a, int b)        { return a + b; }  // 两个 int 版本
+public static int add(int a, int b, int c) { return a + b + c; } // 三个 int 版本：参数个数不同，构成重载
+// 调用 add(1, 2) 走第一个；add(1, 2, 3) 走第二个。仅返回值不同不构成重载（编译器无法区分）</code></pre>
+<p><strong>数组传参——引用传递的关键证据</strong>（课件 3_数组引用传递 的核心）：</p>
+<pre class="tree"><code>public class ArrayRefDemo01 {
+    public static void main(String[] args) {
+        int[] temp = {1, 3, 5};                    // 栈里的 temp 指向堆里 {1,3,5}
+        fun(temp);                                 // 把引用（不是副本！）传给方法
+        for (int x : temp) {                       // 输出：6、3、5 —— 第一个元素被改了！
+            System.out.print(x + &quot;、&quot;);
+        }
+    }
+    public static void fun(int[] x) {   // x 接收的是同一个堆内存的引用
+        x[0] = 6;                       // 通过引用改堆里的数据，main 里当然看得见
+    }
+}</code></pre>
+<p>输出 <code>6、3、5</code>——方法里改的数组元素<strong>保存了下来</strong>。因为传过去的是"堆内存的地址"，两个名字指向同一块内存（又见"一人多名"）。基本类型（int 等）传的是值副本，方法里改不影响外面；引用类型（数组、对象）传的是引用，改堆数据全局生效。这条区别贯穿整个面向对象，M04 还会再见。</p>
+<h3>② 操作</h3>
+<ol><li>新建类 <code>ArrayMethodDemo</code>，依次敲入上面四段代码并运行</li><li>故意写 <code>score[3] = 1;</code>（长度 3 的数组越界），观察 <code>ArrayIndexOutOfBoundsException</code>——记进"你的坑"</li><li>写一个 <code>max(int[] arr)</code> 方法返回最大值，用静态初始化数组测试</li></ol>
+<h3>④ 后置</h3>
+<p>排序算法（冒泡/选择）<span class="defer">[后置→B4 集合排序时讲]</span>；<code>Arrays</code> 工具类（sort/copyOf）<span class="defer">[后置→D04]</span>；可变参数 <code>int... nums</code> <span class="defer">[后置→D04]</span>；递归 <span class="defer">[后置→D04]</span>；static 关键字完整语义 <span class="defer">[后置→M10 多线程前]</span>。</p>
+<div class="gate" data-id="m03-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">画栈堆示意图：声明 <code>int[] a = null</code> 与 <code>a = new int[3]</code> 两步各画一张（纸上即可）</li><li class="ck">独立写出 <code>max(int[] arr)</code> 方法（带注释），返回最大值</li><li class="ck">写重载版 <code>max(int a, int b)</code>，验证两个方法同名共存</li><li class="ck">复述：数组传参后方法内修改为什么对调用方可见？</li></ul>
+<div class="expect"><b>应看到</b>两个 max 共存编译通过；引用传递解释含"栈引用指向同一堆内存"</div></div></section>
+<section id="m04" class="blk"><h2><span class="pn">M04</span>面向对象基础<span class="pages">M04</span></h2><div class="goal" data-id="m04-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>独立设计一个 Person 类：private 属性 + 构造方法 + setter/getter</li><li>用一张图说清 <code>Person per = new Person();</code> 的栈堆内存发生了什么</li><li>说出 String 两种赋值的区别与常用方法</li></ul></div>
+<div class="modflags"><span class="badge main">主链｜面向对象是 Java 的灵魂，从这里开始换思维模式</span></div>
+<h3 data-id="m04-explain">① 定位</h3>
+<p>M03 把<strong>代码段</strong>打包成方法；本模块把<strong>数据 + 操作</strong>打包成类。课件第 4 章全章内容：类与对象、封装、构造方法与匿名对象、String 类——四块一次讲完。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p><strong>面向过程 vs 面向对象</strong>（课件"去新疆"例子，原话保留）：面向过程是我开车、我挂档、我踩油门、我过河北、我过陕西…每一步都自己来；面向对象是我<strong>命令车去新疆</strong>，车怎么去不关我事——开车的过程封装在"车"这个类的内部，我不需要了解整个开动过程。程序发展的两个主要阶段就是从"事事亲为"到"找对象干活"。</p>
+<p><strong>类与对象的定义</strong>：类是对某一类事物的描述，是抽象的、概念上的定义；对象是实际存在的该类事物的每个个体，因而也称实例（instance）。例如"人"是类，具体某个叫张三的人是对象。</p>
+<pre class="tree"><code>class Person {                          // 类：描述&quot;人&quot;这类事物（抽象概念）
+    String name;                        // 属性（成员变量）：描述特征
+    int age;                            // 属性：年龄
+    public void tell() {                // 方法：描述行为
+        System.out.println(&quot;姓名：&quot; + name + &quot;，年龄：&quot; + age);
+    }
+}
+
+public class ClassDemo03 {
+    public static void main(String[] args) {
+        Person per = new Person();      // new 开辟堆内存，产生一个具体对象
+        per.name = &quot;张三&quot;;               // 通过 对象名.属性 给属性赋值
+        per.age = 30;                   // 同上
+        per.tell();                     // 通过 对象名.方法() 调用行为
+    }
+}</code></pre>
+<p>内存三步图（和 M03 数组完全同构！）：<code>Person per</code> 在栈里占一个名字 → <code>new Person()</code> 在堆里开辟一块内存（内含 name、age 两个格子）→ 栈引用指向堆内存。数组是"一个名字指向一排格子"，对象是"一个名字指向一组属性+方法"——<strong>引用传递规则照旧适用</strong>。</p>
+<p><strong>封装性（encapsulation：把数据藏起来，只留受控通道）</strong>：课件的理由是"隔离复杂度"。上面 <code>per.age = -5;</code> 直接赋值，没人拦得住——属性暴露就是漏洞。封装三板斧：</p>
+<pre class="tree"><code>class Person {
+    private String name;                 // private：仅本类可见，外部 per.name 编译报错
+    private int age;                     // 年龄藏起来，杜绝负数
+
+    public void setName(String n) {      // setter（写通道）：外部只能通过它改
+        name = n;
+    }
+    public String getName() {            // getter（读通道）：外部只能通过它读
+        return name;
+    }
+    public void setAge(int a) {          // 关键价值：设置前可以加校验！
+        if (a &gt;= 0 &amp;&amp; a &lt;= 150) {        // 合法才收
+            age = a;
+        }
+    }
+    public int getAge() {
+        return age;
+    }
+}</code></pre>
+<p>属性全部 <code>private</code>（私有的），对外只暴露 setter/getter 方法——这就是封装。命名约定：<code>getXxx/setXxx</code>，IDEA 可一键生成（Alt+Insert）。</p>
+<p><strong>构造方法（constructor：new 对象时自动执行的方法）</strong>：课件点破一个细节——<code>new Person()</code> 括号里的 <code>Person()</code> 其实就是在调用一个方法，这个方法就是构造方法。它有两个特征：<strong>方法名与类名完全相同；不声明返回值类型（连 void 都不写）</strong>。</p>
+<pre class="tree"><code>class Person {
+    private String name;
+    private int age;
+    public Person() {                    // 无参构造：没写它时编译器自动送一个空的
+        System.out.println(&quot;一个新的 Person 对象产生。&quot;);
+    }
+    public Person(String n, int a) {     // 有参构造：参数列表不同，构成重载（M03 讲过的规则）
+        name = n;                        // 创建时直接把属性值定好，一步到位
+        age = a;
+    }
+}
+// 使用：
+// Person p1 = new Person();            // 走无参构造，打印提示
+// Person p2 = new Person(&quot;张三&quot;, 30);  // 走有参构造，属性在出生时就有值</code></pre>
+<p><strong>易错点（必记）</strong>：一旦手写了任何构造方法，编译器<strong>不再</strong>自动赠送无参构造——此时 <code>new Person()</code> 编译报错。习惯做法：写有参构造时顺手把无参构造也写上。</p>
+<p>课件里另一个小概念<strong>匿名对象</strong>：<code>new Person("张三", 30).getAge();</code> ——不用变量接住，用完即被垃圾回收，适合一次性调用。对象声明与实例化要分开看：<code>Person per = null;</code> 只是声明（不调构造），<code>per = new Person();</code> 才是实例化（调构造）——课件 ConsDemo01 原例。</p>
+<p><strong>String 类（课件 020506/020507）</strong>：字符串不是基本类型，是一个引用类型（类）。String 描述"不变的字符串常量"（immutable：一旦创建内容不可变，改动其实是产生新对象）。两种创建方式：</p>
+<pre class="tree"><code>String a = &quot;LiXingHua&quot;;                 // 直接赋值：字面量进常量池（共享，推荐）
+String b = new String(&quot;LiXingHua&quot;);     // new 方式：堆里新开一块内存
+System.out.println(a.equals(b));        // true：内容相等 —— 比较内容永远用 equals（M02 伏笔回收）
+System.out.println(a == b);             // false：引用不指向同一块内存</code></pre>
+<p>常用方法速查（课件 020507 的"掌握 String 类中的常用方法"）：</p>
+<div class="table-wrapper"><table><thead><tr><th>方法</th><th>作用</th><th>示例结果</th></tr></thead><tbody><tr><td><code>length()</code></td><td>取长度</td><td><code>"abc".length()</code> → 3</td></tr><tr><td><code>charAt(int i)</code></td><td>取第 i 个字符（从 0 数）</td><td><code>"abc".charAt(1)</code> → <code>'b'</code></td></tr><tr><td><code>substring(int s, int e)</code></td><td>截取 [s, e) 区间</td><td><code>"hello".substring(1, 3)</code> → <code>"el"</code></td></tr><tr><td><code>indexOf(String s)</code></td><td>查子串首次出现位置，没有则 -1</td><td><code>"hello".indexOf("ll")</code> → 2</td></tr><tr><td><code>toUpperCase()</code></td><td>转大写（原串不变！）</td><td><code>"abc".toUpperCase()</code> → <code>"ABC"</code></td></tr><tr><td><code>trim()</code></td><td>去首尾空格</td><td><code>" hi ".trim()</code> → <code>"hi"</code></td></tr><tr><td><code>split(String regex)</code></td><td>按分隔符拆成数组</td><td><code>"a,b".split(",")</code> → <code>["a","b"]</code></td></tr></tbody></table></div>
+<p>课件还提了 API 文档（application programming interface，Java 官方方法说明书）的查法——遇到没见过的 String 方法先查文档，这个习惯从现在养成。</p>
+<h3>② 操作</h3>
+<ol><li>新建类 <code>PersonDemo</code>：完整实现封装版 Person（private + 四个 setter/getter + 两个构造）</li><li>在 main 里分别用无参/有参构造创建两个对象并打印，观察构造输出顺序</li><li>试试 <code>per.age = -5;</code> 编译是否报错，把报错截图记进"你的坑"</li><li>做"重新声明不实例化"实验：<code>Person p = null; p.tell();</code> 记录 <code>NullPointerException</code></li></ol>
+<h3>④ 后置</h3>
+<p>this 关键字（<code>this.name = name</code> 参数同名的标准写法）<span class="defer">[后置→M05 继承]</span>；垃圾回收机制细节 <span class="defer">[后置→D05]</span>；String 的不可变原理与 StringBuilder <span class="defer">[后置→B4 集合]</span>；代码块与内部类 <span class="defer">[后置→D05]</span>。</p>
+<div class="gate" data-id="m04-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">封装版 Person 全部代码独立敲完（带注释），<code>per.age = -5</code> 报错、<code>setAge(-5)</code> 静默拒绝，两种都验证</li><li class="ck">画出 <code>Person per = new Person();</code> 的栈堆内存图（标出 name、age 格子）</li><li class="ck">解释为什么 <code>new Person()</code> 会找不到构造：什么时候发生？</li><li class="ck">用 <code>split</code> + <code>length</code> 统计 <code>"a,b,c,d"</code> 有几个元素</li></ul>
+<div class="expect"><b>应看到</b>负年龄进不去；内存图与 M03 数组图同构；split 输出 4</div></div>
+<footer><p>版本锚定：JDK 21 LTS · IDEA Community · 课件 Java 8/9 语法兼容 · 核对日期 2026-11-22 后置池：D04 Arrays 工具类/可变参数/递归 · D05 垃圾回收/代码块/内部类 · M05 继承与多态 · M06 异常</p></footer></section></div><div class="insmenu" id="insMenu"><div class="ttl">插入到下方</div><button data-t="p">段落</button><button data-t="h3">小标题</button><button data-t="note">黄色提示框</button><button data-t="warn">红色警告框</button><button data-t="ul">要点列表</button><button data-t="quote">引用/原文</button></div><div class="panel" id="panel"><div class="panel-box"><div class="panel-head"><input id="q" type="search" autocomplete="off" placeholder="搜知识点：Gradle / Activity / 权限 / 协程"><button id="closeBtn">关闭</button></div><div class="results" id="results"></div></div></div><div class="zoom" id="zoom"><img id="zoomImg" alt=""><div class="hint">点任意处关闭</div></div><div class="toast" id="toast"></div>
+<script id="appjs">
+(function(){
+  var BS=String.fromCharCode(92);
+  var wrap=document.getElementById('wrap'), bar=document.getElementById('bar'),
+      toastEl=document.getElementById('toast'), banner=document.getElementById('banner'),
+      editBtn=document.getElementById('editBtn'), saveBtn=document.getElementById('saveBtn'),
+      exportBtn=document.getElementById('exportBtn'), resetBtn=document.getElementById('resetBtn'),
+      insertBtn=document.getElementById('insertBtn'), menu=document.getElementById('insMenu'),
+      undoBtn=document.getElementById('undoBtn'), redoBtn=document.getElementById('redoBtn'),
+      searchBtn=document.getElementById('searchBtn'), panel=document.getElementById('panel'),
+      q=document.getElementById('q'), resBox=document.getElementById('results'),
+      closeBtn=document.getElementById('closeBtn'),
+      fsDown=document.getElementById('fsDown'), fsUp=document.getElementById('fsUp'),
+      fsNum=document.getElementById('fsNum');
+  var KEY='note_edit_'+encodeURIComponent(document.title||'page'), editing=false, dirty=false, menuTarget=null;
+
+  /* ---------- 阅读字号：A− / A+ 微调 ---------- */
+  var FS_STEP=0.05, FS_LO=-4, FS_HI=12, fsStep=0;   /* 80% ~ 160% */
+  function fsValue(){ return Math.round((1+fsStep*FS_STEP)*100)/100; }
+  function fsApply(){
+    var v=fsValue();
+    document.documentElement.style.setProperty('--fs',v);
+    if(fsNum) fsNum.textContent=Math.round(v*100)+'%';
+    if(fsDown) fsDown.disabled=(fsStep<=FS_LO);
+    if(fsUp) fsUp.disabled=(fsStep>=FS_HI);
+  }
+  (function(){
+    try{
+      var _s=parseInt(localStorage.getItem(KEY+'_fsstep'),10);
+      if(!isNaN(_s)&&_s>=FS_LO&&_s<=FS_HI){ fsStep=_s; return; }
+      var _v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+      if(_v>0){ var _k=Math.round((_v-1)/FS_STEP); if(_k>=FS_LO&&_k<=FS_HI) fsStep=_k; }
+    }catch(e){}
+  })();
+  fsApply();
+  function fsMove(d){
+    var n=Math.max(FS_LO,Math.min(FS_HI,fsStep+d));
+    if(n===fsStep) return;
+    fsStep=n; fsApply();
+    try{ localStorage.setItem(KEY+'_fsstep',fsStep); }catch(e){}
+    toast('阅读字号 '+Math.round(fsValue()*100)+'%');
+  }
+  if(fsUp) fsUp.onclick=function(){fsMove(1);};
+  if(fsDown) fsDown.onclick=function(){fsMove(-1);};
+  document.addEventListener('keydown',function(e){
+    if(!(e.ctrlKey||e.metaKey)) return;
+    if(e.key==='='||e.key==='+'){e.preventDefault();fsMove(1);return;}
+    if(e.key==='-'){e.preventDefault();fsMove(-1);return;}
+  });
+  /* 撤回 / 前进：Ctrl(⌘)+Z / Ctrl(⌘)+Shift+Z / Ctrl+Y */
+  document.addEventListener('keydown',function(e){
+    if(!editing||!(e.ctrlKey||e.metaKey)) return;
+    var k=(e.key||'').toLowerCase();
+    if(k==='z'&&!e.shiftKey){e.preventDefault();doUndo();}
+    else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();doRedo();}
+  });
+
+  /* ---------- 点图放大 ---------- */
+  var zoomBox=document.getElementById('zoom'), zoomImg=document.getElementById('zoomImg');
+  if(zoomBox){
+    wrap.addEventListener('click',function(e){
+      if(editing) return;
+      var t=e.target;
+      if(!t||t.tagName!=='IMG'||!t.closest('figure.shot')) return;
+      e.preventDefault();
+      zoomImg.src=t.src; zoomBox.classList.add('on');
+    });
+    zoomBox.addEventListener('click',function(){ zoomBox.classList.remove('on'); zoomImg.src=''; });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){ zoomBox.classList.remove('on'); zoomImg.src=''; }
+    });
+  }
+
+
+    function toast(t){toastEl.textContent=t;toastEl.classList.add('on');
+    clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.classList.remove('on');},1900);}
+  function setDirty(v){dirty=v;document.body.classList.toggle('dirty',v);}
+
+  /* 进度条 */
+  function updBar(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):100)+'%';
+  }
+  window.addEventListener('scroll',updBar,{passive:true});
+
+  /* 清洗：去掉手柄，保留内容 */
+  function cleanHTML(html){
+    var d=document.createElement('div'); d.innerHTML=html;
+    Array.prototype.forEach.call(d.querySelectorAll('.del,.ins'),function(b){b.parentNode.removeChild(b);});
+    Array.prototype.forEach.call(d.querySelectorAll('.has-del'),function(b){b.classList.remove('has-del');});
+    return d.innerHTML;
+  }
+
+  /* 载入手动保存过的版本 */
+  try{
+    var saved=localStorage.getItem(KEY);
+    if(saved){ wrap.innerHTML=saved; banner.classList.add('on'); }
+  }catch(e){}
+
+  /* ---------- 右侧段落标记导航：自动按 section 生成，无需手写 ---------- */
+  var railEl=null;
+  function buildRail(){
+    var old=document.getElementById('rail'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    railEl=null;
+    var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
+    if(secs.length<2) return;
+    var nav=document.createElement('nav'); nav.className='rail'; nav.id='rail';
+    secs.forEach(function(s){
+      var h=s.querySelector('h2');
+      var t=s.id.toUpperCase();
+      if(h){
+        var hc=h.cloneNode(true);
+        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
+        t=hc.textContent.trim()||t;
+      }
+      var a=document.createElement('a');
+      a.href='#'+s.id; a.title=t;
+      a.innerHTML='<span class="lbl"></span><i></i>';
+      a.querySelector('.lbl').textContent=t;
+      a.addEventListener('click',function(e){
+        e.preventDefault();
+        s.scrollIntoView({behavior:'smooth',block:'start'});
+        s.classList.add('jump');
+        setTimeout(function(){s.classList.remove('jump');},1200);
+      });
+      nav.appendChild(a);
+    });
+    document.body.appendChild(nav);
+    railEl=nav; updRail();
+  }
+  function updRail(){
+    if(!railEl){ buildRail(); return; }
+    var secs=wrap.querySelectorAll('section.blk[id]');
+    if(railEl.children.length!==secs.length){ buildRail(); return; }
+    var as=[].slice.call(railEl.children);
+    var line=window.innerHeight*0.35, cur=0;
+    as.forEach(function(a,i){
+      var s=document.getElementById(a.getAttribute('href').slice(1));
+      if(s && s.getBoundingClientRect().top<=line) cur=i;
+    });
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=as.length-1;
+    as.forEach(function(a,i){ a.classList.toggle('on',i===cur); });
+  }
+  buildRail();
+  window.addEventListener('scroll',updRail,{passive:true});
+  window.addEventListener('resize',updRail);
+
+  /* 图片登记：撤回快照里只存占位符，避免把几十张 base64 复制进历史栈 */
+  var IMG={}, SRCMAP={}, imgSeq=0;
+  Array.prototype.forEach.call(wrap.querySelectorAll('img'),function(im){
+    if(!im.src || im.src.indexOf('data:')!==0) return;
+    var k='i'+(imgSeq++);
+    im.setAttribute('data-img',k); IMG[k]=im.src; SRCMAP[im.src]=k;
+  });
+
+  /* ---------- 手柄（删除 / 插入） ---------- */
+  var HANDLES='header,nav,section,footer,section>h2,section>h3,section>p,section>.lead,section>.flow,'
+    +'section>.quote,section>.table-wrapper,section>pre,section>.concl,section>.note,'
+    +'section>.warn,section>.ok,section>ol,section>ul,section>.pair';
+  /* ---------- 撤回 / 前进 ---------- */
+  var hist=[], histPos=-1, histMax=12, histCap=3.2e6, histLock=false, histTimer=null;
+  function snap(){
+    var h=cleanHTML(wrap.innerHTML);
+    return h.replace(/(<img[^>]*?)\ssrc="(data:[^"]+)"/g,function(m,pre,src){
+      var k=SRCMAP[src];
+      return k?(pre+' src="@@'+k+'@@"'):m;
+    });
+  }
+  function unsnap(h){
+    return h.replace(/src="@@(\w+)@@"/g,function(m,k){ return 'src="'+(IMG[k]||'')+'"'; });
+  }
+  function histBtns(){
+    if(undoBtn) undoBtn.disabled=(histPos<=0);
+    if(redoBtn) redoBtn.disabled=(histPos>=hist.length-1);
+  }
+  function histReset(){
+    clearTimeout(histTimer); hist=[snap()]; histPos=0; histLock=false; histBtns();
+  }
+  function histPush(){
+    if(histLock) return;
+    var h=snap();
+    if(histPos>=0 && hist[histPos]===h) return;
+    hist=hist.slice(0,histPos+1);
+    hist.push(h); histPos=hist.length-1;
+    while(hist.length>histMax){ hist.shift(); histPos--; }
+    var total=0,i; for(i=0;i<hist.length;i++) total+=hist[i].length;
+    while(hist.length>2 && total>histCap){ total-=hist[0].length; hist.shift(); histPos--; }
+    histBtns();
+  }
+  function histQueue(){ if(!editing) return; clearTimeout(histTimer); histTimer=setTimeout(histPush,700); }
+  function histApply(){
+    var y=window.scrollY;
+    histLock=true;
+    wrap.innerHTML=unsnap(hist[histPos]);
+    histLock=false;
+    buildHandles(); setDirty(true);
+    window.scrollTo(0,y);
+    histBtns();
+  }
+  function doUndo(){
+    if(!editing) return;
+    clearTimeout(histTimer);
+    var cur=snap();
+    if(histPos>=0 && hist[histPos]!==cur) histPush();   /* 把尚未入栈的改动补上 */
+    if(histPos<=0){ toast('已经是最初的样子了'); return; }
+    histPos--; histApply(); toast('↶ 已撤回一步');
+  }
+  function doRedo(){
+    if(!editing) return;
+    clearTimeout(histTimer);
+    if(histPos>=hist.length-1){ toast('已经是最新一步了'); return; }
+    histPos++; histApply(); toast('↷ 已前进一步');
+  }
+  if(undoBtn) undoBtn.onclick=doUndo;
+  if(redoBtn) redoBtn.onclick=doRedo;
+
+  function clearHandles(){
+    Array.prototype.forEach.call(wrap.querySelectorAll('.del,.ins'),function(b){b.parentNode.removeChild(b);});
+    Array.prototype.forEach.call(wrap.querySelectorAll('.has-del'),function(b){b.classList.remove('has-del');});
+  }
+  function buildHandles(){
+    clearHandles();
+    if(!editing)return;
+    var sel=HANDLES.split(',').map(function(s){return s.trim();}).join(',');
+    Array.prototype.forEach.call(wrap.querySelectorAll(sel),function(el){
+      el.classList.add('has-del');
+      var d=document.createElement('button');
+      d.className='del'; d.type='button'; d.textContent='×'; d.title='删除这一块';
+      d.setAttribute('contenteditable','false');
+      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+        histPush();
+        el.parentNode.removeChild(el); setDirty(true); buildHandles(); toast('已删除，可用 ↶ 撤回');};
+      var i=document.createElement('button');
+      i.className='ins'; i.type='button'; i.textContent='＋'; i.title='在这块下方插入';
+      i.setAttribute('contenteditable','false');
+      i.onclick=function(ev){ev.preventDefault();ev.stopPropagation();openMenu(i,el);};
+      el.appendChild(i); el.appendChild(d);
+    });
+  }
+
+  /* ---------- 插入菜单 ---------- */
+  function openMenu(anchor, afterEl){
+    menuTarget=afterEl;
+    var r=anchor.getBoundingClientRect();
+    menu.classList.add('on');
+    var w=menu.offsetWidth||140, h=menu.offsetHeight||180;
+    var left=Math.min(Math.max(8,r.left-6), window.innerWidth-w-8);
+    var top=r.bottom+6; if(top+h>window.innerHeight-8) top=Math.max(8,r.top-h-6);
+    menu.style.left=left+'px'; menu.style.top=top+'px';
+  }
+  function closeMenu(){menu.classList.remove('on');menuTarget=null;}
+  document.addEventListener('click',function(e){
+    if(!menu.contains(e.target)&&!e.target.classList.contains('ins'))closeMenu();
+  },true);
+
+  var TPL={
+    p:'<p>（新段落，点这里写内容…）</p>',
+    h3:'<h3>新小标题</h3>',
+    note:'<div class="note"><b>我的补充：</b></div>',
+    warn:'<div class="warn"><b>注意：</b></div>',
+    ul:'<ul class="plain"><li>要点一</li><li>要点二</li></ul>',
+    quote:'<div class="quote"><span class="tag">我的批注</span></div>'
+  };
+  function caretTo(el,selectAll){
+    var t=el;
+    if(el.tagName==='UL'||el.tagName==='OL')t=el.querySelector('li')||el;
+    try{
+      var r=document.createRange(); r.selectNodeContents(t);
+      r.collapse(!selectAll);            // true=光标落在开头，false=选中全部内容
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      t.scrollIntoView({block:'center',behavior:'smooth'});
+    }catch(e){}
+  }
+  function insertBlock(type, afterEl){
+    var tmp=document.createElement('div'); tmp.innerHTML=TPL[type]||TPL.p;
+    var node=tmp.firstElementChild;
+    if(afterEl&&afterEl.parentNode)afterEl.parentNode.insertBefore(node,afterEl.nextSibling);
+    else wrap.appendChild(node);
+    setDirty(true); buildHandles(); closeMenu(); histQueue();
+    setTimeout(function(){caretTo(node,true);},30);
+    return node;
+  }
+  Array.prototype.forEach.call(menu.querySelectorAll('button'),function(b){
+    b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+      insertBlock(b.getAttribute('data-t'),menuTarget);};
+  });
+  insertBtn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+    var r=insertBtn.getBoundingClientRect();
+    openMenu({getBoundingClientRect:function(){return r;}}, caretBlock()||wrap.lastElementChild);};
+
+  /* 当前光标所在块 */
+  function caretBlock(){
+    var s=window.getSelection();
+    if(!s.rangeCount)return null;
+    var n=s.anchorNode; if(!n)return null;
+    var el=n.nodeType===1?n:n.parentNode;
+    var sel=HANDLES.split(',').map(function(x){return x.trim();}).join(',');
+    var hit=el.closest?el.closest(sel):null;
+    return hit&&wrap.contains(hit)?hit:(wrap.contains(el)?el.closest('.blk'):null);
+  }
+
+  /* ---------- 编辑开关 ---------- */
+  function setEdit(on){
+    editing=on;
+    wrap.setAttribute('contenteditable',on?'true':'false');
+    document.body.classList.toggle('editing',on);
+    editBtn.classList.toggle('on',on);
+    editBtn.textContent=on?'✓ 完成':'✎ 编辑';
+    buildHandles(); closeMenu();
+    if(on){ histReset(); } else { clearTimeout(histTimer); hist=[]; histPos=-1; histBtns(); }
+    if(on){toast('点任意位置就能改字；悬停出现 ＋ 插入、× 删除');}
+    else{toast(dirty?'改动还没保存：点「保存」写进浏览器，或「导出」存成文件':'已退出编辑');}
+  }
+  editBtn.onclick=function(){setEdit(!editing);};
+
+  /* 任何编辑动作 → 标记未保存（不自动写盘） */
+  wrap.addEventListener('input',function(){if(editing){setDirty(true);histQueue();}});
+
+  /* ---------- 空白处点击：落光标 ---------- */
+  wrap.addEventListener('mousedown',function(e){
+    if(!editing)return;
+    var t=e.target;
+    var host=null;
+    if(t===wrap)host=wrap;                          // 点纸张空白 → 文末新段
+    else if(t.tagName==='SECTION')host=t;           // 点某个部分的空白 → 该部分末尾新段
+    else if(t.classList&&t.classList.contains('blk'))host=t;
+    if(!host)return;                                // 点在文字/表格等上面 → 交给浏览器落光标
+    e.preventDefault();
+    var p=document.createElement('p');
+    host.appendChild(p);
+    setDirty(true); buildHandles();
+    setTimeout(function(){caretTo(p,false);},20);
+  },false);
+
+  /* ---------- 手动保存 ---------- */
+  saveBtn.onclick=function(){
+    try{
+      localStorage.setItem(KEY,cleanHTML(wrap.innerHTML));
+      setDirty(false); toast('已保存到本浏览器（换设备请用「导出」）');
+    }catch(e){toast('保存失败：浏览器禁用了本地存储');}
+  };
+  window.addEventListener('beforeunload',function(e){
+    if(dirty){e.preventDefault();e.returnValue='';}
+  });
+
+  /* ---------- 还原 ---------- */
+  function doReset(){
+    if(!confirm('恢复为最初的原版内容？已保存的版本会被清除。'))return;
+    try{localStorage.removeItem(KEY);}catch(e){}
+    location.reload();
+  }
+  resetBtn.onclick=doReset;
+  document.getElementById('bannerReset').onclick=doReset;
+
+  /* ---------- 导出 ---------- */
+  exportBtn.onclick=function(){
+    var css=document.getElementById('maincss').textContent+'\n:root{--fs:'+fsValue()+'}';
+    var js=document.getElementById('appjs').textContent;
+    var content=cleanHTML(wrap.innerHTML);
+    var doc='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'
+      +'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+      +'<title>'+document.title+'</title><style>'+css+'</style></head><body>'
+      +'<div class="progress" id="bar"></div>'
+      +'<div class="toolbar"><button id="homeBtn" title="返回学习总台">⌂ 总台</button><button id="searchBtn">⌕ 搜索</button>'
+      +'<span class="fsgroup"><button id="fsDown" title="缩小字号">A−</button>'
+      +'<span id="fsNum">'+Math.round(fsValue()*100)+'%</span>'
+      +'<button id="fsUp" title="放大字号">A+</button></span>'
+      +'<button id="editBtn">✎ 编辑</button><button id="insertBtn">＋ 插入块</button>'
+      +'<button id="undoBtn" title="撤回上一步">↶</button>'
+      +'<button id="redoBtn" title="前进到下一步">↷</button>'
+      +'<button id="saveBtn">⤓ 保存</button><button id="exportBtn">⇩ 导出</button>'
+
+      +'<button id="resetBtn">↺ 还原</button></div>'
+      +'<div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div>'
+      +'<div class="wrap" id="wrap">'+content+'</div>'
+      +'<div class="insmenu" id="insMenu"><div class="ttl">插入到下方</div>'
+      +'<button data-t="p">段落</button><button data-t="h3">小标题</button>'
+      +'<button data-t="note">黄色提示框</button><button data-t="warn">红色警告框</button>'
+      +'<button data-t="ul">要点列表</button><button data-t="quote">引用/原文</button></div>'
+      +'<div class="panel" id="panel"><div class="panel-box"><div class="panel-head">'
+      +'<input id="q" type="search" autocomplete="off" placeholder="搜知识点">'
+      +'<button id="closeBtn">关闭</button></div><div class="results" id="results"></div></div></div>'
+      +'<div class="zoom" id="zoom"><img id="zoomImg" alt="">'
+      +'<div class="hint">点任意处关闭</div></div>'
+      +'<div class="toast" id="toast"></div>'
+      +'<script id="appjs">'+js+'<\/script><script>
+(function(){
+  var b=document.getElementById('homeBtn');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    try{ if(window.parent!==window){ parent.postMessage('cw-close','*'); return; } }catch(e){}
+    if(history.length>1){ history.back(); } else { location.href='index.html'; }
+  });
+})();
+</script>
+</body></html>';
+    var blob=new Blob([doc],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=(document.title||'note').replace(/\s*[·•]\s*/g,'-').replace(/[\s\/\\:*?"<>|]+/g,'-').replace(/-+/g,'-')+'-我的版本.html';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+    setDirty(false); toast('已导出成独立文件');
+  };
+
+  /* ---------- 搜索 ---------- */
+  var idx=[];
+  var SEL='p,h2,h3,li,td,th,.quote,.concl,.note,.warn,.ok,.mini,pre.tree';
+  function buildIndex(){
+    idx=[];
+    var nodes=wrap.querySelectorAll(SEL.split(',').map(function(s){return s.trim();}).join(','));
+    Array.prototype.forEach.call(nodes,function(el){
+      var t=(el.textContent||'').replace(new RegExp(BS+'s+','g'),' ').trim();
+      if(t.length<2)return;
+      var sec=el.closest('.blk'), secName='';
+      if(sec){var h=sec.querySelector('h2'); if(h)secName=(h.textContent||'').replace(new RegExp(BS+'s+','g'),' ').trim();}
+      var sub='', prev=el.previousElementSibling, hops=0;
+      while(prev&&hops<6&&!sub){
+        if(prev.tagName==='H3')sub=(prev.textContent||'').replace(new RegExp(BS+'s+','g'),' ').trim();
+        prev=prev.previousElementSibling; hops++;
+      }
+      idx.push({el:el,text:t,sec:secName,sub:sub});
+    });
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function rx(t){return t.replace(new RegExp('[.*+?^${}()|['+BS+']'+BS+BS+']','g'),BS+'$&');}
+
+  function run(){
+    var raw=q.value.trim();
+    resBox.innerHTML='';
+    if(!raw){resBox.innerHTML='<div class="empty">输入关键词；多个词用空格分开表示“同时包含”，如：短语 句柄</div>';return;}
+    var terms=raw.toLowerCase().split(new RegExp(BS+'s+')).filter(Boolean);
+    var escTerms=terms.map(esc);
+    var hits=[];
+    idx.forEach(function(it){
+      var low=it.text.toLowerCase();
+      for(var i=0;i<terms.length;i++){if(low.indexOf(terms[i])<0)return;}
+      hits.push(it);
+    });
+    if(!hits.length){resBox.innerHTML='<div class="empty">没有找到「'+esc(raw)+'」。换个说法：短语 / 简单子树 / 二义 / 左递归 / ε</div>';return;}
+    var head=document.createElement('div');
+    head.className='empty'; head.style.textAlign='left';
+    head.textContent='找到 '+hits.length+' 处'+(hits.length>40?'（显示前 40 处）':'');
+    resBox.appendChild(head);
+    hits.slice(0,40).forEach(function(it){
+      var low=it.text.toLowerCase(), pos=low.indexOf(terms[0]);
+      var st0=Math.max(0,pos-30), en=Math.min(it.text.length,pos+terms[0].length+50);
+      var sn=esc((st0>0?'…':'')+it.text.slice(st0,en)+(en<it.text.length?'…':''));
+      sn=sn.replace(new RegExp('('+escTerms.map(rx).join('|')+')','gi'),'<mark>$1</mark>');
+      var bc=[]; if(it.sec)bc.push(it.sec); if(it.sub&&it.sub!==it.sec)bc.push(it.sub);
+      var b=document.createElement('button');
+      b.className='res'; b.type='button';
+      b.innerHTML='<span class="bc">'+esc(bc.join(' · '))+'</span><span class="sn">'+sn+'</span>';
+      b.onclick=function(){
+        close();
+        setTimeout(function(){
+          it.el.scrollIntoView({block:'center',behavior:'smooth'});
+          it.el.classList.remove('hit'); void it.el.offsetWidth; it.el.classList.add('hit');
+          setTimeout(function(){it.el.classList.remove('hit');},3200);
+        },80);
+      };
+      resBox.appendChild(b);
+    });
+  }
+  function openP(){buildIndex();panel.classList.add('on');
+    setTimeout(function(){q.focus();q.select();},60); if(!q.value)run();}
+  function close(){panel.classList.remove('on');}
+  searchBtn.onclick=openP; closeBtn.onclick=close;
+  panel.addEventListener('click',function(e){if(e.target===panel)close();});
+  var ti=null;
+  q.addEventListener('input',function(){clearTimeout(ti);ti=setTimeout(run,120);});
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var f=resBox.querySelector('.res');if(f)f.click();}
+    if(e.key==='Escape')close();
+  });
+  document.addEventListener('keydown',function(e){
+    var inPanel=panel.classList.contains('on');
+    var typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();inPanel?close():openP();return;}
+    if(e.key==='/'&&!inPanel&&!typing){e.preventDefault();openP();return;}
+    if(e.key==='Escape'){if(inPanel)close();closeMenu();}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&editing){e.preventDefault();saveBtn.click();}
+  });
+
+  buildHandles(); updBar();
+})();
+</script>
+</body>
+</html>

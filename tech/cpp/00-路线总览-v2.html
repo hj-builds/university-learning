@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ OOP × 算法 · 双主线学习路线</title>
+<style id="maincss">
+:root{
+  --bg:#ffffff;--text:#1a1a1a;--muted:#555;--primary:#0d47a1;--accent:#b71c1c;
+  --border:#ddd;--hl:#f5f5f5;--code-bg:#f6f7f9;--line:#e3e3e3;
+  --serif:'Noto Serif SC','Songti SC','SimSun',serif;
+  --sans:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+  --mono:'SF Mono','Consolas','Monaco','Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:15px;line-height:1.9;letter-spacing:.02em;-webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;overflow-x:clip}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;
+  background:linear-gradient(90deg,var(--primary),#7fa8d9);transition:width .2s}
+
+/* ---------- 工具条 ---------- */
+.toolbar{position:fixed;top:38px;right:14px;z-index:130;display:flex;gap:8px;font-family:var(--sans)}
+.toolbar button{font-family:var(--sans);font-size:13px;color:var(--muted);background:#fff;
+  border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(13,71,161,.10);transition:.18s;white-space:nowrap}
+.toolbar button:hover{border-color:var(--primary);color:var(--primary)}
+.toolbar button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.toolbar #saveBtn,.toolbar #resetBtn,.toolbar #undoBtn,.toolbar #redoBtn{display:none}
+body.editing .toolbar #saveBtn,body.editing .toolbar #exportBtn,
+body.editing .toolbar #resetBtn,body.editing .toolbar #undoBtn,
+body.editing .toolbar #redoBtn{display:inline-block}
+.toolbar #undoBtn,.toolbar #redoBtn{font-size:15px;line-height:1;padding:8px 12px}
+.toolbar button:disabled{opacity:.32;cursor:default;box-shadow:none}
+body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primary);color:#fff}
+.fsgroup{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--border);
+  border-radius:999px;box-shadow:0 2px 10px rgba(13,71,161,.10);overflow:hidden}
+.fsgroup button{border:0;background:transparent;box-shadow:none;border-radius:0;padding:8px 11px;
+  font-family:var(--sans);font-size:13px;color:var(--muted)}
+.fsgroup button:hover{background:#eef2f8;color:var(--primary)}
+.fsgroup button:disabled{opacity:.35;cursor:default}
+.fsgroup #fsNum{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-width:42px;
+  text-align:center;letter-spacing:0}
+
+/* ---------- 布局：左目录 + 主栏 ---------- */
+.layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
+nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+  max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
+  border-right:1px solid var(--border);padding-right:14px}
+nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:14px;
+  color:var(--primary);margin-bottom:10px;letter-spacing:2px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
+  padding:4px 0;border-left:2px solid transparent;cursor:pointer}
+nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
+nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+main{flex:1;min-width:0;max-width:740px}
+
+/* ---------- 标题区 ---------- */
+header{text-align:center;padding:52px 20px 26px;border-bottom:3px double var(--border)}
+.doc-type{display:inline-block;font-size:12px;color:var(--accent);letter-spacing:4px;
+  border:1px solid var(--accent);padding:3px 14px;border-radius:2px;margin-bottom:16px;font-family:var(--sans)}
+h1{font-family:var(--serif);font-size:26px;line-height:1.4;margin:8px auto 12px;max-width:740px}
+.subtitle{font-size:13px;color:var(--muted);font-style:italic;font-family:var(--sans)}
+.meta{margin-top:14px;font-size:13px;color:var(--muted);font-family:var(--sans)}
+.meta b{color:var(--text)}
+
+/* ---------- 内容 ---------- */
+.wrap{outline:none}
+.wrap{zoom:var(--fs,1)}
+body.editing .wrap{outline:2px dashed var(--primary);outline-offset:8px}
+h2{font-family:var(--serif);font-size:21px;margin:42px 0 14px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);scroll-margin-top:70px}
+h2 .pn{font-family:var(--mono);font-size:12.5px;color:var(--primary);margin-right:12px;letter-spacing:.06em}
+h2 .pages{float:right;font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+h3{font-family:var(--serif);font-size:17px;margin:30px 0 10px;color:var(--primary)}
+h4{font-family:var(--serif);font-size:15px;margin:22px 0 8px;color:var(--accent)}
+h5{font-size:14px;margin:18px 0 6px;color:var(--muted)}
+p{margin:0 0 14px;text-align:justify}
+blockquote{background:var(--hl);border-left:3px solid var(--primary);
+  padding:10px 16px;margin:0 0 14px;color:var(--muted);font-style:italic}
+code{font-family:var(--mono);font-size:.88em;background:var(--hl);
+  padding:1px 5px;border-radius:3px;color:#b03050}
+pre{background:var(--code-bg);border:1px solid var(--border);border-left:4px solid var(--primary);
+  border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;color:var(--text);padding:0;font-size:12.5px;line-height:1.65;
+  white-space:pre;tab-size:4}
+pre.tree{font-family:var(--mono);font-size:12.4px;line-height:1.62;background:var(--code-bg);
+  color:var(--text);padding:16px 18px;overflow-x:auto;margin:16px 0;white-space:pre;border-radius:4px;
+  border:1px solid var(--border);border-left:4px solid var(--primary)}
+.table-wrapper{overflow-x:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:4px;
+  -webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:min(430px,100%)}
+th{background:#eef2f8;font-family:var(--serif);font-weight:700;color:var(--text);
+  padding:9px 10px;border-bottom:2px solid var(--primary);text-align:left;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:last-child td{border-bottom:none}
+ul,ol{margin:0 0 14px 22px}
+li{margin-bottom:8px}
+.mono{font-family:var(--mono);font-size:12.6px}
+.kg{color:#2f7a5e}.ka{color:#a06a12}.kr{color:#a33}
+.hl{background:#e8f0fb}
+.note{background:#fdf9ee;border:1px solid #f0e4c8;padding:14px 18px;margin:16px 0;
+  font-size:14.8px;color:#6b5527;border-radius:4px}
+.warn{background:#fdf5f3;border:1px solid #f0d6cf;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#7c3a2a;border-radius:4px}
+.ok{background:#f4faf6;border:1px solid #d6ecdc;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#2c5c42;border-radius:4px}
+.concl{margin:20px 0;padding:16px 20px;background:var(--hl);border-left:4px solid var(--primary);
+  font-size:15.2px;border-radius:0 4px 4px 0}
+.concl .lab{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;
+  color:var(--primary);margin-bottom:8px}
+.quote{border-left:2px solid var(--primary);padding:4px 0 4px 20px;margin:18px 0;
+  color:var(--muted);font-size:15.5px;font-style:italic}
+.quote .tag{display:block;font-family:var(--sans);font-style:normal;font-size:11px;
+  letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+.steps{list-style:none;margin-left:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 32px}
+.steps li::before{content:counter(s) "、";position:absolute;left:0;color:var(--primary);font-size:15px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+.mini{font-size:14.8px;color:var(--muted)}
+.mini h4{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.06em}
+.flow{margin:16px 0;font-size:15px;color:var(--muted)}
+.flow .arw{margin:0 8px;color:var(--primary)}
+
+/* ---------- 技术栈块（学术风重绘，类名不变） ---------- */
+.badge{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;
+  padding:3px 12px;border-radius:12px;margin:0 0 10px;background:#eef2f8;color:var(--primary)}
+.badge.main{background:#eef2f8;color:var(--primary)}
+.badge.branch{background:#f2efe8;color:#7a7166}
+.badge.patch{background:#fdf1e6;color:#8a5320}
+.modflags{margin:-4px 0 18px}
+.goal{background:#f0f7ff;border:1px solid var(--border);border-left:4px solid var(--primary);
+  padding:14px 18px;margin:18px 0;border-radius:4px;font-size:14.8px;color:#28425e}
+.goal .lab,.gate .lab{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;margin-bottom:8px}
+.goal .lab{color:var(--primary)}
+.goal ul{margin:8px 0 0 20px}
+.gate{background:#f8f9fa;border:1px dashed #d8a0a0;padding:14px 18px;margin:24px 0;border-radius:4px}
+.gate .lab{color:var(--accent)}
+.gate ul{list-style:none;margin:10px 0 0}
+.gate li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:var(--muted)}
+.gate li::before{content:"□";position:absolute;left:0;top:5px;color:var(--accent);font-size:15px}
+.gate .expect{margin-top:12px;padding-top:10px;border-top:1px dotted var(--border);font-size:14.5px;color:var(--muted)}
+.gate .expect b{font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;color:var(--accent);font-weight:600;display:inline-block;margin-right:6px}
+.defer{display:inline-block;font-family:var(--sans);font-size:11.5px;color:var(--muted);
+  background:var(--hl);border:1px solid var(--border);border-radius:3px;padding:0 7px;white-space:nowrap}
+.defer a{color:inherit;text-decoration:none}
+.pit{margin:16px 0}
+.pit td:first-child{font-family:var(--mono);font-size:12.3px;color:#8a3b28;width:46%}
+.ck::before{content:"□";color:var(--accent);margin-right:8px}
+.q{margin:20px 0;padding:14px 18px;background:#f2f7fd;border-left:3px solid #5b8fc9;border-radius:0 4px 4px 0}
+.q .tag{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.08em;
+  color:#3d6c9e;background:#e2eefb;border-radius:3px;padding:2px 8px;margin-bottom:6px}
+.q p{font-size:15.8px}
+
+/* ---------- 图片 / 放大 ---------- */
+figure.shot{margin:20px 0 22px;text-align:center}
+img.shot{max-width:100%;height:auto;border:1px solid var(--border);border-radius:4px;margin:10px 0;
+  cursor:zoom-in;box-shadow:0 6px 18px rgba(13,71,161,.10)}
+body.editing figure.shot img{cursor:text}
+figure.shot figcaption{margin-top:9px;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:.04em}
+.zoom{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;
+  background:rgba(20,30,50,.92);padding:10px}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:100%;border-radius:3px}
+.zoom .hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#cfe0f5;
+  font-family:var(--sans);font-size:12px;letter-spacing:.12em}
+
+/* ---------- 编辑态 ---------- */
+body.editing .wrap,body.editing .wrap *{cursor:text}
+.has-del{position:relative}
+.del,.ins{position:absolute;top:-2px;width:22px;height:22px;border-radius:50%;
+  border:1px solid #bcd2e8;background:#fff;color:var(--primary);font-family:var(--sans);
+  font-size:13px;line-height:1;cursor:pointer!important;opacity:0;transition:.15s;z-index:20}
+.del{left:-30px}
+body.editing .has-del:hover>.del{opacity:1}
+.del:hover{background:#e8f0fb}
+body.editing .has-del:hover{outline:1px dashed #c9d8ee;outline-offset:3px}
+body.editing .wrap :focus{outline:none}
+body.editing .wrap{caret-color:var(--primary)}
+body.editing p:empty,body.editing h3:empty,body.editing li:empty{min-height:1.9em}
+body.editing p:empty::before,body.editing .note:empty::before,body.editing .quote:empty::before
+{content:'（点这里写内容…）';color:#b9c3d6;font-style:italic}
+
+/* ---------- 提示 / 横幅 ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:#1e2a3d;color:#eaf1fa;font-family:var(--sans);font-size:13px;
+  padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.banner{max-width:740px;margin:0 auto 14px;background:#fdf9ee;border:1px solid #f0e4c8;
+  border-radius:6px;padding:10px 16px;font-family:var(--sans);font-size:12.5px;color:#6b5527;
+  display:none;align-items:center;gap:10px}
+.banner.on{display:flex}
+.banner button{margin-left:auto;font-family:var(--sans);font-size:12.5px;color:#8a6a2a;
+  background:none;border:1px solid #e0cfa8;border-radius:999px;padding:4px 12px;cursor:pointer}
+.jump{animation:jumpflash 1.1s ease-out}
+@keyframes jumpflash{0%{background:#f0f6fc;}100%{background:transparent;}}
+
+/* ---------- 搜索面板 ---------- */
+.panel{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,30,50,.32)}
+.panel.on{display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px 12px}
+.panel-box{width:min(700px,100%);max-height:80vh;display:flex;flex-direction:column;
+  background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(13,71,161,.28);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98);}to{opacity:1;transform:none;}}
+.panel-head{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border)}
+#q{flex:1;min-width:0;border:1px solid transparent;outline:none;background:var(--hl);color:var(--text);
+  padding:11px 14px;border-radius:8px;font-family:var(--sans);font-size:15px}
+#q:focus{border-color:var(--primary);background:#fff}
+.panel-head button{font-family:var(--sans);font-size:13px;color:var(--muted);background:none;
+  border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
+.panel-head button:hover{color:var(--primary);border-color:var(--primary)}
+.results{overflow:auto;-webkit-overflow-scrolling:touch}
+.res{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+  padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--serif)}
+.res:hover,.res:focus{background:var(--hl);outline:none}
+.res .bc{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.05em;color:var(--primary)}
+.res .sn{display:block;font-size:14px;line-height:1.75;color:var(--text);margin-top:3px}
+.res mark{background:#ffe9a8;color:#8a6a2a;padding:0 2px;border-radius:2px}
+.empty{padding:16px;color:var(--muted);font-size:13.5px;text-align:center;font-family:var(--sans)}
+.hit{animation:hitPulse 1.5s ease 2;border-radius:4px}
+@keyframes hitPulse{0%,100%{background:transparent;}28%{background:#ffe9a8;}}
+
+@media print{.toolbar,.toc,.progress{display:none}.layout{display:block;padding:0}}
+@media (max-width:860px){
+  .layout{flex-direction:column;padding:20px 16px 40px;gap:0}
+  nav.toc{position:static;width:100%;max-height:none;border:none;
+    border-bottom:1px solid var(--border);margin-bottom:8px;padding:0 0 12px}
+  main{max-width:100%}
+  h1{font-size:21px}
+  body{font-size:14.5px}
+  .toolbar{top:auto;bottom:10px;right:10px;gap:5px;flex-wrap:wrap;justify-content:flex-end;
+    max-width:calc(100vw - 20px)}
+  .toolbar button{padding:7px 10px;font-size:12.5px}
+  .del{left:auto;right:-6px;top:-10px}
+  .panel.on{padding:5vh 8px 8px}
+}
+footer{text-align:center;font-family:var(--sans);color:var(--muted);font-size:12px;
+  margin-top:26px;padding-top:16px;border-top:1px dotted var(--border)}
+footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+<div class="toolbar">
+  <button id="homeBtn" title="返回学习总台">⌂ 总台</button>
+  <button id="searchBtn">⌕ 搜索</button>
+  <span class="fsgroup"><button id="fsDown" title="缩小字号（Ctrl/⌘ -）">A−</button><span id="fsNum">100%</span><button id="fsUp" title="放大字号（Ctrl/⌘ +）">A+</button></span>
+  <button id="editBtn">✎ 编辑</button>
+  <button id="undoBtn" title="撤回上一步（Ctrl/⌘+Z）">↶</button>
+  <button id="redoBtn" title="前进到下一步（Ctrl/⌘+Shift+Z）">↷</button>
+  <button id="saveBtn">⤓ 保存</button>
+  <button id="exportBtn">⇩ 导出</button>
+  <button id="resetBtn">↺ 还原</button>
+</div>
+<div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div>
+<div class="layout">
+<nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
+<main><div class="wrap" id="wrap"><header><h1>C++ OOP × 算法 · 双主线学习路线</h1><p class="lead">考研主线避让 · 算法保持机试手感 · OOP 碎片时间系统学（锚定《面向对象程序设计》课件 22 章）· 蓝桥杯参赛不专项备考</p><p class="meta"><span class="badge main">路线 v2 定稿 2026-12-03</span> <span class="badge patch">赛事锚点已核对 2026-12-03</span> <span class="badge main">Dev-C++ 5.11 · C++11</span></p></header>
+
+<section id="m00" class="blk"><h2><span class="pn">M00</span>路线与赛事锚点<span class="pages">M00</span></h2><div class="goal" data-id="m00-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说清这条双主线和考研的关系：谁让路、谁固定、谁顺便</li><li>记住三个赛事时间节点，报名不再错过</li></ul></div>
+<div class="modflags"><span class="badge main">主链｜路线不锁，时间就会被"顺便"吃掉</span></div>
+<h3 data-id="m00-explain">① 定位</h3>
+<p>本页是整条线的总地图：两条主线各学什么、每周时间怎么分、蓝桥杯在哪几个时点介入。模块内容页从这里逐个展开。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p><strong>路线已锁定（2026-12-03，定制版路线 2）</strong>：OOP 系统线 + 算法训练双主线并行，权重<strong>算法 ≥ OOP</strong>。依据有三条：① 你调研报告的实证结论——算法/数据结构（38.4%）与 C++（27.7%）是口径最稳的共性基座；② 吉大本校复试机试导向算法题，算法训练 = 机试手感，一份投入两个出口；③ 蓝桥杯 A 组考的 STL 深度用法恰好是 OOP 线 M04 的自然延伸——竞赛与能力两条需求在内容上大面积重合。</p>
+<p><strong>赛事锚点（已核对 2026-12-03，第十八届官方通知）</strong>：</p>
+<div class="table-wrapper"><table><thead><tr><th>节点</th><th>时间</th><th>你要做的事</th></tr></thead><tbody><tr><td><strong>报名截止</strong></td><td><strong>2026-12-18 14:00</strong></td><td>官网 dasai.lanqiao.cn 在线报名，选 C/C++ 程序设计 · <strong>大学 A 组</strong>（211 本科只能报 A 组或研究生组），报名费 300 元</td></tr><tr><td>赛前冲刺</td><td>2027-03 下旬起 2 周</td><td>算法线全部转真题模拟，熟悉填空题手感与 4 小时节奏</td></tr><tr><td><strong>省赛</strong></td><td><strong>2027-04-10（周六）9:00–13:00</strong></td><td>4 小时封闭机考；省赛一等奖进 6 月 12 日全国决赛</td></tr></tbody></table></div>
+<p><strong>比赛形式与范围（决定算法线选题）</strong>：题型 = 结果填空题 + 编程大题；开发环境 Dev-C++ 5.11（<strong>只支持 C++11</strong>，所以全线按 C++11 讲，新特性一律后置）；考查 = 枚举、排序、搜索、贪心、DP、图论、数论、字符串 + 数据结构（栈/队列/树/图/堆/并查集/线段树等）。A 组在大纲上 = B 组全量 + C 组基础，另含博弈论/概率论/计算几何等带星内容（学有余力再碰）。</p>
+<p><strong>"参赛不备考"的含义</strong>：不设蓝桥杯专项冲刺期，日常算法训练的素材直接选用蓝桥杯真题与同源题型，赛前两周做两套近年真题熟悉节奏即可——省奖是系统训练的水到渠成，不是额外成本。</p>
+<h3>② 操作</h3>
+<ol><li><strong>本周内</strong>完成官网报名（dasai.lanqiao.cn → 注册/院校认证 → C/C++ 程序设计 · 大学 A 组），把 12-18 截止日当硬线</li><li>本页目录即全部模块；开工顺序 = 先 M00（环境+语法速通，约 1 周）打通编译环境，随后 A 线与 B 线按周排期（见 m03）交替推进</li></ol>
+<h3>④ 后置</h3>
+<p>研究生组/A 组带星考点（博弈论、概率论、计算几何、网络流、树链剖分等）<span class="defer">[后置→S6 后视成绩决定]</span>；Dev-C++ 之外的现代 IDE（VS Code/CLion）<span class="defer">[后置→D01，比赛环境优先]</span>；C++14/17/20 新特性 <span class="defer">[后置→研一]</span>。</p>
+<div class="gate" data-id="m00-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">官网报名成功，组别显示"大学 A 组"</li><li class="ck">不看上文复述：三节点（12-18 报名 / 4-10 省赛 / 6-12 决赛）与比赛形式（填空+编程大题、4h、Dev-C++、C++11）</li></ul>
+<div class="expect"><b>应看到</b>报名页组别为 A 组；三节点脱口而出</div></div>
+<p>---</p></section>
+<section id="m01" class="blk"><h2><span class="pn">M01</span>A 线总览：C++ 面向对象系统线<span class="pages">M01</span></h2><div class="goal" data-id="m01-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说出 A 线 7 个模块的顺序与每个模块"学完会什么"</li><li>理解为什么 M04（STL）是 A 线与 B 线的交点</li></ul></div>
+<div class="modflags"><span class="badge main">主链｜碎片时间推进，每周 2–3h</span></div>
+<h3 data-id="m01-explain">① 定位</h3>
+<p>A 线解决"面向对象与 C++ 代码能力"。你有 C 语言底子（微机课程的语法与内存模型直觉）和 Java 自学进行中的 OOP 概念（B3 继承多态）——这条线的设计就是<strong>拿这两个已有资产做对照</strong>：C++ 的引用 vs C 的指针、C++ 的虚函数 vs Java 的动态绑定、C++ 手动内存 vs Java GC，对照学一次顶两次。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p>七个模块一条链，每个都带动手关卡：</p>
+<div class="table-wrapper"><table><thead><tr><th>模块</th><th>内容</th><th>学完你会什么</th></tr></thead><tbody></tbody></table></div>
+<p>A 线锚定《面向对象程序设计》课件（22 章，v2 定稿 2026-12-03，STL 按用户要求提前）：</p>
+<div class="table-wrapper"><table><thead><tr><th>模块</th><th>锚定课件章</th><th>学完你会什么</th></tr></thead><tbody><tr><td><strong>M00</strong></td><td>ch1 概述 · ch2 程序结构 · ch3 类型和变量 · ch4 指针数组引用常量 · ch5 函数</td><td>装 Dev-C++；C 重叠部分快进，重点：引用 vs 指针、const</td></tr><tr><td><strong>M01</strong></td><td>ch6 类和对象 · ch7 成员函数</td><td>会写规范的类（this/const 成员函数），理解封装</td></tr><tr><td><strong>M02</strong></td><td>ch8 构造和析构 · ch9 拷贝和赋值</td><td>对象生命周期；浅拷贝/深拷贝——机试高频坑</td></tr><tr><td><strong>M03</strong></td><td>[课件外·竞赛补充] STL 专题</td><td><code>string/vector/map/set/priority_queue/sort/lower_bound</code> 熟练到竞赛可盲写——<strong>A/B 线交点，B 线刷题从本模块起直接受益</strong></td></tr><tr><td><strong>M04</strong></td><td>ch10 运算符重载 · ch11 动态内存管理</td><td>给类重载 <code>+ &lt; &lt;&lt;</code>；new/delete 配对、避免泄漏越界（竞赛够用版，多线程不碰）</td></tr><tr><td><strong>M05</strong></td><td>ch12 转换函数·名字空间·友元·嵌套类 · ch13 类间关系 · ch14 类的设计</td><td>工程规范</td></tr><tr><td><strong>M06</strong></td><td>ch15 继承 · ch16 继承和类型转换 · ch17 多重继承[轻]</td><td>与 Java B3 对照表一次讲清</td></tr><tr><td><strong>M07</strong></td><td>ch18 虚机制 · ch19 多态性及其应用 · ch20 面向对象程序设计</td><td>虚函数/抽象类/多态派发——OOP 核心考点</td></tr><tr><td><strong>M08</strong></td><td>ch21 异常处理 · ch22 模板</td><td>异常体系 + 函数/类模板，看懂 STL 报错结构</td></tr></tbody></table></div>
+<p><strong>为什么 M03 是交点</strong>：竞赛里 STL 就是"标准库数据结构"——<code>sort</code> 排序、<code>priority_queue</code> 堆、<code>map</code> 平衡树（大纲明说平衡树"利用系统自带的标准库实现"）。A 线讲到"怎么用得对"，B 线讲到"什么时候用"，同一个工具两个视角；提前到 M02 之后正是为了让 12 月的 S1 刷题立刻用上 <code>vector+sort</code>。</p>
+<h3>② 操作</h3>
+<p>M00 是唯一的环境模块，开线第一周打通；M01–M08 按序推进，每模块开工前有一句话确认，做完即过关卡。</p>
+<h3>④ 后置</h3>
+<p>异常处理体系（throw/try/catch 深度）<span class="defer">[后置→M05 末，竞赛用不到但面试可能问]</span>；智能指针进阶（shared_ptr/weak_ptr）<span class="defer">[后置→研一]</span>；多线程 <span class="defer">[后置→研一]</span>。</p>
+<div class="gate" data-id="m01-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">不看上文复述：A 线 7 模块名 + "M04 是 A/B 线交点"的原因</li></ul>
+<div class="expect"><b>应看到</b>能指着模块表说清每步的产出</div></div>
+<p>---</p></section>
+<section id="m02" class="blk"><h2><span class="pn">M02</span>B 线总览：算法训练线<span class="pages">M02</span></h2><div class="goal" data-id="m02-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说出 B 线 6 个阶段的覆盖范围与蓝桥杯大纲的对应关系</li><li>知道每个阶段的"达标画面"是什么</li></ul></div>
+<div class="modflags"><span class="badge main">主链｜固定时段推进，每周 5–6h，机试手感的主来源</span></div>
+<h3 data-id="m02-explain">① 定位</h3>
+<p>B 线是机试手感与蓝桥杯战力的主来源，也是每周时间占比更大的一条线。选题范围严格按 A 组大纲裁剪：大纲要求的全覆盖，带星进阶只留入口。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p>六个阶段，难度递进、覆盖大纲：</p>
+<div class="table-wrapper"><table><thead><tr><th>阶段</th><th>内容</th><th>对应大纲</th><th>达标画面</th></tr></thead><tbody><tr><td><strong>S1</strong></td><td>枚举、模拟、排序、二分、前缀和与差分</td><td>C 组 1–6</td><td>近年真题基础题稳定拿满，不超时</td></tr><tr><td><strong>S2</strong></td><td>DFS/BFS、剪枝、记忆化搜索</td><td>C 组 3 · B 组 12</td><td>能对搜索题估状态量并主动剪枝</td></tr><tr><td><strong>S3</strong></td><td>DP：线性、背包、树形、数位入门</td><td>B 组 13</td><td>状态设计能独立完成，经典模型盲写</td></tr><tr><td><strong>S4</strong></td><td>图论：最短路（Dijkstra/SPFA/Floyd）、最小生成树、拓扑排序、并查集</td><td>B 组 15·17</td><td>四大件模板信手拈来，比赛不能带模板</td></tr><tr><td><strong>S5</strong></td><td>字符串（KMP/哈希）+ 数学（筛法/快速幂/组合数/逆元）</td><td>B 组 14·16</td><td>模板题 15 分钟内 AC</td></tr><tr><td><strong>S6</strong></td><td>真题模拟与考前复盘</td><td>全部</td><td>两套全真模拟按 4 小时节奏走完</td></tr></tbody></table></div>
+<p><strong>训练方式（真题驱动）</strong>：每阶段 = 模板精讲（2–3 篇模块页）+ 对应真题分类训练 + 错题复盘。素材优先用蓝桥杯官方练习库（lanqiao.cn/problems）与历届真题，保证"练的就是考的"。</p>
+<p><strong>与 Java 线的时间关系</strong>：C++ 是竞赛与机试语言，Java 线继续走你的 Web 后端路线，两者不冲突但<strong>别在同一时段混练</strong>——竞赛代码的快糙风格会污染工程代码习惯，反之亦然。</p>
+<h3>② 操作</h3>
+<p>S1 与 M00 同周起步（算法线不等 OOP 线）；S1–S5 每阶段 2–4 周，S6 固定在赛前两周。</p>
+<h3>④ 后置</h3>
+<p>A 组带星考点 <span class="defer">[后置→S6 后]</span>；比赛对拍技巧细节 <span class="defer">[后置→S6 内嵌讲]</span>。</p>
+<div class="gate" data-id="m02-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">官网练习库建好账号，做 1 道 S1 范围的真题热身</li></ul>
+<div class="expect"><b>应看到</b>提交后获得评测结果（对错都算完成——先建立"真题不难"的实感）</div></div>
+<p>---</p></section>
+<section id="m03" class="blk"><h2><span class="pn">M03</span>周排期与考研避让<span class="pages">M03</span></h2><div class="goal" data-id="m03-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>按周模板分配固定时段与碎片时间，考研周自动降载</li></ul></div>
+<div class="modflags"><span class="badge patch">前置补丁｜排期失守 = "顺便"变"挤占"</span></div>
+<h3 data-id="m03-explain">① 定位</h3>
+<p>你的主线是考研，本页的排期原则只有一条：<strong>本线吃固定时段的边角与碎片，不动考研整块时间；考试周自动降载到保底量</strong>。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p><strong>每周标准模板（约 8h，考研顺利周）</strong>：</p>
+<div class="table-wrapper"><table><thead><tr><th>时段</th><th>内容</th><th>时长</th></tr></thead><tbody><tr><td>固定时段 ×3（如晚自习前 2h）</td><td>B 线：真题训练 + 错题复盘</td><td>5–6h</td></tr><tr><td>碎片时间 ×2–3</td><td>A 线：模块页阅读 + 关卡</td><td>2–3h</td></tr></tbody></table></div>
+<p><strong>降载规则</strong>：考研大作业/考试周 → 只保留"固定时段 ×1 = 2h 纯刷题保手感"，A 线暂停不追进度（OOP 是慢功夫，断两周不塌；手感断了才真塌）。</p>
+<p><strong>里程碑</strong>（对齐赛事节点）：</p>
+<ul class="plain"><li>12 月：M00 完成 + S1 完成 + <strong>报名（12-18 硬线）</strong></li><li>1–2 月（寒假，可加量）：M01–M03 + S2–S3 主体</li><li>3 月：M04–M05 + S4 + S5 + 首套真题模拟</li><li>4 月上旬：M06 收尾 + S6 两套全真模拟 → <strong>4-10 省赛</strong></li><li>4 月中旬后：复盘总结，M07/带星考点视情况启动</li></ul>
+<h3>② 操作</h3>
+<p>把"固定时段 ×3"写进你的课表并在对话里告诉我时段——督学提醒按这个时段排。</p>
+<h3>④ 后置</h3>
+<p>无。本段随进度按周滚动微调。</p>
+<div class="gate" data-id="m03-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">定出本周 3 个固定时段并记下</li><li class="ck">回复"时段已定"进入 M00 开工确认</li></ul>
+<div class="expect"><b>应看到</b>时段写进课表，M00 获得你的开工确认</div></div>
+<p>---</p></section>
+<section id="m04" class="blk"><h2><span class="pn">M04</span>达标画面与判定<span class="pages">M04</span></h2><div class="goal" data-id="m04-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>用三条验收标准自测"这条线走完了没有"</li></ul></div>
+<div class="modflags"><span class="badge main">收口｜判定不主观，全部可量化</span></div>
+<h3 data-id="m04-explain">① 定位</h3>
+<p>与 Java 线同款判定逻辑：主链全绿 + 后置池有明确归属 + 能独立排错。</p>
+<h3>③ 讲解（直觉 → 难点 → 规范表述）</h3>
+<p><strong>达标 = 三条全过</strong>：</p>
+<ol><li>A 线 M00–M05 动手关卡全绿（M06/M07 不计入判定）；</li><li>B 线 S1–S5 完成真题分类训练，近三年 A 组真题每套得分率 ≥ 50%（省奖经验线附近）；</li><li>给一个陌生编译/运行报错，能说出先查哪三处（环境 → 语法边界 → 算法复杂度）。</li></ol>
+<p><strong>省奖与判定线的关系</strong>：50% 得分率是历年 A 组省三的常见区间下沿；训练中每月用一套真题实测这个数字，它是全路线唯一的"成绩仪表盘"。</p>
+<h3>② 操作</h3>
+<p>每月最后一个固定时段做"月度真题实测"，把得分率报给我记入档案。</p>
+<h3>④ 后置</h3>
+<p>无。</p>
+<div class="gate" data-id="m04-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">不看上文复述三条验收标准</li></ul>
+<div class="expect"><b>应看到</b>能逐条说出且知道各自的实测方式</div></div></section></div></main>
+</div>
+<div class="panel" id="panel"><div class="panel-box"><div class="panel-head"><input id="q" type="search" autocomplete="off" placeholder="搜知识点：分支 / rebase / 快照"><button id="closeBtn">关闭</button></div><div class="results" id="results"></div></div></div>
+<div class="zoom" id="zoom"><img id="zoomImg" alt=""><div class="hint">点任意处关闭</div></div>
+<div class="toast" id="toast"></div>
+<script id="appjs">
+(function(){
+  var BS=String.fromCharCode(92);
+  var wrap=document.getElementById('wrap'), bar=document.getElementById('bar'),
+      toastEl=document.getElementById('toast'), banner=document.getElementById('banner'),
+      editBtn=document.getElementById('editBtn'), saveBtn=document.getElementById('saveBtn'),
+      exportBtn=document.getElementById('exportBtn'), resetBtn=document.getElementById('resetBtn'),
+      undoBtn=document.getElementById('undoBtn'), redoBtn=document.getElementById('redoBtn'),
+      searchBtn=document.getElementById('searchBtn'), panel=document.getElementById('panel'),
+      q=document.getElementById('q'), resBox=document.getElementById('results'),
+      closeBtn=document.getElementById('closeBtn'),
+      fsDown=document.getElementById('fsDown'), fsUp=document.getElementById('fsUp'),
+      fsNum=document.getElementById('fsNum'),
+      tocNav=document.getElementById('tocNav');
+  var KEY='note_edit_'+encodeURIComponent(document.title||'page'), editing=false, dirty=false;
+
+  /* ---------- 字号 ---------- */
+  var FS_STEP=0.05, FS_LO=-4, FS_HI=12, fsStep=0;
+  function fsValue(){ return Math.round((1+fsStep*FS_STEP)*100)/100; }
+  function fsApply(){
+    var v=fsValue();
+    document.documentElement.style.setProperty('--fs',v);
+    if(fsNum) fsNum.textContent=Math.round(v*100)+'%';
+    if(fsDown) fsDown.disabled=(fsStep<=FS_LO);
+    if(fsUp) fsUp.disabled=(fsStep>=FS_HI);
+  }
+  (function(){
+    try{
+      var _s=parseInt(localStorage.getItem(KEY+'_fsstep'),10);
+      if(!isNaN(_s)&&_s>=FS_LO&&_s<=FS_HI){ fsStep=_s; return; }
+      var _v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+      if(_v>0){ var _k=Math.round((_v-1)/FS_STEP); if(_k>=FS_LO&&_k<=FS_HI) fsStep=_k; }
+    }catch(e){}
+  })();
+  fsApply();
+  function fsMove(d){
+    var n=Math.max(FS_LO,Math.min(FS_HI,fsStep+d));
+    if(n===fsStep) return;
+    fsStep=n; fsApply();
+    try{ localStorage.setItem(KEY+'_fsstep',fsStep); }catch(e){}
+    toast('阅读字号 '+Math.round(fsValue()*100)+'%');
+  }
+  if(fsUp) fsUp.onclick=function(){fsMove(1);};
+  if(fsDown) fsDown.onclick=function(){fsMove(-1);};
+  document.addEventListener('keydown',function(e){
+    if(!(e.ctrlKey||e.metaKey)) return;
+    if(e.key==='='||e.key==='+'){e.preventDefault();fsMove(1);return;}
+    if(e.key==='-'){e.preventDefault();fsMove(-1);return;}
+  });
+  document.addEventListener('keydown',function(e){
+    if(!editing||!(e.ctrlKey||e.metaKey)) return;
+    var k=(e.key||'').toLowerCase();
+    if(k==='z'&&!e.shiftKey){e.preventDefault();doUndo();}
+    else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();doRedo();}
+  });
+
+  /* ---------- 点图放大 ---------- */
+  var zoomBox=document.getElementById('zoom'), zoomImg=document.getElementById('zoomImg');
+  if(zoomBox){
+    wrap.addEventListener('click',function(e){
+      if(editing) return;
+      var t=e.target;
+      if(!t||t.tagName!=='IMG'||!t.closest('figure.shot')) return;
+      e.preventDefault();
+      zoomImg.src=t.src; zoomBox.classList.add('on');
+    });
+    zoomBox.addEventListener('click',function(){ zoomBox.classList.remove('on'); zoomImg.src=''; });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){ zoomBox.classList.remove('on'); zoomImg.src=''; }
+    });
+  }
+
+  function toast(t){toastEl.textContent=t;toastEl.classList.add('on');
+    clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.classList.remove('on');},1900);}
+  function setDirty(v){dirty=v;document.body.classList.toggle('dirty',v);}
+
+  /* 进度条 */
+  function updBar(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):100)+'%';
+  }
+  window.addEventListener('scroll',updBar,{passive:true});
+
+  function cleanHTML(html){
+    var d=document.createElement('div'); d.innerHTML=html;
+    Array.prototype.forEach.call(d.querySelectorAll('.del,.ins'),function(b){b.parentNode.removeChild(b);});
+    Array.prototype.forEach.call(d.querySelectorAll('.has-del'),function(b){b.classList.remove('has-del');});
+    return d.innerHTML;
+  }
+
+  try{
+    var saved=localStorage.getItem(KEY);
+    if(saved){ wrap.innerHTML=saved; banner.classList.add('on'); }
+  }catch(e){}
+
+  /* ---------- 左侧目录 + scroll-spy ---------- */
+  var tocLinks=[];
+  function buildTOC(){
+    var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
+    if(!secs.length) return;
+    var html='';
+    secs.forEach(function(s){
+      var h=s.querySelector('h2');
+      var t=s.id.toUpperCase();
+      if(h){
+        var hc=h.cloneNode(true);
+        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
+        t=hc.textContent.trim()||t;
+      }
+      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+    });
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    tocLinks=[].slice.call(tocNav.querySelectorAll('a'));
+    tocLinks.forEach(function(a){
+      a.addEventListener('click',function(e){
+        e.preventDefault();
+        var s=document.getElementById(a.getAttribute('href').slice(1));
+        if(!s) return;
+        s.scrollIntoView({behavior:'smooth',block:'start'});
+        s.classList.add('jump');
+        setTimeout(function(){s.classList.remove('jump');},1200);
+      });
+    });
+    updTOC();
+  }
+  function updTOC(){
+    if(!tocLinks.length) return;
+    var line=window.innerHeight*0.35, cur=0;
+    tocLinks.forEach(function(a,i){
+      var s=document.getElementById(a.getAttribute('href').slice(1));
+      if(s && s.getBoundingClientRect().top<=line) cur=i;
+    });
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=tocLinks.length-1;
+    tocLinks.forEach(function(a,i){ a.classList.toggle('on',i===cur); });
+  }
+  buildTOC();
+  window.addEventListener('scroll',updTOC,{passive:true});
+  window.addEventListener('resize',updTOC);
+
+  /* 图片登记：撤回快照只存占位符 */
+  var IMG={}, SRCMAP={}, imgSeq=0;
+  Array.prototype.forEach.call(wrap.querySelectorAll('img'),function(im){
+    if(!im.src || im.src.indexOf('data:')!==0) return;
+    var k='i'+(imgSeq++);
+    im.setAttribute('data-img',k); IMG[k]=im.src; SRCMAP[im.src]=k;
+  });
+
+  /* ---------- 手柄（删除） ---------- */
+  var HANDLES='header,nav,section,footer,section>h2,section>h3,section>p,section>.lead,section>.flow,'
+    +'section>.quote,section>.table-wrapper,section>pre,section>.concl,section>.note,'
+    +'section>.warn,section>.ok,section>ol,section>ul,section>.pair';
+
+  /* ---------- 撤回 / 前进 ---------- */
+  var hist=[], histPos=-1, histMax=12, histCap=3.2e6, histLock=false, histTimer=null;
+  function snap(){
+    var h=cleanHTML(wrap.innerHTML);
+    return h.replace(/(<img[^>]*?)\ssrc="(data:[^"]+)"/g,function(m,pre,src){
+      var k=SRCMAP[src];
+      return k?(pre+' src="@@'+k+'@@"'):m;
+    });
+  }
+  function unsnap(h){
+    return h.replace(/src="@@(\w+)@@"/g,function(m,k){ return 'src="'+(IMG[k]||'')+'"'; });
+  }
+  function histBtns(){
+    if(undoBtn) undoBtn.disabled=(histPos<=0);
+    if(redoBtn) redoBtn.disabled=(histPos>=hist.length-1);
+  }
+  function histReset(){
+    clearTimeout(histTimer); hist=[snap()]; histPos=0; histLock=false; histBtns();
+  }
+  function histPush(){
+    if(histLock) return;
+    var h=snap();
+    if(histPos>=0 && hist[histPos]===h) return;
+    hist=hist.slice(0,histPos+1);
+    hist.push(h); histPos=hist.length-1;
+    while(hist.length>histMax){ hist.shift(); histPos--; }
+    var total=0,i; for(i=0;i<hist.length;i++) total+=hist[i].length;
+    while(hist.length>2 && total>histCap){ total-=hist[0].length; hist.shift(); histPos--; }
+    histBtns();
+  }
+  function histQueue(){ if(!editing) return; clearTimeout(histTimer); histTimer=setTimeout(histPush,700); }
+  function histApply(){
+    var y=window.scrollY;
+    histLock=true;
+    wrap.innerHTML=unsnap(hist[histPos]);
+    histLock=false;
+    buildHandles(); setDirty(true);
+    window.scrollTo(0,y);
+    histBtns();
+  }
+  function doUndo(){
+    if(!editing) return;
+    clearTimeout(histTimer);
+    var cur=snap();
+    if(histPos>=0 && hist[histPos]!==cur) histPush();
+    if(histPos<=0){ toast('已经是最初的样子了'); return; }
+    histPos--; histApply(); toast('↶ 已撤回一步');
+  }
+  function doRedo(){
+    if(!editing) return;
+    clearTimeout(histTimer);
+    if(histPos>=hist.length-1){ toast('已经是最新一步了'); return; }
+    histPos++; histApply(); toast('↷ 已前进一步');
+  }
+  if(undoBtn) undoBtn.onclick=doUndo;
+  if(redoBtn) redoBtn.onclick=doRedo;
+
+  function clearHandles(){
+    Array.prototype.forEach.call(wrap.querySelectorAll('.del,.ins'),function(b){b.parentNode.removeChild(b);});
+    Array.prototype.forEach.call(wrap.querySelectorAll('.has-del'),function(b){b.classList.remove('has-del');});
+  }
+  function buildHandles(){
+    clearHandles();
+    if(!editing)return;
+    var sel=HANDLES.split(',').map(function(s){return s.trim();}).join(',');
+    Array.prototype.forEach.call(wrap.querySelectorAll(sel),function(el){
+      el.classList.add('has-del');
+      var d=document.createElement('button');
+      d.className='del'; d.type='button'; d.textContent='×'; d.title='删除这一块';
+      d.setAttribute('contenteditable','false');
+      d.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+        histPush();
+        el.parentNode.removeChild(el); setDirty(true); buildHandles(); toast('已删除，可用 ↶ 撤回');};
+      el.appendChild(d);
+    });
+  }
+
+  /* ---------- 编辑开关 ---------- */
+  function setEdit(on){
+    editing=on;
+    wrap.setAttribute('contenteditable',on?'true':'false');
+    document.body.classList.toggle('editing',on);
+    editBtn.classList.toggle('on',on);
+    editBtn.textContent=on?'✓ 完成':'✎ 编辑';
+    buildHandles();
+    if(on){ histReset(); toast('点任意位置就能改字；悬停出现 × 删除'); }
+    else{ clearTimeout(histTimer); hist=[]; histPos=-1; histBtns();
+      toast(dirty?'改动还没保存：点「保存」写进浏览器，或「导出」存成文件':'已退出编辑'); }
+  }
+  editBtn.onclick=function(){setEdit(!editing);};
+
+  wrap.addEventListener('input',function(){if(editing){setDirty(true);histQueue();}});
+
+  /* ---------- 空白处点击：落光标 ---------- */
+  wrap.addEventListener('mousedown',function(e){
+    if(!editing)return;
+    var t=e.target;
+    var host=null;
+    if(t===wrap)host=wrap;
+    else if(t.tagName==='SECTION')host=t;
+    else if(t.classList&&t.classList.contains('blk'))host=t;
+    if(!host)return;
+    e.preventDefault();
+    var p=document.createElement('p');
+    host.appendChild(p);
+    setDirty(true); buildHandles();
+    setTimeout(function(){
+      try{
+        var r=document.createRange(); r.selectNodeContents(p); r.collapse(true);
+        var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        p.scrollIntoView({block:'center',behavior:'smooth'});
+      }catch(e){}
+    },20);
+  },false);
+
+  /* ---------- 手动保存 ---------- */
+  saveBtn.onclick=function(){
+    try{
+      localStorage.setItem(KEY,cleanHTML(wrap.innerHTML));
+      setDirty(false); toast('已保存到本浏览器（换设备请用「导出」）');
+    }catch(e){toast('保存失败：浏览器禁用了本地存储');}
+  };
+  window.addEventListener('beforeunload',function(e){
+    if(dirty){e.preventDefault();e.returnValue='';}
+  });
+
+  /* ---------- 还原 ---------- */
+  function doReset(){
+    if(!confirm('恢复为最初的原版内容？已保存的版本会被清除。'))return;
+    try{localStorage.removeItem(KEY);}catch(e){}
+    location.reload();
+  }
+  resetBtn.onclick=doReset;
+  document.getElementById('bannerReset').onclick=doReset;
+
+  /* ---------- 导出 ---------- */
+  exportBtn.onclick=function(){
+    var css=document.getElementById('maincss').textContent+'\n:root{--fs:'+fsValue()+'}';
+    var js=document.getElementById('appjs').textContent;
+    var content=cleanHTML(wrap.innerHTML);
+    var doc='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'
+      +'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+      +'<title>'+document.title+'</title><style>'+css+'</style></head><body>'
+      +'<div class="progress" id="bar"></div>'
+      +'<div class="toolbar"><button id="homeBtn" title="返回学习总台">⌂ 总台</button>'
+      +'<button id="searchBtn">⌕ 搜索</button>'
+      +'<span class="fsgroup"><button id="fsDown" title="缩小字号">A−</button>'
+      +'<span id="fsNum">'+Math.round(fsValue()*100)+'%</span>'
+      +'<button id="fsUp" title="放大字号">A+</button></span>'
+      +'<button id="editBtn">✎ 编辑</button>'
+      +'<button id="undoBtn" title="撤回上一步">↶</button>'
+      +'<button id="redoBtn" title="前进到下一步">↷</button>'
+      +'<button id="saveBtn">⤓ 保存</button><button id="exportBtn">⇩ 导出</button>'
+      +'<button id="resetBtn">↺ 还原</button></div>'
+      +'<div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div>'
+      +'<div class="layout"><nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>'
+      +'<main><div class="wrap" id="wrap">'+content+'</div></main></div>'
+      +'<div class="panel" id="panel"><div class="panel-box"><div class="panel-head">'
+      +'<input id="q" type="search" autocomplete="off" placeholder="搜知识点">'
+      +'<button id="closeBtn">关闭</button></div><div class="results" id="results"></div></div></div>'
+      +'<div class="zoom" id="zoom"><img id="zoomImg" alt="">'
+      +'<div class="hint">点任意处关闭</div></div>'
+      +'<div class="toast" id="toast"></div>'
+      +'<script id="appjs">'+js+'<\/script>'
+      +'<script>(function(){var b=document.getElementById("homeBtn");if(!b)return;'
+      +'b.addEventListener("click",function(){try{if(window.parent!==window){parent.postMessage("cw-close","*");return;}}catch(e){}'
+      +'if(history.length>1){history.back();}else{location.href="index.html";}});})();<\/script>'
+      +'</body></html>';
+    var blob=new Blob([doc],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=(document.title||'note').replace(/\s*[·•]\s*/g,'-').replace(/[\s\/\\:*?"<>|]+/g,'-').replace(/-+/g,'-')+'-我的版本.html';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+    setDirty(false); toast('已导出成独立文件');
+  };
+
+  /* ---------- 搜索 ---------- */
+  var idx=[];
+  var SEL='p,h2,h3,li,td,th,.quote,.concl,.note,.warn,.ok,.mini,pre.tree,pre';
+  function buildIndex(){
+    idx=[];
+    var nodes=wrap.querySelectorAll(SEL.split(',').map(function(s){return s.trim();}).join(','));
+    Array.prototype.forEach.call(nodes,function(el){
+      var t=(el.textContent||'').replace(new RegExp(BS+'s+','g'),' ').trim();
+      if(t.length<2)return;
+      var sec=el.closest('.blk'), secName='';
+      if(sec){var h=sec.querySelector('h2'); if(h)secName=(h.textContent||'').replace(new RegExp(BS+'s+','g'),' ').trim();}
+      var sub='', prev=el.previousElementSibling, hops=0;
+      while(prev&&hops<6&&!sub){
+        if(prev.tagName==='H3')sub=(prev.textContent||'').replace(new RegExp(BS+'s+','g'),' ').trim();
+        prev=prev.previousElementSibling; hops++;
+      }
+      idx.push({el:el,text:t,sec:secName,sub:sub});
+    });
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function rx(t){return t.replace(new RegExp('[.*+?^${}()|['+BS+']'+BS+BS+']','g'),BS+'$&');}
+
+  function run(){
+    var raw=q.value.trim();
+    resBox.innerHTML='';
+    if(!raw){resBox.innerHTML='<div class="empty">输入关键词；多个词用空格分开表示"同时包含"</div>';return;}
+    var terms=raw.toLowerCase().split(new RegExp(BS+'s+')).filter(Boolean);
+    var escTerms=terms.map(esc);
+    var hits=[];
+    idx.forEach(function(it){
+      var low=it.text.toLowerCase();
+      for(var i=0;i<terms.length;i++){if(low.indexOf(terms[i])<0)return;}
+      hits.push(it);
+    });
+    if(!hits.length){resBox.innerHTML='<div class="empty">没有找到「'+esc(raw)+'」。换个说法试试</div>';return;}
+    var head=document.createElement('div');
+    head.className='empty'; head.style.textAlign='left';
+    head.textContent='找到 '+hits.length+' 处'+(hits.length>40?'（显示前 40 处）':'');
+    resBox.appendChild(head);
+    hits.slice(0,40).forEach(function(it){
+      var low=it.text.toLowerCase(), pos=low.indexOf(terms[0]);
+      var st0=Math.max(0,pos-30), en=Math.min(it.text.length,pos+terms[0].length+50);
+      var sn=esc((st0>0?'…':'')+it.text.slice(st0,en)+(en<it.text.length?'…':''));
+      sn=sn.replace(new RegExp('('+escTerms.map(rx).join('|')+')','gi'),'<mark>$1</mark>');
+      var bc=[]; if(it.sec)bc.push(it.sec); if(it.sub&&it.sub!==it.sec)bc.push(it.sub);
+      var b=document.createElement('button');
+      b.className='res'; b.type='button';
+      b.innerHTML='<span class="bc">'+esc(bc.join(' · '))+'</span><span class="sn">'+sn+'</span>';
+      b.onclick=function(){
+        close();
+        setTimeout(function(){
+          it.el.scrollIntoView({block:'center',behavior:'smooth'});
+          it.el.classList.remove('hit'); void it.el.offsetWidth; it.el.classList.add('hit');
+          setTimeout(function(){it.el.classList.remove('hit');},3200);
+        },80);
+      };
+      resBox.appendChild(b);
+    });
+  }
+  function openP(){buildIndex();panel.classList.add('on');
+    setTimeout(function(){q.focus();q.select();},60); if(!q.value)run();}
+  function close(){panel.classList.remove('on');}
+  searchBtn.onclick=openP; closeBtn.onclick=close;
+  panel.addEventListener('click',function(e){if(e.target===panel)close();});
+  var ti=null;
+  q.addEventListener('input',function(){clearTimeout(ti);ti=setTimeout(run,120);});
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var f=resBox.querySelector('.res');if(f)f.click();}
+    if(e.key==='Escape')close();
+  });
+  document.addEventListener('keydown',function(e){
+    var inPanel=panel.classList.contains('on');
+    var typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();inPanel?close():openP();return;}
+    if(e.key==='/'&&!inPanel&&!typing){e.preventDefault();openP();return;}
+    if(e.key==='Escape')close();
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&editing){e.preventDefault();saveBtn.click();}
+  });
+
+  buildHandles(); updBar();
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('homeBtn');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    try{ if(window.parent!==window){ parent.postMessage('cw-close','*'); return; } }catch(e){}
+    if(history.length>1){ history.back(); } else { location.href='index.html'; }
+  });
+})();
+</script>
+</body>
+</html>

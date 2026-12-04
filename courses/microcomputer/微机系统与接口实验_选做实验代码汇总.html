@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微机系统与接口实验 · 选做实验代码汇总</title>
+<style>
+:root{
+ --bg:#ffffff;--text:#1a1a1a;--muted:#555;--primary:#0d47a1;--accent:#b71c1c;
+ --border:#ddd;--hl:#f5f5f5;--code-bg:#f6f7f9;
+ --font-serif:'Noto Serif SC','Songti SC','SimSun',serif;
+ --font-sans:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+ --font-mono:'SF Mono',Consolas,Monaco,'Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);
+ font-size:15px;line-height:1.9;letter-spacing:.02em;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+header{border-bottom:3px double var(--border);text-align:center;padding:52px 20px 30px}
+.doc-type{display:inline-block;font-size:12px;color:var(--accent);letter-spacing:4px;
+ border:1px solid var(--accent);padding:3px 14px;border-radius:2px;margin-bottom:16px}
+h1{font-family:var(--font-serif);font-size:26px;line-height:1.4;margin:8px auto 12px;max-width:740px}
+.subtitle{font-size:13px;color:var(--muted);font-style:italic}
+.authors{margin-top:14px;font-size:13px;color:var(--muted)}
+.authors b{color:var(--text)}
+.layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
+nav.toc{width:260px;flex-shrink:0;position:sticky;top:16px;align-self:flex-start;
+ max-height:calc(100vh - 32px);overflow-y:auto;font-size:12.5px;
+ border-right:1px solid var(--border);padding-right:14px}
+nav.toc .toc-title{font-family:var(--font-serif);font-weight:700;font-size:14px;
+ color:var(--primary);margin-bottom:10px;letter-spacing:2px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
+ padding:4px 0;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
+nav.toc a.toc-l0{font-weight:700;color:var(--text)}
+nav.toc a.toc-l1{padding-left:16px;font-weight:400}
+main{flex:1;min-width:0;max-width:740px}
+h2{font-family:var(--font-serif);font-size:21px;color:var(--text);margin:42px 0 14px;
+ padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-family:var(--font-serif);font-size:17px;margin:30px 0 10px;color:var(--primary)}
+h4{font-family:var(--font-serif);font-size:15px;margin:22px 0 8px;color:var(--accent)}
+h5{font-size:14px;margin:18px 0 6px;color:var(--muted)}
+p{margin:0 0 14px;text-align:justify}
+blockquote{background:var(--hl);border-left:3px solid var(--primary);
+ padding:10px 16px;margin:0 0 14px;color:var(--muted);font-style:italic}
+ul{margin:0 0 14px 22px}
+li{margin-bottom:8px}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--hl);
+ padding:1px 5px;border-radius:3px;color:#c7254e}
+pre{background:var(--code-bg);border:1px solid var(--border);border-left:4px solid var(--primary);
+ border-radius:4px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;color:var(--text);padding:0;font-size:12.5px;line-height:1.65;
+ white-space:pre;tab-size:4}
+.table-wrapper{overflow-x:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th{background:#eef2f8;font-family:var(--font-serif);font-weight:700;color:var(--text);
+ padding:9px 10px;border-bottom:2px solid var(--primary);text-align:left;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:last-child td{border-bottom:none}
+footer{border-top:1px solid var(--border);text-align:center;padding:26px 20px 40px;
+ color:var(--muted);font-size:13px}
+@media(max-width:860px){
+ .layout{flex-direction:column;padding:20px 16px 40px;gap:0}
+ nav.toc{position:static;width:100%;max-height:none;border:none;
+ border-bottom:1px solid var(--border);margin-bottom:8px;padding:0 0 12px}
+ main{max-width:100%}
+ h1{font-size:21px}
+ pre{padding:12px}
+ pre code{font-size:11.5px}
+ th{white-space:normal}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="doc-type">实验代码汇总</div>
+  <h1>微机系统与接口实验 · 选做实验代码汇总</h1>
+  <div class="subtitle">8 个实验 · 14 份独立可汇编的 .asm 程序 · 逐行注释 · 附各实验接线一览</div>
+  <div class="authors">整理 / <b>黄杰</b> · 依据《微机系统与接口实验讲义（2026 版）》选做条目 · 2026 年 12 月</div>
+</header>
+<div class="layout">
+<nav class="toc"><div class="toc-title">目 录</div><a class="toc-l0" href="#sec-0">收录范围</a><a class="toc-l0" href="#sec-1">实验一　8255 并行接口（3 小题）</a><a class="toc-l1" href="#sec-2">1.1　K7~K0 全高则程序退出</a><a class="toc-l1" href="#sec-3">1.2　K0 控制高低 4 位灯</a><a class="toc-l1" href="#sec-4">1.3　K1K0 四种组合控制灯型</a><a class="toc-l0" href="#sec-5">实验二　存储器读写（2 小题）</a><a class="toc-l1" href="#sec-6">2.1　非规则字写存储器</a><a class="toc-l1" href="#sec-7">2.2　字节方式写存储器</a><a class="toc-l0" href="#sec-8">实验三　8259 中断（单脉冲控制 LED 移动方向）</a><a class="toc-l0" href="#sec-9">实验四　A/D 转换（三种读取方式）</a><a class="toc-l1" href="#sec-10">4.1　延时等待方式</a><a class="toc-l1" href="#sec-11">4.2　查询方式</a><a class="toc-l1" href="#sec-12">4.3　中断方式</a><a class="toc-l0" href="#sec-13">实验五　D/A 转换（四波形 + KK1 切换）</a><a class="toc-l0" href="#sec-14">实验六　8254 定时 / 计数（逐秒点亮 LED）</a><a class="toc-l0" href="#sec-15">实验七　（跳过：8251 串行接口）</a><a class="toc-l0" href="#sec-16">实验八　数码管显示（2 小题 + 1 延伸）</a><a class="toc-l1" href="#sec-17">8.1　学号后六位 + 6 个开关控亮灭</a><a class="toc-l1" href="#sec-18">8.2　「123」每秒右移一位</a><a class="toc-l1" href="#sec-19">8.3　延伸：逐位点亮学号后六位（8254 中断 · DI 寻址版）</a><a class="toc-l0" href="#sec-20">实验九　4×4 键盘扫描及数码管显示（指定位置移动显示）</a><a class="toc-l0" href="#sec-21">附录 A　编译与运行要点</a><a class="toc-l0" href="#sec-22">附录 B　上箱前需要现场核对的假设</a><a class="toc-l0" href="#sec-23">附录 C　端口与片选速查</a><a class="toc-l0" href="#sec-24">附录 D　各选做实验接线方式一览</a></nav>
+<main>
+<blockquote>依据讲义《微机系统与接口实验讲义（2026 版）》各实验末尾的「选做实验」条目整理。</blockquote>
+<blockquote>收录 <strong>8 个实验、14 份独立可汇编的 <code>.asm</code> 程序</strong>，每份均为 <code>SSTACK/DATA/CODE + ASSUME + END START</code> 完整骨架、逐行注释。</blockquote>
+<blockquote>本文与《微机系统与接口实验复盘总结.md》互补：复盘文档覆盖<strong>必做实验 + 概念答疑</strong>，本文专收<strong>选做实验代码</strong>。</blockquote>
+<h2 id="sec-0">收录范围</h2>
+<div class="table-wrapper"><table><thead><tr><th>处理</th><th>实验</th><th>说明</th></tr></thead><tbody><tr><td>✅ 收录</td><td>一、二、三、四、五、六、八、九</td><td>共 14 份代码，见下文</td></tr><tr><td>⏭ 跳过</td><td><strong>实验七（8251 串行接口）</strong></td><td>此前明确「实验七不学」，复盘文档亦标注不含实验七；需要时可补</td></tr><tr><td>➖ 无</td><td><strong>实验十（综合实验）</strong></td><td>讲义实验十没有「选做实验」条目</td></tr></tbody></table></div>
+<blockquote>讲义对应行号（lab.txt）：实验一 1776、二 1886、三 2196、四 2314、五 2360、六 2438、七 2544（跳过）、八 2595、九 2629。</blockquote>
+<blockquote><strong>两套片选的来历</strong>（讲义表 2-5）：<code>IOY0=0600H~063FH</code>、<code>IOY1=0640H~067FH</code>。凡「设备单元 + 8 位 LED/开关 8255」同时出现的选做（实验四、六），必须两套片选各接一块，不能都插 IOY0——与实验十「8254←IOY1、8255←IOY0」是同一个道理。</blockquote>
+<h2 id="sec-1">实验一　8255 并行接口（3 小题）</h2>
+<p>三小题共用接线：8255 单元 <strong>CS←IOY1</strong>，PA <code>0640H</code> 接 K0~K7（输入），PB <code>0642H</code> 接 D0~D7（输出），控制口 <code>0646H</code>，<strong>方式字 90H</strong>（方式 0，PA 入、PB 出）。数据灯为正逻辑：<strong>写 1 亮</strong>。</p>
+<h3 id="sec-2">1.1　K7~K0 全高则程序退出</h3>
+<p>讲义要求：读开关送数据灯；若 8 个开关全为高电平，熄灭灯并退出。核心是 <code>CMP AL,0FFH / JE EXIT</code>，退出前先送 <code>00H</code> 灭灯，<code>INT 21H</code> 返回 DOS（联机监控环境不支持时可改 <code>INT 3</code>）。</p>
+<pre><code>;======================================================================
+; 实验一 选做(1)：在基础实验上增加&quot;K7~K0 全为高电平则程序退出&quot;
+;----------------------------------------------------------------------
+; 讲义原文：在基础实验上增加如下功能：若开关 K7~K0 均为高电平，则程序退出。
+; 基础实验：8255 读开关 PA -&gt; 送数据灯 PB（写 1 亮、写 0 灭）
+; 接线：CS&lt;-IOY1；PA 0640H 接 K0~K7（入）；PB 0642H 接 D0~D7（出）
+;       CTL 0646H，方式字 90H（方式0，PA 入、PB 出）
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+CODE    SEGMENT            ; 代码段（本程序无数据段）
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+
+PORT_A    EQU 0640H        ; PA 口：读拨动开关
+PORT_B    EQU 0642H        ; PB 口：写数据灯
+PORT_CTL EQU 0646H        ; 控制口：写方式字
+
+START:                ; 程序入口
+    MOV DX,PORT_CTL    ; DX 指向 8255 控制口
+    MOV AL,90H        ; 方式字 90H：方式0，PA 入、PB 出
+    OUT DX,AL        ; 写方式字（不写则复位后全输入，灯不亮）
+
+MAIN:                ; 主循环
+    MOV DX,PORT_A        ; DX 指向 PA
+    IN AL,DX        ; 读入 K7~K0 状态
+    CMP AL,0FFH        ; 是否 8 个开关全为高电平
+    JE EXIT            ; 是 → 退出程序
+    MOV DX,PORT_B        ; 否 → DX 指向 PB
+    OUT DX,AL        ; 开关状态原样送数据灯
+    JMP MAIN        ; 不停刷新，开关变化立即反映
+
+EXIT:                ; 退出处理
+    MOV DX,PORT_B        ; DX 指向 PB
+    MOV AL,00H        ; 00H = 灯全灭
+    OUT DX,AL        ; 熄灭数据灯
+    MOV AX,4C00H        ; DOS 功能号 4CH = 返回 DOS
+    INT 21H            ; 程序结束（联机监控环境若不支持，改 INT 3）
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-3">1.2　K0 控制高低 4 位灯</h3>
+<p>讲义要求：K0 为高 → 高 4 位（D7~D4）亮；K0 为低 → 低 4 位（D3~D0）亮。用 <code>TEST AL,01H</code> 只测 bit0 而不改变 AL，再送 <code>0F0H</code> 或 <code>0FH</code>。</p>
+<pre><code>;======================================================================
+; 实验一 选做(2)：K0 为高电平时数据灯高 4 位亮；K0 为低时低 4 位亮
+;----------------------------------------------------------------------
+; 接线：CS&lt;-IOY1；PA 0640H 接 K0~K7（入）；PB 0642H 接 D0~D7（出）
+;       CTL 0646H，方式字 90H（方式0，PA 入、PB 出）
+; 灯为正逻辑：写 1 亮。故 0F0H = 高 4 位(D7~D4)亮，0FH = 低 4 位(D3~D0)亮
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+
+PORT_A    EQU 0640H        ; PA 口：读拨动开关
+PORT_B    EQU 0642H        ; PB 口：写数据灯
+PORT_CTL EQU 0646H        ; 控制口：写方式字
+
+START:                ; 程序入口
+    MOV DX,PORT_CTL    ; DX 指向 8255 控制口
+    MOV AL,90H        ; 方式字：PA 入、PB 出
+    OUT DX,AL        ; 完成 8255 初始化
+
+MAIN:                ; 主循环
+    MOV DX,PORT_A        ; DX 指向 PA
+    IN AL,DX        ; 读入 K7~K0
+    TEST AL,01H        ; 只测 K0（bit0）；TEST 不改变 AL
+    JZ LOW4            ; K0=0 → 转低 4 位亮
+    MOV AL,0F0H        ; K0=1 → 高 4 位亮（D7~D4）
+    JMP SHOW            ; 转统一出口
+LOW4:
+    MOV AL,0FH        ; K0=0 → 低 4 位亮（D3~D0）
+SHOW:
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送数据灯
+    JMP MAIN        ; 不停刷新，拨 K0 立即见效
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-4">1.3　K1K0 四种组合控制灯型</h3>
+<p>讲义要求：K1K0=00 全灭 / 01 低 4 位亮 / 10 高 4 位亮 / 11 全亮。用 <code>AND AL,03H</code> 取出两位作表下标，<code>XLAT</code> 查灯型表（<code>00H/0FH/0F0H/0FFH</code>）——比四条 <code>CMP</code> 的 if-else 链更简洁。</p>
+<pre><code>;======================================================================
+; 实验一 选做(3)：用 K1K0 的 4 种组合控制数据灯
+;   K1K0=00 → 全灭(00H)；01 → 低4位亮(0FH)
+;   K1K0=10 → 高4位亮(0F0H)；11 → 全亮(0FFH)
+;----------------------------------------------------------------------
+; 接线：CS&lt;-IOY1；PA 0640H 接 K0~K7（入）；PB 0642H 接 D0~D7（出）
+;       CTL 0646H，方式字 90H
+; 灯正逻辑：写 1 亮。用查表法把 2 位开关值直接映射成 4 种灯型
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+; 灯型表：下标 = K1K0（00/01/10/11）→ 该送 PB 的值
+TAB    DB 00H            ; K1K0=00：全灭
+    DB 0FH            ; K1K0=01：低 4 位亮
+    DB 0F0H            ; K1K0=10：高 4 位亮
+    DB 0FFH            ; K1K0=11：全亮
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+PORT_A    EQU 0640H        ; PA 口：读开关
+PORT_B    EQU 0642H        ; PB 口：写数据灯
+PORT_CTL EQU 0646H        ; 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段（查表要用）
+    MOV DX,PORT_CTL    ; DX 指向控制口
+    MOV AL,90H        ; 方式字：PA 入、PB 出
+    OUT DX,AL        ; 初始化 8255
+
+MAIN:                ; 主循环
+    MOV DX,PORT_A        ; DX 指向 PA
+    IN AL,DX        ; 读 K7~K0
+    AND AL,03H        ; 只保留 K1K0 两位 → 0~3 的表下标
+    LEA BX,TAB        ; BX 指向灯型表首址
+    XLAT            ; AL ← TAB[AL]，即取出对应灯型
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送数据灯
+    JMP MAIN        ; 不停刷新
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h2 id="sec-5">实验二　存储器读写（2 小题）</h2>
+<p>两小题均用扩展 SRAM：片选 MY0 → 段基址 <code>8000H</code>，纯内存读写、无 8255 控制字。写完用 <code>JMP DONE</code> 原地停机，便于到 Memory 窗口观察。</p>
+<h3 id="sec-6">2.1　非规则字写存储器</h3>
+<p><strong>规则字</strong>是从偶地址起存放的 16 位字（必做，BX 从 0 起每次 +2）；<strong>非规则字</strong>从奇地址起，一个字横跨 6264 的奇体与偶体，CPU 需 <strong>2 个总线周期</strong>才能写完。本程序 BX 从 <code>0001H</code> 起、每次 +2，写 16 个字。观察 <code>8000:0001H、0003H…000FH</code>。</p>
+<pre><code>;======================================================================
+; 实验二 选做(1)：改变实验程序，按&quot;非规则字&quot;写存储器，观察实验结果
+;----------------------------------------------------------------------
+; 规则字   = 从偶地址开始存放的 16 位字（必做实验，BX=0、每次+2）
+; 非规则字 = 从奇地址开始的 16 位字：一个字跨在两片 6264（奇体+偶体）上，
+;            CPU 需要 2 个总线周期才能写完，可在时序图上看到差别。
+; 接线/地址：片选 MY0 → 段基址 8000H；无控制字，纯内存读写
+; 观察：在 Memory 区查 8000:0001H、0003H … 000FH（奇地址起始的字）
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS（本实验无数据段）
+
+START:                ; 程序入口
+    MOV AX,8000H        ; 扩展 SRAM 段基址
+    MOV DS,AX        ; DS=8000H → 目标 8000:xxxxH
+    MOV BX,0001H        ; ★从奇地址 1 开始（必做是 0）→ 非规则字
+    MOV AX,0000H        ; 待写数据 0000H~000FH
+    MOV CX,0010H        ; 共写 16 个字
+
+WRITE:                ; 写循环
+    MOV [BX],AX        ; 字写：奇地址起始，CPU 拆成 2 个总线周期
+    ADD BX,2        ; 偏移 +2 → 下一个奇地址（1,3,5…）
+    INC AX            ; 数据 +1
+    LOOP WRITE        ; CX-1，未写完继续
+
+DONE:                ; 写完毕
+    JMP DONE        ; 原地停机，防止程序跑飞
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-7">2.2　字节方式写存储器</h3>
+<p>与必做的差别：必做 <code>MOV [BX],AX</code>（字写、BX+2），本程序 <code>MOV [BX],AL</code>（字节写、BX+1）。字节写只选通一片 6264，一个总线周期写 1 字节。观察 <code>8000:0000H~001FH</code> 连续为 <code>00 01 02 … 0F</code>。</p>
+<pre><code>;======================================================================
+; 实验二 选做(2)：改变实验程序，按&quot;字节方式&quot;写存储器，观察实验结果
+;----------------------------------------------------------------------
+; 与必做的区别：必做 MOV [BX],AX（16 位字写，BX+2）；
+;               本程序 MOV [BX],AL（8 位字节写，BX+1）。
+; 字节写只选通奇体或偶体中的一片 6264，一次总线周期只写 1 个字节。
+; 接线/地址：片选 MY0 → 段基址 8000H；无控制字
+; 观察：Memory 区 8000:0000H~001FH 相邻地址连续为 00 01 02 … 0F
+;       （对比必做的 00 00 01 00 … 每个字占 2 字节、高字节为 0）
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+
+START:                ; 程序入口
+    MOV AX,8000H        ; 扩展 SRAM 段基址
+    MOV DS,AX        ; DS=8000H
+    MOV BX,0000H        ; 偏移从 0 开始
+    MOV AX,0000H        ; AL 作待写字节数据 00H~0FH
+    MOV CX,0010H        ; 共写 16 个字节
+
+WRITE:                ; 写循环
+    MOV [BX],AL        ; ★字节写：只写 1 个字节
+    INC BX            ; ★偏移 +1（必做是 +2）
+    INC AL            ; 数据 +1
+    LOOP WRITE        ; CX-1，未写完继续
+
+DONE:                ; 写完毕
+    JMP DONE        ; 原地停机
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h2 id="sec-8">实验三　8259 中断（单脉冲控制 LED 移动方向）</h2>
+<p>接线：KK1+ → <strong>IR6</strong>（向量 <code>0038H</code>），KK2+ → <strong>IR7</strong>（向量 <code>003CH</code>）；8255 CS←IOY1，PB <code>0642H</code> 接 D0~D7，控制口 <code>0646H</code>，方式字 90H。8259：<code>ICW1=11H、ICW2=08H、ICW3=04H、ICW4=03H</code>（自动 EOI）、<code>OCW1=3FH</code>（只开 IR6/IR7）。</p>
+<p>灯态变量 <code>LIGHT</code> 初值 <code>80H</code>（仅 D7 亮）。IR6 服务里 <code>ROR AL,1</code> 右移一位，IR7 服务里 <code>ROL AL,1</code> 左移一位，随后送 PB 刷新。<strong>每按一次脉冲移动一位</strong>，便于逐步验证。</p>
+<blockquote>另一种理解是「按 KK1 后持续右移、按 KK2 改为持续左移」：那需增设方向标志 <code>DIR</code>，主循环按方向移位并延时，中断只改 <code>DIR</code>。本程序采用最常见的脉冲触发版。</blockquote>
+<pre><code>;======================================================================
+; 实验三 选做：使用单脉冲开关控制 LED 灯的移动方向
+;   初始时 D7 点亮、其余熄灭；按 KK1 → 点亮的灯向右循环移动一位；
+;   按 KK2 → 点亮的灯向左循环移动一位（每按一次脉冲移动一位）。
+;----------------------------------------------------------------------
+; 接线（同实验三双中断，图 3-3-4）：
+;   KK1+ → IR6(向量 0038H)，KK2+ → IR7(向量 003CH)
+;   8255 单元 CS&lt;-IOY1：PB 0642H 接 D0~D7，控制口 0646H
+;   控制字 90H（方式0，PA 入、PB 出；灯正逻辑，写 1 亮）
+; 8259：ICW1=11H、ICW2=08H、ICW3=04H、ICW4=03H(自动EOI)、OCW1=3FH(只开IR6/IR7)
+;----------------------------------------------------------------------
+; 说明：另一种理解是&quot;按 KK1 后灯持续自动右移、按 KK2 改为持续左移&quot;。
+;       那样需增设方向标志 DIR，主循环里按 DIR 移位 + 延时，中断只改 DIR。
+;       本程序采用最常见的&quot;按一次脉冲移动一位&quot;实现，便于在箱上逐步验证。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段（中断要用栈保存现场）
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+    LIGHT    DB 80H        ; 当前灯态，初始 10000000B = 只有 D7 亮
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+PORT_B    EQU 0642H        ; 8255 PB：数据灯 D0~D7
+PORT_CTL EQU 0646H        ; 8255 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段（访问 LIGHT 变量）
+    CLI            ; 关中断：填向量/初始化期间禁止被打断
+
+;-------- 填中断向量（用 ES 指向 0000 段，不破坏 DS）--------
+    MOV AX,0000H        ; 中断向量表段基址 = 0
+    MOV ES,AX        ; ES=0000H
+    MOV DI,0038H        ; IR6 向量偏移地址（类型 0EH×4）
+    MOV AX,OFFSET MIR6    ; 取 IR6 服务程序偏移
+    MOV ES:[DI],AX        ; 填偏移
+    MOV AX,CS        ; 取服务程序段基址
+    MOV ES:[DI+2],AX    ; 填段基址到 003AH
+    MOV DI,003CH        ; IR7 向量偏移地址（类型 0FH×4）
+    MOV AX,OFFSET MIR7    ; 取 IR7 服务程序偏移
+    MOV ES:[DI],AX        ; 填偏移
+    MOV AX,CS        ; 取段基址
+    MOV ES:[DI+2],AX    ; 填段基址到 003EH
+
+;-------- 8255 初始化 --------
+    MOV DX,PORT_CTL    ; DX 指向控制口
+    MOV AL,90H        ; 方式字：PA 入、PB 出
+    OUT DX,AL        ; 写方式字（不写则灯不亮）
+
+;-------- 送初始灯态：D7 亮、其余灭 --------
+    MOV DX,PORT_B        ; DX 指向 PB
+    MOV AL,LIGHT        ; AL=80H
+    OUT DX,AL        ; 点亮 D7
+
+;-------- 8259 初始化 --------
+    MOV AL,11H        ; ICW1：边沿触发、级联、需要 ICW4
+    OUT 20H,AL
+    MOV AL,08H        ; ICW2：中断类型基址 08H
+    OUT 21H,AL
+    MOV AL,04H        ; ICW3：主片 IR2 接从片
+    OUT 21H,AL
+    MOV AL,03H        ; ICW4：8086 模式 + 自动 EOI
+    OUT 21H,AL
+    MOV AL,3FH        ; OCW1=0011 1111B：只开放 IR6、IR7
+    OUT 21H,AL
+    STI            ; 开中断
+
+MAIN:                ; 主循环：只等待单脉冲中断
+    JMP MAIN        ; 灯态由 MIR6/MIR7 修改并刷新
+
+;-------- KK1 → IR6：点亮的灯向右循环移动一位 --------
+MIR6:                ; IR6 中断服务程序
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV AL,LIGHT        ; 取当前灯态
+    ROR AL,1        ; ★循环右移一位（80H→40H→…→01H→80H）
+    MOV LIGHT,AL        ; 存回灯态变量
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送数据灯
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI，无需发 20H）
+
+;-------- KK2 → IR7：点亮的灯向左循环移动一位 --------
+MIR7:                ; IR7 中断服务程序
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV AL,LIGHT        ; 取当前灯态
+    ROL AL,1        ; ★循环左移一位（80H→01H→02H→…）
+    MOV LIGHT,AL        ; 存回灯态变量
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送数据灯
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h2 id="sec-9">实验四　A/D 转换（三种读取方式）</h2>
+<p>三种方式的<strong>公共接线</strong>：</p>
+<ul>
+<li>① A/D 单元 <strong>CS←IOY0（0600H）</strong>：写 <code>0600H</code> = 启动转换，读 <code>0600H</code> = 取回结果；IN0←ADJ 电位器（0~5V），ADD A/B/C 接地（选 IN0），CLK←系统时钟；</li>
+<li>② 8 位 LED 用 8255 <strong>CS←IOY1</strong>：PB <code>0642H</code> 接 D0~D7，控制口 <code>0646H</code>；</li>
+<li>两套片选独立，不冲突。</li>
+</ul>
+<div class="table-wrapper"><table><thead><tr><th>方式</th><th>完成判据</th><th>控制字</th><th>特点</th></tr></thead><tbody><tr><td>① 延时等待</td><td>软件延时 &gt;100µs</td><td>80H</td><td>最简单，CPU 空转、不精确</td></tr><tr><td>② 查询 EOC</td><td>EOC→PC0，先等低再等高</td><td>81H（PC 低 4 位入）</td><td>较精确，CPU 利用率一般</td></tr><tr><td>③ 中断</td><td>EOC 上升沿→IR7</td><td>80H，OCW1=7FH</td><td>CPU 不空等，需 <code>DONE</code> 标志握手</td></tr></tbody></table></div>
+<h3 id="sec-10">4.1　延时等待方式</h3>
+<pre><code>;======================================================================
+; 实验四 选做：三种方式之一 ——【延时等待】方式
+;   A/D 转换结果通过 8 位 LED（数据灯 D0~D7）显示
+;----------------------------------------------------------------------
+; 接线（两套片选，别接混）：
+;   ① A/D 单元  CS&lt;-IOY0(0600H)：写 0600H=启动，读 0600H=取数
+;      IN0&lt;-ADJ 电位器(0~5V)，ADD A/B/C 接地(选 IN0)，CLK&lt;-系统时钟
+;   ② 8255 单元 CS&lt;-IOY1(0640H 组)：PB 0642H 接 D0~D7，控制口 0646H
+;      控制字 80H（方式0，三口全输出；本程序只用 PB）
+;   两套片选各自独立，不冲突（同实验十&quot;两套片选&quot;的道理）
+; 方式特点：启动后靠软件延时(&gt;100µs)硬等转换结束，最简单但不精确、CPU 空转
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+
+PORT_AD    EQU 0600H        ; A/D 单元端口（写启动 / 读结果）
+PORT_B    EQU 0642H        ; 8255 PB：8 位 LED
+PORT_CTL EQU 0646H        ; 8255 控制口
+
+START:                ; 程序入口
+    MOV DX,PORT_CTL    ; DX 指向 8255 控制口
+    MOV AL,80H        ; 方式字：PA、PB、PC 全输出
+    OUT DX,AL        ; 初始化 8255（不写则复位后全输入，灯不亮）
+
+MAIN:                ; 采样循环
+    MOV DX,PORT_AD        ; DX 指向 A/D 端口
+    MOV AL,00H        ; 写入值无意义
+    OUT DX,AL        ; ★写 = 启动一次转换（组合出 START/ALE）
+    CALL DELAY        ; ★软件延时等待转换完成（&gt;100µs，远比转换时间长）
+    IN AL,DX        ; ★读 = 取回 8 位转换结果（IOR# 组合出 OE）
+    MOV DX,PORT_B        ; DX 指向 8255 PB
+    OUT DX,AL        ; 结果送 8 位 LED 显示（写 1 亮）
+    JMP MAIN        ; 继续下一轮采样
+
+;----------------------------------------------------------------------
+; 延时等待子程序：CX=0FFFFH 空转，约 0.2s，远超 ADC0809 的 100µs
+;----------------------------------------------------------------------
+DELAY:                ; 延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,0FFFFH        ; 循环初值（可按需调小，只要 &gt;100µs）
+D1:    LOOP D1            ; CX-1，不为 0 继续空转
+    POP CX            ; 恢复 CX
+    RET            ; 子程序返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-11">4.2　查询方式</h3>
+<p>EOC 时序：启动后变低（转换中），完成自动变高。<code>W_LOW</code> 先等低、<code>W_HIGH</code> 再等高，最后读结果。<strong>若实验箱 EOC 极性相反，把两处的 <code>JZ/JNZ</code> 对调即可</strong>。</p>
+<pre><code>;======================================================================
+; 实验四 选做：三种方式之二 ——【查询】方式
+;   A/D 转换结果通过 8 位 LED 显示
+;----------------------------------------------------------------------
+; 接线（两套片选 + 一根 EOC 查询线）：
+;   ① A/D 单元  CS&lt;-IOY0(0600H)：写 0600H=启动，读 0600H=取数
+;      IN0&lt;-ADJ 电位器，ADD A/B/C 接地，CLK&lt;-系统时钟
+;   ② EOC 引出端子 → 接到 8255 的某输入位（本程序接 PC0，PC 口 0644H）
+;   ③ 8255 单元 CS&lt;-IOY1(0640H 组)：PB 0642H 接 D0~D7，控制口 0646H
+;      控制字 81H = 1000 0001B（方式0：PA 出、PB 出、PC 低4位 入，PC0 读 EOC）
+; 方式特点：启动后循环读 EOC，变高(转换完成)才取数，比延时精确、CPU 利用率高
+;----------------------------------------------------------------------
+; EOC 时序：启动后 EOC 变低(转换中)，转换完成自动变高。
+;   故查询&quot;先等低、再等高&quot;最稳妥；若实验箱 EOC 极性相反，把 JZ/JNZ 对调即可。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,SS:SSTACK    ; 声明 CS、SS
+
+PORT_AD    EQU 0600H        ; A/D 单元端口（写启动 / 读结果）
+PORT_C    EQU 0644H        ; 8255 PC：读 EOC（接 PC0）
+PORT_B    EQU 0642H        ; 8255 PB：8 位 LED
+PORT_CTL EQU 0646H        ; 8255 控制口
+
+START:                ; 程序入口
+    MOV DX,PORT_CTL    ; DX 指向控制口
+    MOV AL,81H        ; 方式字：PA 出、PB 出、PC 低4位 入（PC0 读 EOC）
+    OUT DX,AL        ; 初始化 8255
+
+MAIN:                ; 采样循环
+    MOV DX,PORT_AD        ; DX 指向 A/D 端口
+    MOV AL,00H        ; 写入值无意义
+    OUT DX,AL        ; 写 = 启动转换
+
+    MOV DX,PORT_C        ; DX 指向 8255 PC 口
+W_LOW:                ; ① 先等 EOC 变低（转换进行中）
+    IN AL,DX        ; 读 PC 口
+    TEST AL,01H        ; 测 PC0（EOC）
+    JNZ W_LOW        ; 仍为高 → 还没进入转换，继续等
+
+W_HIGH:                ; ② 再等 EOC 变高（转换完成）
+    IN AL,DX        ; 读 PC 口
+    TEST AL,01H        ; 测 PC0（EOC）
+    JZ W_HIGH        ; 仍为低 → 转换未完成，继续查询
+
+    MOV DX,PORT_AD        ; DX 重新指向 A/D 端口
+    IN AL,DX        ; EOC=1：读回 8 位转换结果
+    MOV DX,PORT_B        ; DX 指向 8255 PB
+    OUT DX,AL        ; 结果送 8 位 LED 显示
+    JMP MAIN        ; 继续下一轮采样
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-12">4.3　中断方式</h3>
+<p>EOC 上升沿触发 IR7。主循环清 <code>DONE</code>→启动转换→等 <code>DONE=1</code>；ISR 读结果送 LED 并置 <code>DONE=1</code>。<code>DONE</code> 是主循环与中断之间的<strong>握手标志</strong>，避免「启动后死等、只采一次」的错误。</p>
+<pre><code>;======================================================================
+; 实验四 选做：三种方式之三 ——【中断】方式
+;   A/D 转换结果通过 8 位 LED 显示
+;----------------------------------------------------------------------
+; 接线（两套片选 + 一根 EOC 中断线）：
+;   ① A/D 单元  CS&lt;-IOY0(0600H)：写 0600H=启动，读 0600H=取数
+;      IN0&lt;-ADJ 电位器，ADD A/B/C 接地，CLK&lt;-系统时钟
+;   ② EOC 引出端子 → 8259 的 IR7（向量 003CH），EOC 上升沿触发&quot;转换完成&quot;中断
+;   ③ 8255 单元 CS&lt;-IOY1(0640H 组)：PB 0642H 接 D0~D7，控制口 0646H
+;      控制字 80H（三口全输出，只用 PB）
+; 8259：ICW1=11H、ICW2=08H、ICW3=04H、ICW4=03H(自动EOI)、OCW1=7FH(只开IR7)
+;----------------------------------------------------------------------
+; 方式特点：启动转换后 CPU 不空等；EOC 上升沿触发中断，服务程序取数送 LED，
+;   并置&quot;完成标志&quot;；主循环查到完成标志再启动下一轮，形成连续采样。
+;   DONE 标志就是主循环与中断之间的&quot;握手&quot;，避免启动后死等只采一次。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段（中断服务要用栈）
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+    DONE    DB 00H        ; 转换完成标志：0=未完成，1=已取数
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+PORT_AD    EQU 0600H        ; A/D 单元端口
+PORT_B    EQU 0642H        ; 8255 PB：8 位 LED
+PORT_CTL EQU 0646H        ; 8255 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段（访问 DONE 标志）
+    CLI            ; 关中断：设置期间禁止被打断
+;-------- 填 IR7 中断向量（0000:003CH/003EH）--------
+    MOV AX,0000H        ; 向量表段基址
+    MOV ES,AX        ; ES=0000H（不破坏 DS）
+    MOV DI,003CH        ; IR7 向量地址 = 0FH×4 = 003CH
+    MOV AX,OFFSET MIR7    ; 取服务程序偏移
+    MOV ES:[DI],AX        ; 填偏移
+    MOV AX,CS        ; 取段基址
+    MOV ES:[DI+2],AX    ; 填段基址到 003EH
+
+;-------- 8255 初始化 --------
+    MOV DX,PORT_CTL    ; DX 指向控制口
+    MOV AL,80H        ; 方式字：三口全输出
+    OUT DX,AL        ; 初始化 8255
+
+;-------- 8259 初始化 --------
+    MOV AL,11H        ; ICW1：边沿触发（EOC 上升沿正好触发）、级联、需要 ICW4
+    OUT 20H,AL
+    MOV AL,08H        ; ICW2：中断类型基址 08H（IR7→0FH）
+    OUT 21H,AL
+    MOV AL,04H        ; ICW3：主片 IR2 接从片
+    OUT 21H,AL
+    MOV AL,03H        ; ICW4：8086 模式 + 自动 EOI
+    OUT 21H,AL
+    MOV AL,7FH        ; OCW1=0111 1111B：只开放 IR7
+    OUT 21H,AL
+    STI            ; 开中断
+
+;-------- 主循环：启动一轮转换 → 等完成标志 → 再启动下一轮 --------
+MAIN:                ; 采样主循环
+    MOV DONE,00H        ; 清完成标志
+    MOV DX,PORT_AD    ; DX 指向 A/D 端口
+    MOV AL,00H        ; 写入值无意义
+    OUT DX,AL        ; 写 = 启动一次转换
+WAIT_DONE:            ; 等待本轮转换完成
+    CMP DONE,00H        ; 中断服务取数后会把 DONE 置 1
+    JE WAIT_DONE        ; 未完成则继续等（CPU 空转，不额外查询 EOC）
+    JMP MAIN        ; 已完成 → 启动下一轮采样
+
+;-------- IR7 服务：EOC 上升沿 = 转换完成 --------
+MIR7:                ; IR7 中断服务程序
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    MOV DX,PORT_AD    ; DX 指向 A/D 端口
+    IN AL,DX        ; 读回 8 位转换结果
+    MOV DX,PORT_B        ; DX 指向 8255 PB
+    OUT DX,AL        ; 结果送 8 位 LED 显示
+    MOV DONE,01H        ; ★置完成标志，通知主循环&quot;可以启动下一轮了&quot;
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI，无需发 20H）
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h2 id="sec-13">实验五　D/A 转换（四波形 + KK1 切换）</h2>
+<p>接线：D/A 单元 <strong>CS←IOY0（0600H）</strong>，OUT 写波形数据送 PC 软件示波器；辅助 A/D 接 IOY3，仅供上位机采样，<strong>本程序不读它</strong>，也不需要 8255 控制字。KK1+ → <strong>IR7</strong>（<code>003CH</code>）。</p>
+<p>设计要点：</p>
+<ul>
+<li><code>FLAG</code> = 当前波形号（0 锯齿 / 1 矩形 / 2 三角 / 3 阶梯），IR7 里 <code>(FLAG+1) mod 4</code>；</li>
+<li>每个波形在<strong>每个输出点之前先 <code>CMP FLAG</code></strong>，被切走就立即返回主循环重新分派 → 任意时刻按 KK1 即时切换；判断放在输出之前，避免切换瞬间向 D/A 多送一个错误电平；</li>
+<li>锯齿/三角点数多（256/512）用 <code>SHORT_DELAY</code>，矩形仅 2 点、阶梯约 7 点用 <code>LONG_DELAY</code> 撑住电平；</li>
+<li>若示波器上锯齿/三角太密，把 <code>SHORT_DELAY</code> 的 CX 从 <code>0100H</code> 加大到 <code>0800H~1000H</code>；阶梯末级补 <code>MOV AL,0FFH</code> 封顶（否则最高只到 FCH）。</li>
+</ul>
+<pre><code>;======================================================================
+; 实验五 选做：软件示波器显示锯齿/矩形/三角/阶梯四种波形，
+;              用单脉冲开关 KK1 在四种波形间循环切换
+;----------------------------------------------------------------------
+; 接线：
+;   ① D/A 单元 CS&lt;-IOY0(0600H)：OUT 0600H 写波形数据 → 软件示波器显示
+;      （辅助 A/D 单元 CS&lt;-IOY3，仅供 PC 软件采样，本程序不读它）
+;   ② KK1+ → 8259 的 IR7（向量 003CH），每按一次切换一种波形
+;   本程序只用 D/A，不需要 8255，也没有 8255 控制字。
+; 8259：ICW1=11H、ICW2=08H、ICW3=04H、ICW4=03H(自动EOI)、OCW1=7FH(只开IR7)
+;----------------------------------------------------------------------
+; 设计要点：
+;   FLAG = 当前波形号(0~3)。IR7 中断里 FLAG=(FLAG+1) mod 4。
+;   主循环按 FLAG 分派到对应波形子程序；每个波形子程序在&quot;每个输出点之前&quot;
+;   都检查 FLAG 是否还等于本波形号，一旦被中断改掉就立即返回主循环重新分派，
+;   从而实现&quot;任意时刻按下 KK1 立即切换&quot;，而不是等当前波形整段放完。
+;   判断放在输出之前（先判断、后动作），避免切换瞬间向 D/A 多送一个错误电平。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段（中断里有 PUSH/CALL）
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+    FLAG    DB 00H        ; 当前波形号：0=锯齿 1=矩形 2=三角 3=阶梯
+    STEPS    DB 06H        ; 阶梯波级数
+    STEP    DB 00H        ; 阶梯步长 = 0FFH / STEPS，运行时算出
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+PORT_DA    EQU 0600H        ; D/A 端口（写 = 输出电压）
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段（访问 FLAG/STEP）
+    CLI            ; 关中断：填向量/初始化期间禁止被打断
+
+;-------- 填 IR7 中断向量（0000:003CH/003EH）--------
+    MOV AX,0000H        ; 向量表段基址
+    MOV ES,AX        ; ES=0000H（不破坏 DS）
+    MOV DI,003CH        ; IR7 向量地址 = 0FH×4 = 003CH
+    MOV AX,OFFSET MIR7    ; 取服务程序偏移
+    MOV ES:[DI],AX        ; 填偏移
+    MOV AX,CS        ; 取段基址
+    MOV ES:[DI+2],AX    ; 填段基址到 003EH
+
+;-------- 预计算阶梯步长 STEP = 00FFH / STEPS --------
+    MOV AX,00FFH        ; 被除数 255
+    MOV BL,STEPS        ; 除数 = 级数 6
+    DIV BL            ; AL = 255/6 = 2AH(42)，余数在 AH
+    MOV STEP,AL        ; 保存步长
+
+;-------- 8259 初始化 --------
+    MOV AL,11H        ; ICW1：边沿触发、级联、需要 ICW4
+    OUT 20H,AL
+    MOV AL,08H        ; ICW2：中断类型基址 08H（IR7→0FH）
+    OUT 21H,AL
+    MOV AL,04H        ; ICW3：主片 IR2 接从片
+    OUT 21H,AL
+    MOV AL,03H        ; ICW4：8086 模式 + 自动 EOI
+    OUT 21H,AL
+    MOV AL,7FH        ; OCW1=0111 1111B：只开放 IR7
+    OUT 21H,AL
+    STI            ; 开中断
+
+;-------- 主循环：按 FLAG 分派到波形子程序 --------
+MAIN:                ; 分派主循环
+    MOV AL,FLAG        ; 取当前波形号
+    CMP AL,00H        ; 0 → 锯齿
+    JE JUCHI
+    CMP AL,01H        ; 1 → 矩形
+    JE JUXING
+    CMP AL,02H        ; 2 → 三角
+    JE SANJIAO
+    CMP AL,03H        ; 3 → 阶梯
+    JE JIETI
+    JMP MAIN        ; 其他值（理论不会出现）→ 重新分派
+
+;----------------------------------------------------------------------
+; ① 锯齿波：0 → FF 逐点 +1，每点短延时；每个点前检查 FLAG
+;----------------------------------------------------------------------
+JUCHI:                ; 锯齿波子程序
+    MOV DX,PORT_DA    ; DX 指向 D/A 端口
+    MOV AL,00H        ; 从 0V 起
+JU1:                ; 逐点输出循环
+    CMP FLAG,00H        ; ★先判断：还是锯齿吗？
+    JNE JU_RET        ; 被 KK1 切走 → 立即返回主循环
+    OUT DX,AL        ; 输出当前电平
+    CALL SHORT_DELAY    ; 短延时，决定斜率
+    CMP AL,0FFH        ; 到顶了吗
+    JE JU_RET        ; 一个锯齿周期结束，返回主循环再分派
+    INC AL            ; 否则 +1
+    JMP JU1
+JU_RET:            RET        ; 返回 MAIN
+
+;----------------------------------------------------------------------
+; ② 矩形波：低/高两个电平各保持长延时；每半周期前检查 FLAG
+;    （点数少，必须长延时才看得见方波；判断放在输出之前）
+;----------------------------------------------------------------------
+JUXING:                ; 矩形波子程序
+    MOV DX,PORT_DA    ; DX 指向 D/A 端口
+    CMP FLAG,01H        ; ★先判断：还是矩形吗
+    JNE JX_RET        ; 切走 → 返回
+    MOV AL,00H        ; 低电平
+    OUT DX,AL
+    CALL LONG_DELAY    ; 低电平保持
+    CMP FLAG,01H        ; 再判断一次（长延时期间可能被切走）
+    JNE JX_RET
+    MOV AL,0FFH        ; 高电平
+    OUT DX,AL
+    CALL LONG_DELAY    ; 高电平保持
+    JMP JUXING        ; 继续下一个方波周期
+JX_RET:            RET
+
+;----------------------------------------------------------------------
+; ③ 三角波：0→FF 上升、FF→0 下降，每点短延时
+;----------------------------------------------------------------------
+SANJIAO:            ; 三角波子程序
+    MOV DX,PORT_DA    ; DX 指向 D/A 端口
+    MOV AL,00H        ; 从 0 起
+SJ_UP:                ; 上升段
+    CMP FLAG,02H        ; ★先判断
+    JNE SJ_RET
+    OUT DX,AL
+    CALL SHORT_DELAY
+    CMP AL,0FFH        ; 到顶？
+    JE SJ_DOWN        ; 转下降段
+    INC AL
+    JMP SJ_UP
+SJ_DOWN:            ; 下降段
+    CMP FLAG,02H        ; ★先判断
+    JNE SJ_RET
+    OUT DX,AL
+    CALL SHORT_DELAY
+    CMP AL,00H        ; 到底？
+    JE SJ_RET        ; 一个三角周期结束
+    DEC AL
+    JMP SJ_DOWN
+SJ_RET:            RET
+
+;----------------------------------------------------------------------
+; ④ 阶梯波：STEPS 级，每级保持长延时；最后封顶到 FFH（满幅）
+;----------------------------------------------------------------------
+JIETI:                ; 阶梯波子程序
+    MOV DX,PORT_DA    ; DX 指向 D/A 端口
+    MOV AL,00H        ; 从 0 起
+    MOV CL,STEPS        ; CL = 级数计数器（LONG_DELAY 会保护 CX）
+JT1:                ; 逐级输出
+    CMP FLAG,03H        ; ★先判断
+    JNE JT_RET
+    OUT DX,AL        ; 输出当前台阶
+    CALL LONG_DELAY    ; 每级保持
+    ADD AL,STEP        ; 升一级
+    DEC CL            ; 级数 -1
+    JNZ JT1            ; 未完继续下一级
+    MOV AL,0FFH        ; ★封顶：补一个满幅台阶（否则最高只到 FCH）
+    OUT DX,AL
+    CALL LONG_DELAY
+JT_RET:            RET
+
+;----------------------------------------------------------------------
+; IR7 中断：KK1 按下一次 → FLAG=(FLAG+1) mod 4
+;----------------------------------------------------------------------
+MIR7:                ; IR7 中断服务程序
+    PUSH AX            ; 保护 AX
+    INC FLAG        ; 波形号 +1
+    CMP FLAG,04H        ; 超过 3？
+    JNE MIR_END        ; 未超过 → 直接返回
+    MOV FLAG,00H        ; 回到 0（0→1→2→3→0 循环）
+MIR_END:            ; 出口
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI，无需发 20H）
+
+;----------------------------------------------------------------------
+; 短延时（锯齿/三角用）：CX=0100H，约 0.5ms/点
+; 长延时（矩形/阶梯用）：CX=0FFFFH，约 0.13s/点
+; 若示波器上锯齿/三角太密，把 SHORT_DELAY 的 CX 加大到 0800H~1000H；
+; 若阶梯/矩形太高太疏，把 LONG_DELAY 的 CX 调小。两者配合让四波形疏密接近。
+;----------------------------------------------------------------------
+SHORT_DELAY:            ; 短延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,0100H        ; 循环初值（可按需调大）
+SD1:    LOOP SD1            ; CX-1，不为 0 继续
+    POP CX            ; 恢复 CX
+    RET            ; 返回
+
+LONG_DELAY:            ; 长延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,0FFFFH        ; 循环初值
+LD1:    LOOP LD1            ; CX-1，不为 0 继续
+    POP CX            ; 恢复 CX
+    RET            ; 返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h2 id="sec-14">实验六　8254 定时 / 计数（逐秒点亮 LED）</h2>
+<p>接线（两套片选 + 一根定时中断线）：</p>
+<ul>
+<li>8254 <strong>CS←IOY0</strong>：C0 <code>0600H</code>、C1 <code>0602H</code>、CTL <code>0606H</code>；CLK0←1.8432MHz，OUT0→CLK1（级联），OUT1→<strong>IR7</strong>；</li>
+<li>8255 <strong>CS←IOY1</strong>：PB <code>0642H</code> 接 D0~D7，控制口 <code>0646H</code>，方式字 90H。</li>
+</ul>
+<p>定时链：<code>1.8432MHz ÷ 18432(4800H) = 100Hz ÷ 100(0064H) = 1Hz</code>。单级 16 位计数器最大分频 65536，无法一次分到 1Hz，故两级级联——与实验十的 100Hz + 软件分频是同一问题的两种解法。</p>
+<p>每次中断把灯态左移一位并补 1：<code>00H→01H→03H→07H→0FH→1FH→3FH→7FH→FFH</code>，恰好 8 次到全亮；<code>CNT</code> 记满 8 后保持全亮。</p>
+<pre><code>;======================================================================
+; 实验六 选做：利用 8254（方式3）精确定时，控制 LED 灯 D7~D0 的点亮
+;   初始全灭；1 秒后点亮 D0，再 1 秒 D1D0 亮，… 8 秒后 D7~D0 全亮
+;----------------------------------------------------------------------
+; 接线（两套片选 + 一根定时中断线）：
+;   ① 8254 单元 CS&lt;-IOY0(0600H 组)：C0 0600H、C1 0602H、CTL 0606H
+;      CLK0&lt;-1.8432MHz；OUT0→CLK1（级联）；OUT1→8259 IR7
+;   ② 8255 单元 CS&lt;-IOY1(0640H 组)：PB 0642H 接 D0~D7，CTL 0646H
+;      控制字 90H（PA 入、PB 出）
+;   ③ 8259：OUT1(1Hz) → IR7（向量 003CH）
+; 定时链：1.8432MHz ÷18432(C0)=100Hz ÷100(C1)=1Hz → 每 1 秒一次 IR7 中断
+; 8259：ICW1=11H、ICW2=08H、ICW3=04H、ICW4=03H(自动EOI)、OCW1=7FH(只开IR7)
+;----------------------------------------------------------------------
+; 每次中断把灯态 LIGHT 左移一位并补 1：
+;   00H→01H→03H→07H→0FH→1FH→3FH→7FH→FFH（恰好 8 次到全亮）
+;   CNT 记满 8 次后保持全亮，不再变化。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段（中断要用栈）
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+    LIGHT    DB 00H        ; 当前灯态，初始全灭
+    CNT    DB 00H        ; 已经过的秒数（0~8）
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+C0    EQU 0600H        ; 8254 计数器 0
+C1    EQU 0602H        ; 8254 计数器 1
+CCTL    EQU 0606H        ; 8254 控制口
+PORT_B    EQU 0642H        ; 8255 PB：数据灯
+PORT_CTL EQU 0646H        ; 8255 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段（访问 LIGHT/CNT）
+    CLI            ; 关中断：设置期间禁止被打断
+
+;-------- 填 IR7 中断向量（0000:003CH/003EH）--------
+    MOV AX,0000H        ; 向量表段基址
+    MOV ES,AX        ; ES=0000H（不破坏 DS）
+    MOV DI,003CH        ; IR7 向量地址 = 0FH×4 = 003CH
+    MOV AX,OFFSET MIR7    ; 取服务程序偏移
+    MOV ES:[DI],AX        ; 填偏移
+    MOV AX,CS        ; 取段基址
+    MOV ES:[DI+2],AX    ; 填段基址到 003EH
+
+;-------- 8255 初始化：PB 输出灯，初始全灭 --------
+    MOV DX,PORT_CTL    ; DX 指向 8255 控制口
+    MOV AL,90H        ; 方式字：PA 入、PB 出
+    OUT DX,AL        ; 初始化 8255
+    MOV DX,PORT_B        ; DX 指向 PB
+    MOV AL,00H        ; 00H = 全灭
+    OUT DX,AL        ; 熄灭全部灯
+
+;-------- 8254 计数器 0：方式3，初值 4800H=18432 → OUT0=100Hz --------
+    MOV DX,CCTL        ; DX 指向 8254 控制口
+    MOV AL,36H        ; 控制字：C0、先低后高、方式3、二进制
+    OUT DX,AL
+    MOV DX,C0        ; DX 指向计数器 0
+    MOV AL,00H        ; 初值低字节
+    OUT DX,AL
+    MOV AL,48H        ; 初值高字节 → 4800H = 18432
+    OUT DX,AL        ; 1.8432MHz / 18432 = 100Hz
+
+;-------- 8254 计数器 1：方式3，初值 0064H=100 → OUT1=1Hz --------
+    MOV DX,CCTL        ; DX 再指向控制口
+    MOV AL,76H        ; 控制字：C1、先低后高、方式3、二进制
+    OUT DX,AL
+    MOV DX,C1        ; DX 指向计数器 1
+    MOV AL,64H        ; 初值低字节 = 100
+    OUT DX,AL
+    MOV AL,00H        ; 初值高字节 → 0064H = 100
+    OUT DX,AL        ; 100Hz / 100 = 1Hz（OUT1 每 1 秒一个上升沿）
+
+;-------- 8259 初始化 --------
+    MOV AL,11H        ; ICW1：边沿触发、级联、需要 ICW4
+    OUT 20H,AL
+    MOV AL,08H        ; ICW2：中断类型基址 08H（IR7→0FH）
+    OUT 21H,AL
+    MOV AL,04H        ; ICW3：主片 IR2 接从片
+    OUT 21H,AL
+    MOV AL,03H        ; ICW4：8086 模式 + 自动 EOI
+    OUT 21H,AL
+    MOV AL,7FH        ; OCW1=0111 1111B：只开放 IR7
+    OUT 21H,AL
+    STI            ; 开中断
+
+MAIN:                ; 主循环：灯态全部由 1 秒中断更新
+    JMP MAIN        ; 原地等待
+
+;-------- IR7 服务：每 1 秒点亮下一位 --------
+MIR7:                ; IR7 中断服务程序
+    PUSH AX            ; 保护 AX
+    PUSH DX            ; 保护 DX
+    CMP CNT,08H        ; 已点亮 8 位？
+    JAE MIR_END        ; 到 8 次 → 保持全亮，不再改
+    INC CNT            ; 秒数 +1
+    MOV AL,LIGHT        ; 取当前灯态
+    SHL AL,1        ; 左移一位
+    OR AL,01H        ; 最低位补 1 → 多点亮一盏
+    MOV LIGHT,AL        ; 存回灯态
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送数据灯（写 1 亮）
+MIR_END:            ; 出口
+    POP DX            ; 恢复 DX
+    POP AX            ; 恢复 AX
+    IRET            ; 中断返回（自动 EOI，无需发 20H）
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h2 id="sec-15">实验七　（跳过：8251 串行接口）</h2>
+<p>按此前约定「实验七不学」，本文不收录该实验的选做代码。若后续需要，可补一份 8251 串口 a~z 循环发送的选做程序。</p>
+<h2 id="sec-16">实验八　数码管显示（2 小题 + 1 延伸）</h2>
+<h3 id="sec-17">8.1　学号后六位 + 6 个开关控亮灭</h3>
+<p>接线：8255 <strong>CS←IOY0</strong>，PA <code>0600H</code>→X1~X6 位选（<strong>低有效</strong>），PB <code>0602H</code>→A~Dp 段码（共阴极，1 点亮），PC <code>0604H</code>→6 个开关，控制口 <code>0606H</code>，<strong>方式字 89H</strong>（PA 出、PB 出、PC 全入）。</p>
+<p>延续前面讨论过的 <strong><code>0FFH</code> 熄灭哨兵</strong>：<code>DBUF</code> 存「显示值索引」，<code>0FFH</code> 落在索引域 0~9 之外，显示子程序先 <code>CMP AL,0FFH</code> 判断，是则直接送 <code>00H</code> 熄灭段码，否则才 <code>XLAT</code> 查表。主循环读 6 个开关，逐位 <code>SHR AL,1</code> → <code>JC</code> 决定该位显示数字还是熄灭。学号后六位在 <code>NUM DB 2,4,0,2,1,2</code>，可按实际改。</p>
+<pre><code>;======================================================================
+; 实验八 选做(1)：数码管显示学号后六位，用 6 个开关控制对应位的亮灭
+;   开关 = 1 点亮该位数码管；开关 = 0 熄灭（讲义示例极性）
+;----------------------------------------------------------------------
+; 接线（8255 单元 CS&lt;-IOY0，0600H 组）：
+;   PA 0600H → X1~X6 位选（低电平有效，X1 对应最左位）
+;   PB 0602H → A~Dp 段码（共阴极，段码 1 点亮该段）
+;   PC 0604H → 6 个开关接 PC0~PC5（输入，读开关状态）
+;   CTL 0606H，方式字 89H = 1000 1001B（方式0：PA 出、PB 出、PC 全入）
+;----------------------------------------------------------------------
+; 设计呼应前面讨论过的&quot;0FFH 熄灭哨兵&quot;：
+;   DBUF 是 6 位显示缓冲，0FFH 表示&quot;该位熄灭&quot;。显示子程序先
+;   CMP AL,0FFH / JE 熄灭，否则才把 0~9 当索引查 TAB 段码表。
+;   主循环每次读开关，据此把 DBUF 各位置成&quot;数字&quot;或&quot;0FFH&quot;。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+TAB    DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH    ; 0~9 段码表
+; ★学号后六位：按你上传文件名中的学号 21240212 取 240212；
+;   若学号不同，把下面 6 个数字改成自己的学号后六位即可
+NUM    DB 2,4,0,2,1,2
+DBUF    DB 6 DUP(0FFH)    ; 6 位显示缓冲，0FFH = 该位熄灭
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+PORT_A    EQU 0600H        ; PA：位选（低有效）
+PORT_B    EQU 0602H        ; PB：段码
+PORT_C    EQU 0604H        ; PC：6 个开关（输入）
+PORT_CTL EQU 0606H        ; 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段
+    MOV DX,PORT_CTL    ; DX 指向控制口
+    MOV AL,89H        ; 方式字：PA 出、PB 出、PC 全入
+    OUT DX,AL        ; 初始化 8255
+
+MAIN:                ; 主循环
+;-------- 读 6 个开关，填显示缓冲 DBUF --------
+    MOV DX,PORT_C        ; DX 指向 PC 口
+    IN AL,DX        ; 读开关状态
+    AND AL,3FH        ; 只保留 PC0~PC5（6 个开关）
+    MOV SI,0        ; DBUF 下标
+    MOV CX,6        ; 6 位
+FILL:                ; 逐位填缓冲
+    SHR AL,1        ; 当前开关位移到 CF（1=亮，0=灭）
+    JC F_ON            ; 开关=1 → 显示数字
+    MOV DBUF[SI],0FFH    ; 开关=0 → 熄灭标记
+    JMP F_NEXT
+F_ON:
+    MOV BL,NUM[SI]    ; 取学号该位数字
+    MOV DBUF[SI],BL    ; 写入显示缓冲
+F_NEXT:
+    INC SI            ; 下一位
+    LOOP FILL        ; 6 位未填完继续
+
+    CALL DISPLAY        ; 扫描显示一遍
+    JMP MAIN        ; 反复刷新
+
+;----------------------------------------------------------------------
+; DISPLAY：6 位动态扫描。位选低有效；0FFH 哨兵 → 直接送熄灭段码 00H
+;----------------------------------------------------------------------
+DISPLAY    PROC            ; 显示子程序
+    PUSH CX            ; 保护外层 CX
+    PUSH SI            ; 保护 SI
+    MOV CX,6        ; 6 位
+    MOV SI,0        ; 缓冲下标
+    MOV AH,01H        ; 位选初值（PA0 选 X1，取反后低有效）
+D_NEXT:                ; 逐位扫描
+    MOV DX,PORT_A    ; DX 指向 PA
+    MOV AL,AH        ; 取位选码
+    NOT AL            ; 位选低电平有效 → 取反后送出
+    OUT DX,AL        ; 选中当前位
+    MOV AL,DBUF[SI]    ; 取该位显示值
+    CMP AL,0FFH        ; ★是熄灭哨兵吗
+    JE D_BLANK        ; 是 → 送 00H 熄灭
+    LEA BX,TAB        ; BX 指向段码表首址
+    XLAT            ; AL = TAB[AL] 查段码
+    JMP D_OUT
+D_BLANK:
+    MOV AL,00H        ; 熄灭段码
+D_OUT:
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送段码
+    CALL SHORT_DELAY    ; 延时点亮
+    MOV AL,00H        ; 消隐
+    OUT DX,AL        ; 段码清零，防重影
+    INC SI            ; 下一位
+    SHL AH,1        ; 位选左移，换下一位
+    LOOP D_NEXT        ; 6 位未扫完继续
+    POP SI            ; 恢复 SI
+    POP CX            ; 恢复 CX
+    RET            ; 返回
+DISPLAY    ENDP
+
+;----------------------------------------------------------------------
+; 短延时：约 0.5ms，决定每位点亮时长（太短会暗、太长会闪）
+;----------------------------------------------------------------------
+SHORT_DELAY:            ; 短延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,0100H        ; 循环初值
+SD1:    LOOP SD1            ; 空转
+    POP CX            ; 恢复 CX
+    RET            ; 返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-18">8.2　「123」每秒右移一位</h3>
+<p>接线同 8255 IOY0 组，方式字 <strong>80H</strong>（全输出）。<code>DBUF</code> 初值 <code>1,2,3,0FFH,0FFH,0FFH</code>，「123」显示在左侧三位。</p>
+<p>1 秒定时用<strong>软件延时</strong>：外层 <code>BX=0014H</code>（约 20 轮）× 内层 <code>CX=0FFFFH</code>，内层期间持续调用 <code>DISPLAY</code> 刷新，画面不闪；满 1 秒调 <code>SHIFT_RIGHT</code> 把 6 个字节整体循环右移一位。<code>SHIFT_RIGHT</code> 先暂存最低位，再从高下标向低下标搬移，最后把暂存值放回 <code>DBUF[0]</code>。要精确 1 秒可改用实验六的两级 8254 定时 + 中断。</p>
+<pre><code>;======================================================================
+; 实验八 选做(2)：左侧三个数码管显示&quot;123&quot;，每隔 1 秒&quot;123&quot;向右移动
+;                 一位（循环）；可用软件延时，也可用 8254 定时
+;----------------------------------------------------------------------
+; 接线（8255 单元 CS&lt;-IOY0，0600H 组）：
+;   PA 0600H → X1~X6 位选（低有效，X1 最左）
+;   PB 0602H → A~Dp 段码（共阴极，段码 1 点亮）
+;   CTL 0606H，方式字 80H（方式0：PA、PB、PC 全输出）
+;----------------------------------------------------------------------
+; 显示缓冲 DBUF(6 位)：0FFH = 熄灭哨兵（呼应前面讨论的 0FFH 熄灭设计）
+;   初始 DBUF = 1,2,3,0FFH,0FFH,0FFH → &quot;123&quot; 在左侧三位
+;   每 1 秒把 6 个字节整体右移一位（最低位移到最高位，循环）→ &quot;123&quot; 右移
+; 1 秒定时：本程序用软件延时（主循环空转计数），简单但随主频变化；
+;           若改用 8254 精确定时可参考实验六选做的两级 1Hz 定时 + 中断。
+;======================================================================
+
+SSTACK    SEGMENT STACK        ; 堆栈段
+    DW 32 DUP(?)        ; 32 字栈空间
+SSTACK    ENDS            ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段
+TAB    DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH    ; 0~9 段码表
+; 显示缓冲：1,2,3 在左侧三位，其余熄灭（0FFH）
+DBUF    DB 1,2,3,0FFH,0FFH,0FFH
+DATA    ENDS            ; 数据段结束
+
+CODE    SEGMENT            ; 代码段
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK    ; 声明三段对应关系
+
+PORT_A    EQU 0600H        ; PA：位选（低有效）
+PORT_B    EQU 0602H        ; PB：段码
+PORT_CTL EQU 0606H        ; 控制口
+
+START:                ; 程序入口
+    MOV AX,DATA        ; 取数据段基址
+    MOV DS,AX        ; 建立数据段
+    MOV DX,PORT_CTL    ; DX 指向控制口
+    MOV AL,80H        ; 方式字：三口全输出
+    OUT DX,AL        ; 初始化 8255
+
+MAIN:                ; 主循环
+;-------- 用双重循环凑约 1 秒，期间持续刷新显示 --------
+    MOV BX,0014H        ; 外层计数：约 20 轮（可按主频调整）
+SEC_LOOP:
+    MOV CX,0FFFFH        ; 内层扫描帧计数
+FRAME_LOOP:
+    CALL DISPLAY        ; 扫描显示一遍（约几 ms）
+    LOOP FRAME_LOOP    ; 内层未满继续刷新
+    DEC BX            ; 外层 -1
+    JNZ SEC_LOOP        ; 未满 20 轮继续（合计约 1 秒）
+    CALL SHIFT_RIGHT    ; ★满 1 秒：把&quot;123&quot;整体右移一位
+    JMP MAIN        ; 继续下一轮 1 秒
+
+;----------------------------------------------------------------------
+; DISPLAY：6 位动态扫描，0FFH 哨兵 → 熄灭段码 00H
+;----------------------------------------------------------------------
+DISPLAY    PROC            ; 显示子程序
+    PUSH CX            ; 保护外层帧计数 CX
+    PUSH SI            ; 保护 SI
+    PUSH BX            ; 保护 BX（本子程序要用 BX 查表）
+    MOV CX,6        ; 6 位
+    MOV SI,0        ; 缓冲下标
+    MOV AH,01H        ; 位选初值（PA0 选 X1）
+D_NEXT:                ; 逐位扫描
+    MOV DX,PORT_A    ; DX 指向 PA
+    MOV AL,AH        ; 取位选码
+    NOT AL            ; 低有效 → 取反
+    OUT DX,AL        ; 选中当前位
+    MOV AL,DBUF[SI]    ; 取该位显示值
+    CMP AL,0FFH        ; ★熄灭哨兵？
+    JE D_BLANK        ; 是 → 送熄灭段码
+    LEA BX,TAB        ; BX 指向段码表
+    XLAT            ; 查段码
+    JMP D_OUT
+D_BLANK:
+    MOV AL,00H        ; 熄灭段码
+D_OUT:
+    MOV DX,PORT_B        ; DX 指向 PB
+    OUT DX,AL        ; 送段码
+    CALL SHORT_DELAY    ; 延时点亮
+    MOV AL,00H        ; 消隐
+    OUT DX,AL        ; 防重影
+    INC SI            ; 下一位
+    SHL AH,1        ; 位选左移
+    LOOP D_NEXT        ; 6 位未扫完继续
+    POP BX            ; 恢复 BX
+    POP SI            ; 恢复 SI
+    POP CX            ; 恢复 CX
+    RET            ; 返回
+DISPLAY    ENDP
+
+;----------------------------------------------------------------------
+; SHIFT_RIGHT：DBUF 6 字节整体循环右移一位
+;   取最低位(第6位)暂存 → 第i位 = 原第i-1位 → 最高位 = 暂存值
+;   例如 1,2,3,FF,FF,FF → FF,1,2,3,FF,FF → … 如此循环
+;----------------------------------------------------------------------
+SHIFT_RIGHT    PROC        ; 右移子程序
+    PUSH AX            ; 保护 AX
+    PUSH CX            ; 保护 CX
+    PUSH SI            ; 保护 SI
+    MOV AL,DBUF[5]        ; 暂存最低位（第 6 位）
+    MOV SI,5        ; 从最高下标开始向前搬
+    MOV CX,5        ; 搬 5 次
+SR_LOOP:
+    MOV AH,DBUF[SI-1]    ; 取前一位的值
+    MOV DBUF[SI],AH    ; 放到当前位
+    DEC SI            ; 下标 -1
+    LOOP SR_LOOP        ; 未搬完继续
+    MOV DBUF[0],AL        ; 最高位 = 原最低位（循环）
+    POP SI            ; 恢复 SI
+    POP CX            ; 恢复 CX
+    POP AX            ; 恢复 AX
+    RET            ; 返回
+SHIFT_RIGHT    ENDP
+
+;----------------------------------------------------------------------
+; 短延时：约 0.5ms，决定每位点亮时长
+;----------------------------------------------------------------------
+SHORT_DELAY:            ; 短延时子程序
+    PUSH CX            ; 保护 CX
+    MOV CX,0100H        ; 循环初值
+SD1:    LOOP SD1            ; 空转
+    POP CX            ; 恢复 CX
+    RET            ; 返回
+CODE    ENDS            ; 代码段结束
+    END START        ; 汇编结束，入口 START</code></pre>
+<h3 id="sec-19">8.3　延伸：逐位点亮学号后六位（8254 中断 · DI 寻址版）</h3>
+<blockquote>这是本次对话新增的实现，不在讲义选做条目内，但属实验八数码管显示主题，一并收录。</blockquote>
+<p>效果：每 1 秒多亮一位 <code>1 → 14 → 140 → 1401 → 14011 → 140116 → 回 1</code> 循环。</p>
+<ul>
+<li><strong>8254 两级级联</strong>出 1Hz → 8259 <strong>IR6</strong>；中断里只 <code>INC CNT</code>（1→6，满 6 回 1），主循环专职刷新显示；</li>
+<li>通用寄存器用 <strong>AX/AL、SI、DI、CX、BX、DX</strong>（不用 BP）；<code>FILL</code> 以 <code>[BX+SI]</code> 读 <code>NUM</code>、<strong>DI 作目标指针</strong>写 <code>DBUF</code>，读写指针分离推进，不再依赖「<code>NUM</code> 与 <code>DBUF</code> 紧邻」的布局假设（旧版曾用 <code>[BX+SI+06H]</code> 省掉 DI，已重构）；</li>
+<li><code>SHOW</code> 把消隐放在每位末尾并复用 <code>DX=PB</code>，每轮只装 2 次 DX；位选 <code>DFH + SHR + OR C0H</code> 让 0 在 PA5~PA0 滑动；</li>
+<li><strong>端口</strong>：8255←IOY0（<code>0600H/0602H/0606H</code>），8254←IOY1（<code>0640H/0642H/0646H</code>）。</li>
+</ul>
+<pre><code>
+;==========================================================
+; 实验八 延伸：数码管逐位点亮学号后六位（8254 中断·DI 寻址版）
+; 功能：每 1 秒多亮一位 1→14→140→1401→14011→140116→回1 循环
+; 约束：BP 不用；DI 参与 DBUF 寻址（旧版曾以 BX+SI+06H 代替 DI，已重构）
+; 定时：1.8432MHz→C0(18432)→100Hz→C1(100)→1Hz→IR6 中断推进 CNT
+; 接线：8255 CS←IOY0  PA→位选(低有效) PB→段码(共阴高有效)
+;       8254 CS←IOY1  CLK0←时钟 GATE0/GATE1←+5V
+;       OUT0→CLK1(级联) OUT1→IR6
+;==========================================================
+
+A8254_0 EQU 0640H          ; 8254 计数器0 数据口
+A8254_1 EQU 0642H          ; 8254 计数器1 数据口
+M8254   EQU 0646H          ; 8254 控制口
+PA      EQU 0600H          ; 8255 PA：数码管位选
+PB      EQU 0602H          ; 8255 PB：数码管段码
+CTL     EQU 0606H          ; 8255 控制口
+
+SSTACK  SEGMENT STACK      ; 堆栈段(中断+多层CALL需要)
+        DW 64 DUP(?)       ; 预留64字
+SSTACK  ENDS               ; 堆栈段结束
+
+DATA    SEGMENT            ; 数据段开始
+TAB:    DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH ; 段码0~9，占10字节
+NUM:    DB 01H,04H,00H,01H,01H,06H ; 学号后六位140116，占6字节
+DBUF:   DB 6 DUP(0FFH)     ; 显示缓冲6字节，0FFH=熄灭
+CNT:    DB 01H             ; 当前点亮位数1~6，由中断推进
+DATA    ENDS               ; 数据段结束
+
+CODE    SEGMENT            ; 代码段开始
+        ASSUME CS:CODE,DS:DATA,SS:SSTACK ; 段与段寄存器对应
+
+;---------------- 初始化 ----------------
+START:  MOV AX,DATA        ; AX←数据段基址
+        MOV DS,AX          ; 建立DS，才能访问TAB/NUM/DBUF/CNT
+        CLI                ; 关中断：初始化完成前不允许响应
+
+;---- 8255：PA、PB 全输出(纯显示) ----
+        MOV DX,CTL         ; DX←控制口0606H(端口&gt;FFH，必须用DX)
+        MOV AL,80H         ; 方式字80H：方式0，PA出、PB出、PC出
+        OUT DX,AL          ; 写入控制字
+
+;---- 8254 C0：方式3，初值4800H → 100Hz ----
+        MOV AL,36H         ; 控制字36H：选C0、先低后高、方式3、二进制
+        MOV DX,M8254       ; DX←8254控制口0646H
+        OUT DX,AL          ; 写控制字
+        MOV DX,A8254_0     ; DX←C0数据口0640H
+        MOV AL,00H         ; 初值低字节
+        OUT DX,AL          ; 写低字节
+        MOV AL,48H         ; 初值高字节，合计4800H=18432
+        OUT DX,AL          ; 1.8432MHz/18432=100Hz
+
+;---- 8254 C1：方式3，初值100 → 1Hz ----
+        MOV AL,76H         ; 控制字76H：选C1、先低后高、方式3、二进制
+        MOV DX,M8254       ; DX←8254控制口
+        OUT DX,AL          ; 写控制字
+        MOV DX,A8254_1     ; DX←C1数据口0642H
+        MOV AL,64H         ; 初值低字节64H=100
+        OUT DX,AL          ; 写低字节
+        XOR AL,AL          ; AL←0(高字节)
+        OUT DX,AL          ; 写高字节；100Hz/100=1Hz，OUT1每秒一脉冲
+
+;---- 8259：IR6←OUT1，先填中断向量(只用AX/SI) ----
+        PUSH DS            ; 暂存数据段DS
+        MOV AX,0000H       ; 中断向量表在0000段
+        MOV DS,AX          ; DS←0000H，[SI]即指向向量表
+        MOV AX,OFFSET MIR6 ; AX←服务程序偏移
+        MOV SI,0038H       ; IR6类型号0EH，向量=0EH×4=0038H
+        MOV [SI],AX        ; 写偏移到0000:0038H
+        MOV AX,CS          ; AX←代码段基址
+        MOV SI,003AH       ; 段基址存003AH
+        MOV [SI],AX        ; 写段基址
+        POP DS             ; 恢复数据段
+        MOV AL,11H         ; ICW1：边沿触发、级联、需ICW4
+        OUT 20H,AL         ; 20H&lt;FFH，立即数端口，不占DX
+        MOV AL,08H         ; ICW2：类型基址08H(IR6→0EH)
+        OUT 21H,AL         ; 写ICW2
+        MOV AL,04H         ; ICW3：主片IR2接从片
+        OUT 21H,AL         ; 写ICW3
+        MOV AL,03H         ; ICW4：8086模式+自动EOI
+        OUT 21H,AL         ; 写ICW4
+        MOV AL,0BFH        ; OCW1=1011 1111B：只放行IR6
+        OUT 21H,AL         ; 写屏蔽字
+        STI                ; 开中断，1Hz中断开始工作
+
+;---------------- 主循环：只刷新显示，计时交给中断 ----------------
+MAIN:   CALL FILL          ; 按CNT填DBUF(前CNT位亮，其余熄灭)
+        CALL SHOW          ; 6位动态扫描一遍(约6ms)
+        JMP MAIN           ; 无穷循环
+
+;-------- FILL：填显示缓冲，DI 作目标指针，[BX+SI] 作源指针 --------
+; 读写指针分离：SI 沿 NUM 前进，DI 沿 DBUF 前进，一一对应
+; 不再依赖 NUM/DBUF 紧邻布局，两者之间插入任何变量都不受影响
+FILL:   PUSH CX            ; 保护CX
+        PUSH SI            ; 保护SI
+        PUSH DI            ; 保护DI
+        MOV SI,00H         ; SI=源下标，指向NUM第1字节
+        LEA BX,NUM         ; BX←学号首址(源基址)
+        LEA DI,DBUF        ; DI←显示缓冲首址(目标基址)
+        MOV CL,01H         ; CL=当前是第几位(1起)
+F1:     MOV AL,[BX+SI]     ; AL←NUM[SI]，取学号数字索引
+        CMP CL,CNT         ; 本位是否≤当前点亮进度？
+        JA  F2             ; 超过进度 → 熄灭
+        JMP F3             ; 未超 → 保留数字
+F2:     MOV AL,0FFH        ; 装入熄灭哨兵
+F3:     MOV [DI],AL        ; ★写DBUF[SI]，DI目标指针取代旧版BX+SI+06H
+        INC SI             ; 源下标+1
+        INC DI             ; 目标指针+1，两指针同步推进
+        INC CL             ; 位数+1
+        CMP CL,07H         ; 6位填完？(CL到7即已过第6位)
+        JB  F1             ; 未完继续
+        POP DI             ; 恢复DI
+        POP SI             ; 恢复SI
+        POP CX             ; 恢复CX
+        RET                ; 返回主循环
+
+;-------- SHOW：6位动态扫描，DI 作缓冲指针，DX每轮只装2次 --------
+; 消隐放在每位末尾且复用已有 DX=PB，换位时PB已全灭，防重影
+SHOW:   MOV AL,11011111B   ; 位选初值DFH，bit5=0先选PA5那位
+        LEA DI,DBUF        ; DI←显示缓冲首址，整个扫描只装一次
+        MOV CX,06H         ; CX=6，LOOP控制扫6位
+S1:     MOV DX,PA          ; DX←PA位选口(本轮第1次装DX)
+        OUT DX,AL          ; 送位选：选中当前位(低电平有效)
+        SHR AL,1           ; 0右移一位 → 下一位
+        OR  AL,11000000B   ; 高两位补1，使0只在PA5~PA0滑动
+        PUSH AX            ; 保存&quot;下一位&quot;位选码(后面AL要被反复改写)
+        MOV AL,[DI]        ; AL←本位显示值(数字索引或0FFH)，DI直接寻址
+        CMP AL,0FFH        ; 是熄灭哨兵？
+        JE  BLANK          ; 是 → 不能拿FFH当索引查表
+        LEA BX,TAB         ; 否：BX←段码表首址(XLAT只认BX)
+        XLAT               ; 查表：AL←TAB[AL]
+        JMP SEND           ; 转输出
+BLANK:  MOV AL,00H         ; 哨兵位送全灭段码
+SEND:   MOV DX,PB          ; DX←PB段码口(本轮第2次装DX)
+        OUT DX,AL          ; 送段码：本位显示数字或熄灭
+        CALL SHORT_DELAY   ; 保持约1ms(该子程序只改BX且自保护)
+        MOV AL,00H         ; AL←全灭段码
+        OUT DX,AL          ; ★消隐：DX仍是PB，省一次MOV DX
+        POP AX             ; 恢复下一位位选码(同时恢复被消隐改写的AL)
+        INC DI             ; 缓冲指针+1，指向下一位
+        LOOP S1            ; CX-1，6位未完继续
+        RET                ; 返回主循环
+
+;-------- IR6中断服务：每1秒一次，推进进度(只用AX) --------
+MIR6:   PUSH AX            ; 保护AX
+        INC CNT            ; 进度+1：多点亮一位
+        CMP CNT,07H        ; 超过6位？(CNT=7说明已全亮过一轮)
+        JB  M6E            ; 未超 → 直接返回
+        MOV CNT,01H        ; 满6位 → 回1，重新只显示首位
+M6E:    POP AX             ; 恢复AX
+        IRET               ; 中断返回(自动EOI，无需发EOI命令)
+
+;-------- 短延时：约1ms(只用BX) --------
+SHORT_DELAY:
+        PUSH BX            ; 保护BX
+        MOV BX,01FFH       ; 循环511次
+SD1:    DEC BX             ; BX←BX-1
+        JNZ SD1            ; BX≠0继续
+        POP BX             ; 恢复BX
+        RET                ; 返回
+
+CODE    ENDS               ; 代码段结束
+        END START          ; 汇编结束，入口START
+</code></pre>
+<blockquote><strong>两点提醒</strong>：① 旧版曾以 <code>[BX+SI+06H]</code> 写 <code>DBUF</code>（依赖 <code>NUM</code> 与 <code>DBUF</code> 紧邻、位移随布局变），现重构为 <strong>DI 目标指针</strong>：读写分离、各推各的，中间插变量也不受影响；② 若「1」显示在最右端，把 <code>NUM</code> 六个字节倒序即可。</blockquote>
+<h2 id="sec-20">实验九　4×4 键盘扫描及数码管显示（指定位置移动显示）</h2>
+<p>接线与端口与已完成的 <code>test9.asm</code> 完全相同：PA <code>0600H</code>（位选/列扫描）、PB <code>0602H</code>（段码）、PC <code>0604H</code>（行输入）、CTRL <code>0606H</code>，方式字 <strong>89H</strong>。键盘布局（行优先，<strong>键值 = 行号×4 + 列号</strong>）：</p>
+<div class="table-wrapper"><table><thead><tr><th></th><th>X1</th><th>X2</th><th>X3</th><th>X4</th></tr></thead><tbody><tr><td>Y1</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><td>Y2</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td>Y3</td><td>8</td><td>9</td><td>A</td><td>B</td></tr><tr><td>Y4</td><td>C</td><td>D</td><td>E</td><td>F</td></tr></tbody></table></div>
+<p>讲义要求：初始六位无显示；第一次键入的数字显示在最右端，之后每键入一个新数字显示位置左移一位；到最左端后再键入仍显示在最左端，随后位置逐次右移，如此往复；按 <strong>F</strong> 退出。实现用 <code>POS</code>（5=最右、0=最左）和 <code>DIRN</code>（0=向左、1=向右）两个变量控制折返；每次键入先 <code>CLR_BUF</code> 清缓冲，只在新位置显示最后键入的数字。<code>KEY_GET</code> 内含去抖（两次 <code>KEY_RAW</code> 比较）和等键释放。</p>
+<pre><code>;======================================================================
+; 实验九  选做实验：按指定位置移动显示键入的数字
+;----------------------------------------------------------------------
+; 功能要求：
+;   (1) 初始时六位数码管无显示；
+;   (2) 第一次键入的数字显示在最右端数码管；
+;   (3) 之后每键入一个新数字，显示位置向左移动一位（只显示最后键入的数字）；
+;   (4) 若当前数字已处于最左端，再键入数字仍显示在最左端，
+;       之后键入数字的显示位置逐次向右移动；
+;   (5) 如此往复，直到按下数字键 F，程序退出。
+;----------------------------------------------------------------------
+; 硬件连接、端口地址与 test9.asm 完全相同：
+;   PA=0600H(位选/列扫描)  PB=0602H(段码)  PC=0604H(行输入)  CTRL=0606H
+; 键盘布局（行优先，键值 = 行号×4 + 列号）：
+;        X1   X2   X3   X4
+;   Y1    0    1    2    3
+;   Y2    4    5    6    7
+;   Y3    8    9    A    B
+;   Y4    C    D    E    F
+;======================================================================
+
+SSTACK    SEGMENT STACK
+    DW 32 DUP(?)
+SSTACK    ENDS
+
+DATA    SEGMENT
+    TAB    DB 3FH,06H,5BH,4FH,66H,6DH,7DH,07H,7FH,6FH
+        DB 77H,7CH,39H,5EH,79H,71H
+    DBUF    DB 6 DUP(0FFH)    ; 显示缓冲，只保留一个有效位
+    POS    DB 5        ; 当前显示位置：5=最右侧，0=最左侧
+    DIRN    DB 0        ; 移动方向：0=向左，1=向右
+    KEYVAL    DB 0FFH
+DATA    ENDS
+
+CODE    SEGMENT
+    ASSUME CS:CODE,DS:DATA,SS:SSTACK
+
+PORT_A    EQU 0600H
+PORT_B    EQU 0602H
+PORT_C    EQU 0604H
+PORT_CTL EQU 0606H
+
+START:
+    MOV AX,DATA
+    MOV DS,AX
+
+    MOV DX,PORT_CTL
+    MOV AL,89H        ; 方式0：PA出、PB出、PC入
+    OUT DX,AL
+
+    MOV DX,PORT_B
+    MOV AL,00H
+    OUT DX,AL        ; 段码全灭
+    MOV DX,PORT_A
+    MOV AL,0FFH
+    OUT DX,AL        ; 位选全无效
+
+MAIN:
+    CALL KEY_GET        ; AL = 键值
+    CMP AL,0FH        ; 按下 F 键则退出
+    JE EXIT
+
+    CALL CLR_BUF        ; 清显示缓冲（只显示最后键入的数字）
+    MOV BL,POS
+    MOV BH,0
+    MOV DBUF[BX],AL        ; 把新键值放到当前位置
+
+    CMP DIRN,0
+    JNE GO_RIGHT        ; 当前向右移动
+    ; ---- 向左移动 ----
+    CMP POS,0
+    JE LEFT_END        ; 已在最左端：本键仍显示在最左端
+    DEC POS
+    JMP MAIN
+LEFT_END:
+    MOV DIRN,1        ; 转向右
+    INC POS            ; 下一个键的显示位置右移一位
+    JMP MAIN
+    ; ---- 向右移动 ----
+GO_RIGHT:
+    CMP POS,5
+    JE RIGHT_END        ; 已在最右端：本键仍显示在最右端
+    INC POS
+    JMP MAIN
+RIGHT_END:
+    MOV DIRN,0        ; 转向左
+    DEC POS            ; 下一个键的显示位置左移一位
+    JMP MAIN
+
+EXIT:
+    MOV DX,PORT_B
+    MOV AL,00H
+    OUT DX,AL        ; 关段码
+    MOV DX,PORT_A
+    MOV AL,0FFH
+    OUT DX,AL        ; 关位选，数码管熄灭
+    INT 3            ; 返回监控程序（若用 DOS 环境可改为 MOV AX,4C00H/INT 21H）
+    JMP $
+
+;======================================================================
+; CLR_BUF：显示缓冲全部置 0FFH（熄灭）
+;======================================================================
+CLR_BUF    PROC
+    PUSH CX
+    PUSH SI
+    MOV SI,0
+    MOV CX,6
+CLR_L:
+    MOV DBUF[SI],0FFH
+    INC SI
+    LOOP CLR_L
+    POP SI
+    POP CX
+    RET
+CLR_BUF    ENDP
+
+;======================================================================
+; KEY_GET：等键，返回 AL = 键值（等待期间持续刷新显示）
+;======================================================================
+KEY_GET    PROC
+KEY_WAIT:
+    CALL DISPLAY
+    CALL KEY_RAW
+    CMP AL,0FFH
+    JE KEY_WAIT
+    MOV KEYVAL,AL
+    CALL DELAY        ; 去抖
+    CALL KEY_RAW
+    CMP AL,KEYVAL
+    JNE KEY_WAIT
+KEY_REL:
+    CALL DISPLAY
+    CALL KEY_RAW
+    CMP AL,0FFH
+    JNE KEY_REL        ; 等待键释放
+    MOV AL,KEYVAL
+    RET
+KEY_GET    ENDP
+
+;======================================================================
+; KEY_RAW：4×4 键盘扫描，AL = 键值(0~0FH)，0FFH 表示无键
+;======================================================================
+KEY_RAW    PROC
+    MOV BL,0FEH
+    MOV BH,0
+RAW_COL:
+    MOV DX,PORT_A
+    MOV AL,BL
+    OUT DX,AL
+    NOP
+    NOP
+    MOV DX,PORT_C
+    IN AL,DX
+    NOT AL
+    AND AL,0FH
+    JNZ RAW_ROW
+    SHL BL,1
+    INC BH
+    CMP BH,4
+    JB RAW_COL
+    MOV AL,0FFH
+    RET
+RAW_ROW:
+    MOV SI,0
+    MOV CX,4
+RAW_BIT:
+    ROR AL,1
+    JC RAW_HIT
+    INC SI
+    LOOP RAW_BIT
+    MOV AL,0FFH
+    RET
+RAW_HIT:
+    ; 键盘编号按行优先：0123 / 4567 / 89AB / CDEF
+    ; 键值 = 行号×4 + 列号
+    MOV AX,SI        ; SI = 行号 0~3
+    SHL AL,1
+    SHL AL,1        ; 行号×4
+    ADD AL,BH        ; 再加列号(BH=0~3)
+    RET
+KEY_RAW    ENDP
+
+;======================================================================
+; DISPLAY：六位数码管动态扫描一遍
+;======================================================================
+DISPLAY    PROC
+    MOV CX,6
+    MOV SI,0
+    MOV AH,01H
+DISP_NEXT:
+    MOV AL,DBUF[SI]
+    CMP AL,0FFH
+    JE DISP_BLANK
+    LEA BX,TAB
+    XLAT
+    JMP DISP_OUT
+DISP_BLANK:
+    MOV AL,00H
+DISP_OUT:
+    MOV DX,PORT_B
+    OUT DX,AL
+    MOV DX,PORT_A
+    MOV AL,AH
+    NOT AL
+    OUT DX,AL
+    CALL SHORT_DELAY
+    MOV DX,PORT_B
+    MOV AL,00H
+    OUT DX,AL
+    INC SI
+    SHL AH,1
+    LOOP DISP_NEXT
+    MOV DX,PORT_A
+    MOV AL,0FFH
+    OUT DX,AL
+    RET
+DISPLAY    ENDP
+
+SHORT_DELAY:
+    PUSH CX
+    MOV CX,100H
+SD1:
+    LOOP SD1
+    POP CX
+    RET
+
+DELAY:
+    PUSH CX
+    MOV CX,600H        ; 去抖延时约 10~20 ms，可调
+DL1:
+    LOOP DL1
+    POP CX
+    RET
+
+CODE    ENDS
+    END START</code></pre>
+<h2 id="sec-21">附录 A　编译与运行要点</h2>
+<ul>
+<li class="ol-item"><strong>1.</strong> <strong>每份单独汇编、链接、装入</strong>：14 个文件各自有 <code>SSTACK/DATA/CODE</code> 段和 <code>END START</code>，不要拼在一个源文件里。</li>
+<li class="ol-item"><strong>2.</strong> 与复盘文档一致：<code>OUT</code>/<code>IN</code> 一律用 <code>DX</code> 作端口（<code>MOV DX,0600H</code> → <code>OUT DX,AL</code>）；中断向量写进 <code>0000</code> 段，用 <code>ES:[DI]</code> 或 <code>PUSH DS/MOV DS,0/…/POP DS</code>（本套统一用 ES、不破坏 DS）。</li>
+<li class="ol-item"><strong>3.</strong> 所有用到 <code>PUSH/POP/CALL/中断</code> 的程序都带 <code>SSTACK SEGMENT STACK</code>；8259 统一 <code>ICW4=03H</code>（自动 EOI），服务程序里<strong>不要</strong>再发 <code>OUT 20H,20H</code>。</li>
+<li class="ol-item"><strong>4.</strong> 每份代码文件头部都写了<strong>该文件专属接线</strong>，上箱前照着插线。</li>
+</ul>
+<h2 id="sec-22">附录 B　上箱前需要现场核对的假设</h2>
+<p>这些是讲义选做条目只给了功能、没给接线图的地方，按讲义原理与既有整理做了合理约定，<strong>以实验箱实际端子为准</strong>：</p>
+<div class="table-wrapper"><table><thead><tr><th>项</th><th>本套约定</th><th>若不符怎么改</th></tr></thead><tbody><tr><td>单脉冲 KK1</td><td>实验五接 <strong>IR7</strong>（003CH）</td><td>若接 IR6，向量改 0038H/003AH、<code>OCW1</code> 改 <code>0BFH</code></td></tr><tr><td>EOC 极性（实验四查询）</td><td>转换中低、完成变高；先等低再等高</td><td>若相反，把 <code>W_LOW</code>/<code>W_HIGH</code> 的 <code>JZ/JNZ</code> 对调</td></tr><tr><td>EOC→中断（实验四中断）</td><td>EOC 接 IR7 上升沿</td><td>若接 IR6，向量/屏蔽字同步改</td></tr><tr><td>8 位 LED / 6 个开关</td><td>LED 接 8255 PB(0642H)、开关接 PC(0604H)</td><td>若挂别的片选，改 <code>PORT_B</code>/<code>PORT_CTL</code> 常量</td></tr><tr><td>学号后六位</td><td>实验八(1) 按文件名 21240212 → 240212；延伸版按 140116</td><td>直接改 <code>NUM DB …</code></td></tr><tr><td>延时常数</td><td>波形/显示/1 秒均用软件延时近似值</td><td>随主频调 <code>CX</code> 初值；要精确 1 秒用 8254（实验六或 8.3）</td></tr><tr><td>程序退出</td><td>实验一(1) 用 <code>INT 21H</code> 的 4CH；实验九用 <code>INT 3</code></td><td>联机监控不支持 DOS 时改 <code>INT 3</code></td></tr><tr><td>8259 ICW3/OCW1</td><td>统一 <code>ICW3=04H</code>、<code>ICW4=03H</code></td><td>若讲义某处用 <code>ICW4=01H</code>（普通 EOI），服务程序要补发 EOI</td></tr></tbody></table></div>
+<h2 id="sec-23">附录 C　端口与片选速查</h2>
+<div class="table-wrapper"><table><thead><tr><th>片选</th><th>地址段</th><th>本套用途</th></tr></thead><tbody><tr><td><strong>IOY0</strong></td><td>0600H~063FH</td><td>A/D、D/A 单元；数码管 8255（实验八、九）；8254（实验六、延伸 8.3）</td></tr><tr><td><strong>IOY1</strong></td><td>0640H~067FH</td><td>开关/数据灯 8255（实验一、三、四、六）；8254（实验十）</td></tr><tr><td>IOY3</td><td>约 06C0H 起</td><td>实验五辅助 A/D，仅供 PC 软件示波器采样，本程序不访问</td></tr><tr><td>8259 固定</td><td>20H / 21H</td><td>中断控制器命令口/屏蔽口，&lt;FFH，可用立即数寻址</td></tr></tbody></table></div>
+<h2 id="sec-24">附录 D　各选做实验接线方式一览</h2>
+<blockquote>按&quot;程序 → 接线 → 依据&quot;汇总，上箱时按行插线；每行与对应代码文件头部的 <code>; 接线</code> 注释一致。IOY0=0600H~063FH、IOY1=0640H~067FH。</blockquote>
+<div class="table-wrapper"><table><thead><tr><th>实验</th><th>芯片/单元</th><th>片选与端口</th><th>接线要点</th><th>方式字/控制字</th></tr></thead><tbody><tr><td>实验一(1)(2)(3)</td><td>8255</td><td><strong>CS←IOY1</strong>；PA <code>0640H</code>、PB <code>0642H</code>、CTL <code>0646H</code></td><td>PA←K0~K7（开关，入）；PB→D0~D7（数据灯，<strong>正逻辑写1亮</strong>）</td><td><code>90H</code>（PA入、PB出）</td></tr><tr><td>实验二(1)(2)</td><td>6264 存储器</td><td>片选 <strong>MY0 → 段基址 8000H</strong></td><td>无端口操作，纯内存读写</td><td>无（存储器无控制字）</td></tr><tr><td>实验三</td><td>8255 + 8259</td><td>8255 <strong>CS←IOY1</strong>（PB <code>0642H</code>、CTL <code>0646H</code>）；8259 固定 20H/21H</td><td>KK1+→<strong>IR6</strong>（向量 0038H）；KK2+→<strong>IR7</strong>（003CH）；PB→D0~D7</td><td>8255 <code>90H</code>；8259：11H/08H/04H/<strong>03H</strong>、OCW1=<code>3FH</code></td></tr><tr><td>实验四(1) 延时</td><td>A/D + 8255</td><td>A/D <strong>CS←IOY0</strong>（0600H）；8255 <strong>CS←IOY1</strong>（PB <code>0642H</code>）</td><td>IN0←ADJ 电位器；ADD A/B/C 接地（选 IN0）；CLK←系统时钟；<strong>EOC 不接</strong></td><td>8255 <code>90H</code></td></tr><tr><td>实验四(2) 查询</td><td>同上 + EOC 线</td><td>同上</td><td>同上，另加 <strong>EOC→程序查询线</strong>（先等低再等高；读 A/D 同一端口 0600H）</td><td>8255 <code>90H</code></td></tr><tr><td>实验四(3) 中断</td><td>同上 + 8259</td><td>同上</td><td>同上，另加 <strong>EOC→IR7</strong>（003CH），OCW1 只开 IR7</td><td>8255 <code>90H</code>；8259 同实验三</td></tr><tr><td>实验五</td><td>D/A + 8259</td><td>D/A <strong>CS←IOY0</strong>（OUT 口 0600H）；辅助 A/D ←IOY3（<strong>本程序不访问</strong>）</td><td>OUT 写波形数据→PC 软件示波器；<strong>KK1+→IR7</strong>（003CH）切换波形</td><td>无 8255（D/A 无须控制字）</td></tr><tr><td>实验六</td><td>8254 + 8255</td><td>8254 <strong>CS←IOY0</strong>（C0 <code>0600H</code>、C1 <code>0602H</code>、CTL <code>0606H</code>）；8255 <strong>CS←IOY1</strong>（PB <code>0642H</code>、CTL <code>0646H</code>）</td><td>CLK0←1.8432MHz；GATE0/GATE1←+5V；OUT0→CLK1（级联）；OUT1→<strong>IR7</strong>；PB→D0~D7</td><td>8255 <code>90H</code>；8254 C0=36H(4800H)、C1=76H(100)；8259 同上，OCW1 只开 IR7</td></tr><tr><td>实验八(1)</td><td>8255</td><td><strong>CS←IOY0</strong>：PA <code>0600H</code>、PB <code>0602H</code>、PC <code>0604H</code>、CTL <code>0606H</code></td><td>PA→X1~X6 位选（<strong>低有效</strong>）；PB→A~Dp 段码（共阴，1 亮）；PC←6 个开关（控亮灭）</td><td><code>89H</code>（PA出、PB出、PC入）</td></tr><tr><td>实验八(2)</td><td>8255</td><td>同上（同 IOY0 组）</td><td>同上，但不用 PC 开关</td><td><code>80H</code>（全输出）</td></tr><tr><td>8.3 延伸</td><td>8255 + 8254 + 8259</td><td>8255 <strong>CS←IOY0</strong>（PA/PB 同上）；8254 <strong>CS←IOY1</strong>（C0 <code>0640H</code>、C1 <code>0642H</code>、CTL <code>0646H</code>）</td><td>PA→位选；PB→段码；CLK0←时钟；GATE0/GATE1←+5V；OUT0→CLK1（级联）；OUT1→<strong>IR6</strong>（0038H）</td><td>8255 <code>80H</code>；8254 同实验六初值；OCW1=<code>0BFH</code>（只开 IR6）</td></tr><tr><td>实验九</td><td>8255</td><td><strong>CS←IOY0</strong>：PA <code>0600H</code>、PB <code>0602H</code>、PC <code>0604H</code>、CTL <code>0606H</code></td><td>PA→X1~X4 列扫描 + 位选（低有效）；PB→段码；PC0~PC3←Y1~Y4 行（4.7K 上拉，按下为 0）；退出 <code>INT 3</code></td><td><code>89H</code>（PA出、PB出、PC低4位入）</td></tr></tbody></table></div>
+<blockquote><strong>三条通用规律</strong>：① 单芯片实验一片占一个片选即可；② 凡「接口芯片 + 8 位 LED/开关 8255」或「8254 + 8255」同现（实验四、六、8.3），<strong>必须两套片选各接一块</strong>，不能同挂一个 IOY；③ 数码管 8255 一律 IOY0（0600H 组），开关/数据灯 8255 一律 IOY1（0640H 组）——与实验十「8254←IOY1、8255←IOY0」对调后共存是同一个道理。</blockquote>
+</main>
+</div>
+<footer>— 完 —<br>本文由 黄杰 整理 · 微机系统与接口实验 · 选做实验代码汇总</footer>
+</body>
+</html>
