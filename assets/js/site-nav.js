@@ -120,10 +120,11 @@
     var tcss = document.createElement('style');
     tcss.textContent = [
       '.toolbar .tb-group{position:relative;display:inline-flex;}',
-      '.toolbar .tb-toggle{background:inherit;border:inherit;color:inherit;font:inherit;padding:inherit;border-radius:8px;cursor:pointer;}',
+      '.toolbar .tb-toggle{display:inline-block!important;border:1px solid #dde4ec;background:#fcfdfe;color:inherit;font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;box-shadow:0 2px 10px rgba(40,70,120,.12);white-space:nowrap;}',
       '.toolbar .tb-panel{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:150px;background:#fff;border:1px solid #dde4ec;border-radius:12px;box-shadow:0 14px 40px -18px rgba(9,30,56,.4);padding:6px;z-index:999;flex-direction:column;gap:2px;}',
       '.toolbar .tb-group.open .tb-panel{display:flex;}',
-      '.toolbar .tb-panel button{border:none;background:none;font:inherit;color:inherit;padding:9px 12px;border-radius:8px;text-align:left;cursor:pointer;white-space:nowrap;width:100%;}',
+      /* 面板内按钮无视外壳的 editing 态隐藏规则，保证任何状态下都可见可点 */
+      '.toolbar .tb-panel button{display:block!important;border:none;background:none;font:inherit;color:inherit;padding:9px 12px;border-radius:8px;text-align:left;cursor:pointer;white-space:nowrap;width:100%;}',
       '.toolbar .tb-panel button:hover{background:#f0f4fa;}',
       '@media (max-width:640px){.toolbar .tb-panel{position:fixed;right:10px;left:10px;min-width:0;}}'
     ].join('\n');
@@ -150,7 +151,8 @@
       var group = document.createElement('span');
       group.className = 'tb-group';
       var toggle = document.createElement('button');
-      toggle.type = 'button'; toggle.className = 'tb-toggle'; toggle.textContent = '✏️ 编辑 ▾';
+      toggle.type = 'button'; toggle.className = 'tb-toggle';
+      toggle.textContent = '✏️ 编辑 ▾';
       var panel = document.createElement('span');
       panel.className = 'tb-panel';
       btns.forEach(function (b) { panel.appendChild(b); });
