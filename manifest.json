@@ -1,0 +1,19 @@
+{
+  "name": "学习总台",
+  "short_name": "学习总台",
+  "description": "多课程课件学习工作台",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8fb",
+  "theme_color": "#155fa0",
+  "icons": [
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png" },
+    { "src": "icon-512.png",  "sizes": "512x512",  "type": "image/png" },
+    { "src": "icon-192.png",  "sizes": "192x192",  "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-167.png",  "sizes": "167x167",  "type": "image/png" },
+    { "src": "icon-152.png",  "sizes": "152x152",  "type": "image/png" },
+    { "src": "icon-120.png",  "sizes": "120x120",  "type": "image/png" }
+  ]
+}
