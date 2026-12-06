@@ -16,7 +16,7 @@
  4. 主内容区无残留目录 nav（#wrap 内不得再有 nav.toc）
  5. 桌面(1440)与手机(390)横向溢出 == 0
  6. 元素重叠检测：h2/h3/goal/gate/header 两两无 >8px 重叠
- 7. 坏图 = 0（无 src 的放大容器 img 除外）
+ 7. 坏图 = 0（无 src 的放大容器 img 除外；检查前先滚到底触发 lazy 加载，2026-12-06 修）
  8. 占位符 = 0（TODO/待填，以及模板骨架的 @@X@@ / {{X}} 未被替换）
  9. 乱码三查：\\ufffd 替换符、残留 \\| 转义、未渲染实体
 10. 体积 <= 500KB（总台内嵌页不受此限，另计）
@@ -53,6 +53,11 @@ def run(path, hub=False, course=False):
         pg.on('console', lambda m: errs.append('console:' + m.text[:120]) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:120]))
         pg.goto(url); pg.wait_for_timeout(1000)
+        # 触发懒加载：不滚到底，loading="lazy" 的图不会解码，会被误判为坏图（2026-12-06 修）
+        pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        pg.wait_for_timeout(1200)
+        pg.evaluate("window.scrollTo(0, 0)")
+        pg.wait_for_timeout(300)
         html = pg.evaluate('document.documentElement.innerHTML')
         # 1 控制台
         if errs:
@@ -86,6 +91,10 @@ def run(path, hub=False, course=False):
             fails.append(f'桌面横向溢出 {ov_d}px')
         pm = b.new_page(viewport={'width': 390, 'height': 844})
         pm.goto(url); pm.wait_for_timeout(600)
+        pm.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        pm.wait_for_timeout(800)
+        pm.evaluate("window.scrollTo(0, 0)")
+        pm.wait_for_timeout(200)
         ov_m = pm.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
         if ov_m > 0:
             fails.append(f'手机(390)横向溢出 {ov_m}px')
