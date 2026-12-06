@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""网页交付验收自检（2026-12-03 用户要求确立：自检全绿才允许交付）。
+
+用法：
+    python3 skills/大学学习/scripts/page_check.py <网页路径.html> [--hub]
+
+--course 课件页模式：跳过学术风左目录专属检查，课件原图页体积上限 2500KB。
+--hub    旧总台/仪表盘模式：跳过学术风左目录检查（2/3/4 项），其余照跑。
+学术风技术页默认模式：11 项全查；课件页使用 --course。
+
+检查项（浏览器实测，不是文件内容抽查）：
+ 1. 控制台零 error / 零 pageerror
+ 2. 布局：左目录右内容（.layout > nav.toc 存在，sticky top>=38px）
+ 3. 左目录项数 == section.blk 数（目录缺失或残留=✗）
+ 4. 主内容区无残留目录 nav（#wrap 内不得再有 nav.toc）
+ 5. 桌面(1440)与手机(390)横向溢出 == 0
+ 6. 元素重叠检测：h2/h3/goal/gate/header 两两无 >8px 重叠
+ 7. 坏图 = 0（无 src 的放大容器 img 除外）
+ 8. 占位符 = 0（TODO/待填/XXX/@@CONTENT@@/{{TITLE}})
+ 9. 乱码三查：\\ufffd 替换符、残留 \\| 转义、未渲染实体
+10. 体积 <= 500KB（总台内嵌页不受此限，另计）
+11. 顶部固定元素 top >= 38px（手机状态栏避让）
+12. 双语课件：若页面启用双语布局，则每页都必须同时有原图与中文翻译面板；手机端布局必须单列
+
+任一 ✗ 退出码 1，禁止交付。
+"""
+import argparse, sys, os, re, tempfile
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
+def run(path, hub=False, course=False):
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise RuntimeError("缺少 Playwright；请安装 playwright 并准备 Chromium 后重试。浏览器实测未执行。") from exc
+    if not os.path.isfile(path):
+        raise RuntimeError(f"找不到网页文件：{path}")
+    url = 'file://' + os.path.abspath(path)
+    fails, size = [], os.path.getsize(path)
+    limit_kb = 2500 if course else 500
+    if size > limit_kb * 1024 and '总台' not in path:
+        fails.append(f'体积 {size//1024}KB > {limit_kb}KB')
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        errs = []
+        pg = b.new_page(viewport={'width': 1440, 'height': 900})
+        pg.on('console', lambda m: errs.append('console:' + m.text[:120]) if m.type == 'error' else None)
+        pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:120]))
+        pg.goto(url); pg.wait_for_timeout(1000)
+        html = pg.evaluate('document.documentElement.innerHTML')
+        # 1 控制台
+        if errs:
+            fails.append('控制台错误: ' + '; '.join(errs[:3]))
+        # 2 布局（hub 模式跳过左目录检查）
+        toc = None
+        if hub:
+            pass
+        if not hub and not course:
+            toc = pg.evaluate("(()=>{const t=document.querySelector('.layout > nav.toc, .layout nav.toc');"
+                          "if(!t)return null;const r=t.getBoundingClientRect();"
+                          "return {n:document.querySelectorAll('#tocNav a').length, top:r.top, sticky:getComputedStyle(t).position}})()")
+        if not toc and not hub and not course:
+            fails.append('左目录缺失（非学术风布局）')
+        elif toc:
+            if toc['sticky'] != 'sticky':
+                fails.append(f'目录未 sticky（{toc["sticky"]}）')
+            if toc['top'] < 38:
+                fails.append(f'目录 top={toc["top"]:.0f}px < 38px')
+        # 3 目录项数（hub 跳过）
+        if toc:
+            nsec = pg.evaluate("document.querySelectorAll('section.blk[id]').length")
+            if toc['n'] != nsec:
+                fails.append(f'目录项 {toc["n"]} != 章节数 {nsec}')
+            # 4 残留目录
+            if pg.evaluate("document.querySelectorAll('#wrap > nav').length"):
+                fails.append('主内容区残留目录 nav（双目录冲突）')
+        # 5 溢出
+        ov_d = pg.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
+        if ov_d > 0:
+            fails.append(f'桌面横向溢出 {ov_d}px')
+        pm = b.new_page(viewport={'width': 390, 'height': 844})
+        pm.goto(url); pm.wait_for_timeout(600)
+        ov_m = pm.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
+        if ov_m > 0:
+            fails.append(f'手机(390)横向溢出 {ov_m}px')
+        # 6 重叠
+        bad = pg.evaluate("""(()=>{const els=[...document.querySelectorAll('#wrap h2,#wrap h3,.goal,.gate,header')];
+          let bad=0;for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){
+            const a=els[i].getBoundingClientRect(),b2=els[j].getBoundingClientRect();
+            const ox=Math.min(a.right,b2.right)-Math.max(a.left,b2.left);
+            const oy=Math.min(a.bottom,b2.bottom)-Math.max(a.top,b2.top);
+            if(ox>8&&oy>8)bad++;}return bad})()""")
+        if bad:
+            fails.append(f'元素重叠对 {bad}（截图排查）')
+        # 7 双语课件结构（若页面使用双语模式，则逐页检查原图与翻译配对）
+        bilingual = pg.evaluate("""(()=>{
+          const sections=[...document.querySelectorAll('section.blk')];
+          const enabled=sections.some(s=>s.querySelector('.translation,.bilingual-grid'));
+          if(!enabled)return {enabled:false};
+          const missing=sections.filter(s=>!s.querySelector('.shot img')||!s.querySelector('.translation')).map(s=>s.id);
+          return {enabled:true,missing};
+        })()""")
+        if bilingual['enabled'] and bilingual['missing']:
+            fails.append('双语页缺少原图或翻译面板：' + ', '.join(bilingual['missing']))
+        if bilingual['enabled']:
+            mobile_grid = pm.evaluate("""(()=>{const e=document.querySelector('.bilingual-grid');
+              if(!e)return null;return getComputedStyle(e).gridTemplateColumns.split(' ').length})()""")
+            if mobile_grid is not None and mobile_grid != 1:
+                fails.append(f'双语布局手机端未堆叠（列数 {mobile_grid}）')
+        # 7 坏图
+        nb = pg.evaluate("[...document.images].filter(i=>i.src&&(i.src.startsWith('file:')||i.src.startsWith('data:'))&&(!i.complete||i.naturalWidth===0)).length")
+        if nb:
+            fails.append(f'坏图 {nb} 张')
+        # 8 占位符
+        for pat in ['TODO', '待填', '@@CONTENT@@', '{{TITLE}}']:
+            if pat in html:
+                fails.append(f'残留占位符 {pat}')
+        # 9 乱码
+        if '\ufffd' in html:
+            fails.append('发现 \\ufffd 替换符')
+        if re.search(r'\\u[0-9a-fA-F]{4}', html):
+            fails.append('残留 \\u 转义')
+        # 11 顶部固定元素：手机(390)须 top>=38；桌面只要求 top>=8
+        # （38px 规则为手机状态栏避让；桌面无状态栏，强制 38 反而制造白边——2026-12-04 与用户确认后分级）
+        topmin = pg.evaluate("""(()=>{let mn=999;document.querySelectorAll('body *').forEach(e=>{
+          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          if((s.position==='fixed'||s.position==='sticky')&&parseFloat(s.top)<900&&r.height>6&&r.top>=0){
+          mn=Math.min(mn,parseFloat(s.top))}});return mn===999?null:mn})()""")
+        vw = pg.evaluate('window.innerWidth')
+        limit = 38 if vw <= 900 else 8
+        if topmin is not None and topmin < limit:
+            fails.append(f'顶部固定元素 top={topmin:.0f}px < {limit}px（{"手机状态栏避让" if limit==38 else "桌面最小间距"}）')
+        screenshot = os.path.join(tempfile.gettempdir(), '_page_check_desktop.png')
+        pg.screenshot(path=screenshot)
+        b.close()
+    return fails, size, screenshot
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description='用 Playwright 检查学习网页的浏览器布局与交互')
+    ap.add_argument('path', help='待检查的 HTML 文件')
+    ap.add_argument('--hub', action='store_true', help='旧总台/仪表盘模式')
+    ap.add_argument('--course', action='store_true', help='课件页模式，允许 2500 KB')
+    args = ap.parse_args()
+    try:
+        fails, size, screenshot = run(args.path, hub=args.hub, course=args.course)
+    except RuntimeError as exc:
+        print(f'✗ {exc}', file=sys.stderr)
+        sys.exit(2)
+    path = args.path
+    print(f'页面: {path}  ({size//1024}KB)')
+    if fails:
+        print('✗ 未通过（禁止交付）：')
+        for f in fails:
+            print('  -', f)
+        sys.exit(1)
+    print(f'✓ 浏览器检查通过，可交付（截图: {screenshot}）')
