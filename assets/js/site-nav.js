@@ -21,7 +21,7 @@
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·Ch3-SQL用法总结.html', t: 'Ch3-SQL用法总结' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LL(1)语法分析·图文精讲·可编辑版.html', t: 'LL(1) 语法分析' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/递归下降法·图文精讲.html', t: '递归下降法' },
-    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·图文精讲.html', t: '自底向上语法分析概述' },
+    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·图文精讲-v2.html', t: '自底向上语法分析概述' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法一·LRSM0状态机.html', t: 'LR(0) 方法（一）' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法二·分析表与驱动程序.html', t: 'LR(0) 方法（二）' },
     { g: '微机系统与接口', idx: 'courses/microcomputer/index.html', p: 'courses/microcomputer/微机系统与接口实验复盘总结.html', t: '实验复盘总结' },
