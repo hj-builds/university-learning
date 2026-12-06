@@ -274,8 +274,9 @@ footer{text-align:center;font-family:var(--sans);color:var(--muted);font-size:12
   margin-top:26px;padding-top:16px;border-top:1px dotted var(--border)}
 footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
 </style>
+  <link rel="stylesheet" href="../../assets/css/lesson-page.css">
 </head>
-<body>
+<body class="lesson-redesign slide-lesson">
 <div class="progress" id="bar"></div>
 <div class="toolbar">
   <button id="homeBtn" title="返回学习总台">⌂ 总台</button>
@@ -694,12 +695,17 @@ footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
 
   /* ---------- 导出 ---------- */
   exportBtn.onclick=function(){
-    var css=document.getElementById('maincss').textContent+'\n:root{--fs:'+fsValue()+'}';
+    var css=document.getElementById('maincss').textContent;
+    try{Array.prototype.forEach.call(document.styleSheets,function(sheet){
+      if(sheet.href&&sheet.href.indexOf('lesson-page.css')!==-1)
+        Array.prototype.forEach.call(sheet.cssRules,function(rule){css+='\n'+rule.cssText;});
+    });}catch(e){}
+    css+='\n:root{--fs:'+fsValue()+'}';
     var js=document.getElementById('appjs').textContent;
     var content=cleanHTML(wrap.innerHTML);
     var doc='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'
       +'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-      +'<title>'+document.title+'</title><style>'+css+'</style></head><body>'
+      +'<title>'+document.title+'</title><style>'+css+'</style></head><body class=\"lesson-redesign slide-lesson\">'
       +'<div class="progress" id="bar"></div>'
       +'<div class="toolbar"><button id="homeBtn" title="返回学习总台">⌂ 总台</button>'
       +'<button id="searchBtn">⌕ 搜索</button>'
@@ -821,6 +827,7 @@ footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
 
   buildHandles(); updBar();
 })();
+
 </script>
 <script>
 (function(){

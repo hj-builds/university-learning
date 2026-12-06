@@ -236,7 +236,7 @@ blockquote{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:14px 
 img.shot{display:block;max-width:100%;height:auto;margin:20px auto 22px;border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 18px rgba(40,70,120,.10);}
 img.shot.slide{width:100%;}
 img.shot{cursor:zoom-in;}
-</style></head><body><div class="progress" id="bar"></div><div class="toolbar"><button onclick="location.href=&quot;index.html&quot;" title="返回学习总台">⌂ 总台</button><button id="searchBtn">⌕ 搜索</button><span class="fsgroup"><button id="fsDown" title="缩小字号">A−</button><span id="fsNum">100%</span><button id="fsUp" title="放大字号">A+</button></span><button id="editBtn">✎ 编辑</button><button id="insertBtn">＋ 插入块</button><button id="undoBtn" title="撤回上一步">↶</button><button id="redoBtn" title="前进到下一步">↷</button><button id="saveBtn">⤓ 保存</button><button id="markBtn" title="标记当前学到的页码，回传给搭子同步进度">✓ 学到 P#</button><button id="exportBtn">⇩ 导出</button><button id="resetBtn">↺ 还原</button></div><div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div><div class="wrap" id="wrap"><!-- ① 封面 -->
+</style><link rel="stylesheet" href="../../assets/css/lesson-page.css"></head><body class="lesson-redesign text-lesson"><div class="progress" id="bar"></div><div class="toolbar"><button onclick="location.href=&quot;index.html&quot;" title="返回学习总台">⌂ 总台</button><button id="searchBtn">⌕ 搜索</button><span class="fsgroup"><button id="fsDown" title="缩小字号">A−</button><span id="fsNum">100%</span><button id="fsUp" title="放大字号">A+</button></span><button id="editBtn">✎ 编辑</button><button id="insertBtn">＋ 插入块</button><button id="undoBtn" title="撤回上一步">↶</button><button id="redoBtn" title="前进到下一步">↷</button><button id="saveBtn">⤓ 保存</button><button id="markBtn" title="标记当前学到的页码，回传给搭子同步进度">✓ 学到 P#</button><button id="exportBtn">⇩ 导出</button><button id="resetBtn">↺ 还原</button></div><div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div><button class="tocfab" id="tocFab" type="button" aria-expanded="false" aria-controls="tocDrawer">☰ 目录</button><div class="toc-mask" id="tocMask"></div><nav class="toc-drawer" id="tocDrawer" aria-hidden="true"><div class="td-head"><span class="toc-title">目 录</span><button id="tocClose" type="button" aria-label="收起目录">✕</button></div><div class="td-list" id="tocList"></div></nav><div class="wrap" id="wrap"><!-- ① 封面 -->
 <header class="hero">
   <div class="hero-bar"></div>
   <div class="hero-in">
@@ -250,12 +250,12 @@ img.shot{cursor:zoom-in;}
   </div>
 </header>
 
-<nav class="toc"><h2>目录</h2><ol>
+<div class="lesson-layout"><nav class="toc" id="tocNav"><div class="toc-title">目 录</div><ol>
   <li><a href="#s2"><span class="num">S1–S4</span>关系的构成 · 属性类型 · 模式与实例</a></li>
   <li><a href="#s5"><span class="num">S5–S7</span>无序性 · 数据库 · 键</a></li>
   <li><a href="#s8"><span class="num">S8–S17</span>关系查询语言与六个运算符速览</a></li>
   <li><a href="#fig"><span class="num">附录</span>S18–S28 教材原图（Figure 2.01–2.13）</a></li>
-</ol></nav>
+</ol></nav><main class="lesson-content">
 
 <section id="s2" class="blk">
   <h2>S1–S4 · 关系的基本构件<span class="pages">概念页</span></h2>
@@ -364,7 +364,7 @@ img.shot{cursor:zoom-in;}
   <div class="note"><strong>说明</strong>：S18–S28 为教材原图附录（Figure 2.01–2.13：模式图、示例表与运算结果图），页面只有图无正文，不在翻译范围内——需要看图直接翻 PDF 第 19–29 页。其中 Figure 2.08（大学库完整模式图）建议打印一张随手查。</div>
   <div class="concl"><span class="lab">本页完成度</span>课件原图逐页对照 · 中文翻译+讲解 ✅；英文原文与过渡页已按需省略。</div>
 </section>
-<p></p><p></p><p></p></div><div class="insmenu" id="insMenu"><div class="ttl">插入到下方</div><button data-t="p">段落</button><button data-t="h3">小标题</button><button data-t="note">黄色提示框</button><button data-t="warn">红色警告框</button><button data-t="ul">要点列表</button><button data-t="quote">课件引文</button></div><div class="panel" id="panel"><div class="panel-box"><div class="panel-head"><input id="q" type="search" autocomplete="off" placeholder="搜知识点"><button id="closeBtn">关闭</button></div><div class="results" id="results"></div></div></div><div class="zoom" id="zoom"><img id="zoomImg" alt=""><div class="hint">点任意处关闭</div></div><div class="toast" id="toast"></div><script id="appjs">
+<p></p><p></p><p></p></main></div></div><div class="insmenu" id="insMenu"><div class="ttl">插入到下方</div><button data-t="p">段落</button><button data-t="h3">小标题</button><button data-t="note">黄色提示框</button><button data-t="warn">红色警告框</button><button data-t="ul">要点列表</button><button data-t="quote">课件引文</button></div><div class="panel" id="panel"><div class="panel-box"><div class="panel-head"><input id="q" type="search" autocomplete="off" placeholder="搜知识点"><button id="closeBtn">关闭</button></div><div class="results" id="results"></div></div></div><div class="zoom" id="zoom"><img id="zoomImg" alt=""><div class="hint">点任意处关闭</div></div><div class="toast" id="toast"></div><script id="appjs">
 (function(){
   var BS=String.fromCharCode(92);
   var wrap=document.getElementById('wrap'), bar=document.getElementById('bar'),
@@ -701,12 +701,17 @@ img.shot{cursor:zoom-in;}
 
   /* ---------- 导出 ---------- */
   exportBtn.onclick=function(){
-    var css=document.getElementById('maincss').textContent+'\n:root{--fs:'+fsValue()+'}';
+    var css=document.getElementById('maincss').textContent;
+    try{Array.prototype.forEach.call(document.styleSheets,function(sheet){
+      if(sheet.href&&sheet.href.indexOf('lesson-page.css')!==-1)
+        Array.prototype.forEach.call(sheet.cssRules,function(rule){css+='\n'+rule.cssText;});
+    });}catch(e){}
+    css+='\n:root{--fs:'+fsValue()+'}';
     var js=document.getElementById('appjs').textContent;
     var content=cleanHTML(wrap.innerHTML);
     var doc='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'
       +'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-      +'<title>'+document.title+'</title><style id="maincss">'+css+'</style></head><body>'
+      +'<title>'+document.title+'</title><style id="maincss">'+css+'</style></head><body class=\"lesson-redesign text-lesson\">'
       +'<div class="progress" id="bar"></div>'
       +'<div class="toolbar"><button onclick="location.href=&quot;index.html&quot;" title="返回学习总台">⌂ 总台</button><button id="searchBtn">⌕ 搜索</button>'
       +'<span class="fsgroup"><button id="fsDown" title="缩小字号">A−</button>'
@@ -719,6 +724,9 @@ img.shot{cursor:zoom-in;}
 
       +'<button id="resetBtn">↺ 还原</button></div>'
       +'<div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div>'
+      +'<button class="tocfab" id="tocFab" type="button" aria-expanded="false" aria-controls="tocDrawer">☰ 目录</button>'
+      +'<div class="toc-mask" id="tocMask"></div>'
+      +'<nav class="toc-drawer" id="tocDrawer" aria-hidden="true"><div class="td-head"><span class="toc-title">目 录</span><button id="tocClose" type="button" aria-label="收起目录">✕</button></div><div class="td-list" id="tocList"></div></nav>'
       +'<div class="wrap" id="wrap">'+content+'</div>'
       +'<div class="insmenu" id="insMenu"><div class="ttl">插入到下方</div>'
       +'<button data-t="p">段落</button><button data-t="h3">小标题</button>'
@@ -887,5 +895,44 @@ img.shot{cursor:zoom-in;}
     });
   });
 })();
+
+  (function(){
+    var tocNav=document.getElementById('tocNav'),tocList=document.getElementById('tocList');
+    var tocFab=document.getElementById('tocFab'),tocMask=document.getElementById('tocMask');
+    var tocDrawer=document.getElementById('tocDrawer'),tocClose=document.getElementById('tocClose');
+    if(!tocNav||!tocList||!tocFab||!tocMask||!tocDrawer||!tocClose)return;
+    var sourceList=tocNav.querySelector('ol');
+    if(sourceList)tocList.innerHTML='<ol>'+sourceList.innerHTML+'</ol>';
+    var tocLinks=[].slice.call(tocNav.querySelectorAll('a')).concat([].slice.call(tocList.querySelectorAll('a')));
+    var tocOpen=false;
+    function closeToc(){
+      tocOpen=false;tocDrawer.classList.remove('on');tocMask.classList.remove('on');
+      tocDrawer.setAttribute('aria-hidden','true');tocFab.setAttribute('aria-expanded','false');
+      tocFab.style.visibility='';
+    }
+    function openToc(){
+      tocOpen=true;tocDrawer.classList.add('on');tocMask.classList.add('on');
+      tocDrawer.setAttribute('aria-hidden','false');tocFab.setAttribute('aria-expanded','true');
+      tocFab.style.visibility='hidden';
+      var active=tocList.querySelector('a.on');
+      tocList.scrollTop=active?Math.max(0,active.offsetTop-tocList.clientHeight/2):0;
+    }
+    tocList.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(event){
+      event.preventDefault();var target=document.getElementById(link.getAttribute('href').slice(1));
+      closeToc();if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    });});
+    tocFab.addEventListener('click',openToc);tocClose.addEventListener('click',closeToc);
+    tocMask.addEventListener('click',closeToc);
+    document.addEventListener('keydown',function(event){if(event.key==='Escape'&&tocOpen)closeToc();});
+    function updateToc(){
+      var n=tocLinks.length/2;if(!n)return;var line=window.innerHeight*.35,active=0;
+      for(var i=0;i<n;i++){var target=document.getElementById(tocLinks[i].getAttribute('href').slice(1));
+        if(target&&target.getBoundingClientRect().top<=line)active=i;}
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)active=n-1;
+      tocLinks.forEach(function(link,index){link.classList.toggle('on',index%n===active);});
+    }
+    updateToc();window.addEventListener('scroll',updateToc,{passive:true});
+    window.addEventListener('resize',updateToc);
+  })();
 </script>  <script src="../../assets/js/site-nav.js"></script>
 </body></html>
