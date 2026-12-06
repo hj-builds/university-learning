@@ -430,3 +430,104 @@ body.lesson-redesign .toc-drawer .td-list a.on {
   body.lesson-redesign *::before,
   body.lesson-redesign *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* ============================================================================
+   内容块（spec/web-page-spec.md §二）—— 讲解页内的六种块
+   2026-12-06 补：此前 .sec-* 只在 templates/base-style.css 有实现，讲解页引用不到。
+   令牌沿用上面的 --lesson-*，不另起一套颜色。
+   ============================================================================ */
+body.lesson-redesign .sec-p {
+  margin: 0 0 14px;
+  color: #344258;
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+body.lesson-redesign .sec-p:last-child { margin-bottom: 0; }
+
+body.lesson-redesign .sec-code {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--lesson-accent);
+  border-radius: 4px;
+  background: #f6f7f9;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body.lesson-redesign .sec-code pre {
+  margin: 0;
+  color: #1f2430;
+  font: 13px/1.75 var(--mono, Consolas, monospace);
+  white-space: pre;
+}
+body.lesson-redesign .sec-table {
+  margin: 18px 0;
+  border: 1px solid var(--lesson-line);
+  border-radius: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body.lesson-redesign .sec-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.7;
+}
+body.lesson-redesign .sec-table thead th {
+  padding: 9px 12px;
+  border-bottom: 2px solid var(--lesson-accent);
+  background: var(--lesson-accent-soft);
+  color: #1b2b42;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+body.lesson-redesign .sec-table td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--lesson-line);
+  color: #344258;
+  vertical-align: top;
+}
+body.lesson-redesign .sec-table tbody tr:nth-child(even) { background: #fafbfd; }
+
+body.lesson-redesign .sec-note {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--lesson-accent);
+  border-radius: 4px;
+  background: var(--lesson-accent-soft);
+  color: #2b3b52;
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+body.lesson-redesign .sec-warn {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--lesson-kicker);
+  border-radius: 4px;
+  background: #fcf0ef;
+  color: #5a2422;
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+body.lesson-redesign .sec-goal {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #e8d9a8;
+  border-radius: 6px;
+  background: #fdf8ec;
+  color: #4a3a1a;
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+body.lesson-redesign .sec-goal ul,
+body.lesson-redesign .sec-goal ol { margin: 8px 0 0; padding-left: 20px; }
+body.lesson-redesign .sec-goal li { margin: 4px 0; }
+
+@media (max-width: 900px) {
+  body.lesson-redesign .sec-table table { font-size: 13.5px; }
+  body.lesson-redesign .sec-table thead th,
+  body.lesson-redesign .sec-table td { padding: 8px 10px; }
+  body.lesson-redesign .sec-note,
+  body.lesson-redesign .sec-warn,
+  body.lesson-redesign .sec-goal { padding: 12px 14px; }
+}

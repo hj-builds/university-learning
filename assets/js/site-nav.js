@@ -22,12 +22,14 @@
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LL(1)语法分析·图文精讲·可编辑版.html', t: 'LL(1) 语法分析' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/递归下降法·图文精讲.html', t: '递归下降法' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·图文精讲-v2.html', t: '自底向上语法分析概述' },
-    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法一·LRSM0状态机.html', t: 'LR(0) 方法（一）' },
-    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法二·分析表与驱动程序.html', t: 'LR(0) 方法（二）' },
+    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法一·LRSM0状态机-v2.html', t: 'LR(0) 方法（一）' },
+    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法二·分析表与驱动程序-v2.html', t: 'LR(0) 方法（二）' },
     /* 历史版本：被新版本取代的旧页。独立分组，避免混进主线 prev/next；
        入口同时登记在 courses/compile/index.html 的「历史版本」区。 */
     { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·图文精讲.html', t: '自底向上概述（旧版，已被 v2 取代）' },
     { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·阅读风预览.html', t: '自底向上概述（阅读风预览）' },
+    { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法一·LRSM0状态机.html', t: 'LR(0) 方法（一）（旧版）' },
+    { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法二·分析表与驱动程序.html', t: 'LR(0) 方法（二）（旧版）' },
     { g: '微机系统与接口', idx: 'courses/microcomputer/index.html', p: 'courses/microcomputer/微机系统与接口实验复盘总结.html', t: '实验复盘总结' },
     { g: '微机系统与接口', idx: 'courses/microcomputer/index.html', p: 'courses/microcomputer/微机系统与接口实验_选做实验代码汇总.html', t: '选做实验代码汇总' },
     { g: 'WebSphere 实验课', idx: 'courses/websphere/index.html', p: 'courses/websphere/00-WebSphere实验课·总览与实验地图-v1.html', t: '总览与实验地图' },
