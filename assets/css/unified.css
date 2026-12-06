@@ -1,0 +1,51 @@
+/* unified.css — 全站统一顶栏（与首页/目录页「学习工作台」外层 UI 同源）
+   由注入脚本自动引入：内容页 <head> 引入本文件，<body> 开头插入 uni-bar 导航 */
+:root{
+  --brand:#0084FF; --brand-soft:#60B1FF; --brand-deep:#0066D6;
+  --ink:#0A0B0D; --muted:#5C6673;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --font-cn:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+.uni-bar{
+  position:sticky;top:0;z-index:140;
+  background:rgba(251,251,250,.92);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(0,0,0,.06);
+  width:100%;display:flex;align-items:center;gap:26px;
+  padding:12px 32px;box-sizing:border-box;
+  font-family:var(--font-cn);
+}
+.uni-bar .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+.uni-bar .brand-mark{
+  width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(150deg,#6FBBFF 0%,#0084FF 55%,#0066D6 100%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(0,0,0,.14),0 4px 10px -4px rgba(0,132,255,.65);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;
+}
+.uni-bar .brand-name{font-weight:700;font-size:18px;letter-spacing:-.4px}
+.uni-bar .nav-links{display:flex;align-items:center;gap:2px;padding:0 6px}
+.uni-bar .nav-links a{
+  position:relative;display:block;padding:9px 15px;border-radius:10px;
+  font-size:15px;font-weight:500;color:#3C4655;
+  transition:.25s var(--ease);white-space:nowrap;text-decoration:none;
+}
+.uni-bar .nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.55)}
+.uni-bar .nav-links a.on{color:var(--brand);font-weight:600}
+
+/* 内容页自带固定元素让位：右上工具条下移到顶栏下方 */
+body.has-unibar .toolbar{top:84px !important}
+body.has-unibar .progress{top:0 !important}
+
+/* 移动端：顶部元素避让手机状态栏（top:38px 基线） */
+@media (max-width:900px){
+  .uni-bar{top:38px;gap:14px;padding:10px 16px}
+  .uni-bar .nav-links{gap:2px}
+  .uni-bar .nav-links a{padding:8px 10px;font-size:14px}
+  /* 工具条改为右下角竖排悬浮钮，不再遮挡正文 */
+  body.has-unibar .toolbar{top:auto !important;bottom:16px !important;right:12px !important;flex-direction:column;align-items:center}
+  body.has-unibar .toolbar .fsgroup{display:none}
+}
+@media (max-width:520px){
+  .uni-bar{gap:8px;padding:10px 14px}
+  .uni-bar .brand-name{font-size:16px}
+}
