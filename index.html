@@ -197,13 +197,13 @@
 (function(){
   var burger=document.querySelector('.nav-burger'),menu=document.getElementById('mMenu');
   if(burger&&menu){
+    function setOpen(open){menu.classList.toggle('is-open',open);burger.setAttribute('aria-expanded',open?'true':'false');burger.setAttribute('aria-label',open?'关闭菜单':'打开菜单');}
     burger.addEventListener('click',function(){
-      var open=menu.classList.toggle('is-open');
-      burger.setAttribute('aria-expanded',open?'true':'false');
+      setOpen(!menu.classList.contains('is-open'));
     });
-    menu.addEventListener('click',function(e){if(e.target.tagName==='A'){menu.classList.remove('is-open');burger.setAttribute('aria-expanded','false');}});
+    menu.addEventListener('click',function(e){if(e.target.tagName==='A')setOpen(false);});
     document.addEventListener('click',function(e){
-      if(!menu.contains(e.target)&&!burger.contains(e.target)){menu.classList.remove('is-open');burger.setAttribute('aria-expanded','false');}
+      if(!menu.contains(e.target)&&!burger.contains(e.target))setOpen(false);
     });
   }
 })();

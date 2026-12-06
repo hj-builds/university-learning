@@ -53,7 +53,7 @@
   .sec-label{font-size:13.5px;font-weight:500;letter-spacing:.12em;color:var(--muted-2);margin:0 0 18px;
     display:flex;align-items:center;gap:12px}
   .sec-label::after{content:"";flex:1;height:1px;background:rgba(0,0,0,.08)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
   .card{position:relative;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.6);
     -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
     border:1px solid rgba(0,0,0,.07);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),0 10px 30px -18px rgba(9,30,56,.3);
@@ -101,7 +101,7 @@
     </div>
   </nav>
 </div>
-<button id="mBurger" type="button" aria-label="打开菜单" aria-expanded="false" style="display:none;position:fixed;top:38px;right:14px;z-index:80;width:40px;height:40px;border-radius:12px;place-items:center;cursor:pointer;background:rgba(255,255,255,.72);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(0,0,0,.09);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),0 8px 20px -10px rgba(9,30,56,.3)"><span style="display:block;width:16px;height:1.4px;background:#0A0B0D;border-radius:2px;box-shadow:0 4px 0 #0A0B0D,0 -4px 0 #0A0B0D"></span></button>
+<button id="mBurger" type="button" aria-label="打开菜单" aria-controls="mMenu" aria-expanded="false" style="display:none;position:fixed;top:38px;right:14px;z-index:80;width:40px;height:40px;border-radius:12px;place-items:center;cursor:pointer;background:rgba(255,255,255,.72);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(0,0,0,.09);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),0 8px 20px -10px rgba(9,30,56,.3)"><span style="display:block;width:16px;height:1.4px;background:#0A0B0D;border-radius:2px;box-shadow:0 4px 0 #0A0B0D,0 -4px 0 #0A0B0D"></span></button>
 <div id="mMenu" style="display:none;position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(320px,calc(100vw - 40px));padding:8px;border-radius:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 24px 60px -24px rgba(9,30,56,.4);z-index:80">
   <a href="./" style="display:block;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:500;color:#2C3542">首页</a><a href="courses/index.html" style="display:block;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:500;color:#2C3542">课程</a><a href="tech/index.html" style="display:block;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:500;color:#2C3542">技术栈</a>
 </div>
@@ -171,10 +171,11 @@
 (function(){
   var b=document.getElementById('mBurger'),m=document.getElementById('mMenu');
   if(!b||!m)return;
-  function sync(){var mobile=window.matchMedia('(max-width:900px)').matches;b.style.display=mobile?'grid':'none';if(!mobile){m.style.display='none';b.setAttribute('aria-expanded','false');}}
-  b.addEventListener('click',function(){var open=m.style.display==='block';m.style.display=open?'none':'block';b.setAttribute('aria-expanded',open?'false':'true');});
-  m.addEventListener('click',function(e){if(e.target.tagName==='A'){m.style.display='none';b.setAttribute('aria-expanded','false');}});
-  document.addEventListener('click',function(e){if(!m.contains(e.target)&&!b.contains(e.target)){m.style.display='none';b.setAttribute('aria-expanded','false');}});
+  function setOpen(open){m.style.display=open?'block':'none';b.setAttribute('aria-expanded',open?'true':'false');b.setAttribute('aria-label',open?'关闭菜单':'打开菜单');}
+  function sync(){var mobile=window.matchMedia('(max-width:900px)').matches;b.style.display=mobile?'grid':'none';if(!mobile)setOpen(false);}
+  b.addEventListener('click',function(){setOpen(m.style.display!=='block');});
+  m.addEventListener('click',function(e){if(e.target.tagName==='A')setOpen(false);});
+  document.addEventListener('click',function(e){if(!m.contains(e.target)&&!b.contains(e.target))setOpen(false);});
   window.addEventListener('resize',sync);sync();
 })();
 </script>
