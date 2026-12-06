@@ -44,17 +44,23 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
   text-align:center;letter-spacing:0}
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
-.layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+.layout{max-width:1140px;margin:0 auto;display:flex;gap:40px;padding:32px 20px 60px}
+nav.toc{width:240px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
-  border-right:1px solid var(--border);padding-right:14px}
+  background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px 14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
 nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+  padding:var(--toc-gap,5px) 8px 5px 10px;border-left:2px solid transparent;cursor:pointer;
+  transition:transform .15s cubic-bezier(.16,1,.3,1),color .15s,border-color .15s}
+nav.toc a:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){nav.toc a{transition:none}nav.toc a:hover{transform:none}}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);
+  font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.toc-foot b{color:var(--primary);font-weight:700}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -479,7 +485,9 @@ footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
       }
       html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
     });
-    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    var _n=html.split('<a ').length-1;
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
+      +'<div class="toc-foot">本讲 · <b>'+_n+'</b> 节</div>';
     tocList.innerHTML=html;
     tocAutoSize(secs.length);
     tocLinks=[].slice.call(tocNav.querySelectorAll('a')).concat([].slice.call(tocList.querySelectorAll('a')));
