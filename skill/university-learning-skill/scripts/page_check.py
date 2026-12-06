@@ -147,8 +147,11 @@ def run(path, hub=False, course=False):
             fails.append('残留 \\u 转义')
         # 11 顶部固定元素：手机(390)须 top>=38；桌面只要求 top>=8
         # （38px 规则为手机状态栏避让；桌面无状态栏，强制 38 反而制造白边——2026-12-04 与用户确认后分级）
+        # 排除站点导航栏 nav.topnav：吸顶 top:0 本就是它的正确形态（2026-12-07 修误判）
         topmin = pg.evaluate("""(()=>{let mn=999;document.querySelectorAll('body *').forEach(e=>{
           const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          const isSiteNav=e.tagName==='NAV'&&/(^|\\s)topnav(\\s|$)/.test(e.className||'');
+          if(isSiteNav) return;
           if((s.position==='fixed'||s.position==='sticky')&&parseFloat(s.top)<900&&r.height>6&&r.top>=0){
           mn=Math.min(mn,parseFloat(s.top))}});return mn===999?null:mn})()""")
         vw = pg.evaluate('window.innerWidth')

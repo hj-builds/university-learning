@@ -175,16 +175,25 @@ learning-data/
 
 `assets/css/lesson-page.css` + `spec/lesson-page-design.md` 目前只覆盖少数页面。**本清单是唯一准，勿凭 spec 里的数字判断。**
 
-### 已接入 `lesson-page.css` 的页面（2 / 31）
+### 已接入 `lesson-page.css` 的页面（6 / 35）
 
 | 页面 | 体裁 |
 |---|---|
 | `courses/compile/自底向上语法分析概述·图文精讲-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
+| `courses/compile/LR(0)方法一·LRSM0状态机-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
+| `courses/compile/LR(0)方法二·分析表与驱动程序-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
 | `courses/database/数据库系统·02-关系模型.html` | `body.lesson-redesign.text-lesson`（文本讲解） |
+| `courses/database/数据库系统·06-SQL中级-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
+| `courses/database/数据库系统·07-SQL高级-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
 
-### 未接入（29 页）
+### 未接入（29 页，按目录）
 
-`courses/database/` 其余 8 页、`courses/compile/` 其余 6 页、`courses/microcomputer/` 2 页、`courses/websphere/` 2 页、`tech/*` 11 页，仍用外壳内联 CSS（`shell.html` / `shell-academic.html` 产物）。
+- `courses/compile/` 6 页（含 4 个归档页）
+- `courses/database/` 8 页（01/03/04/05/08/Ch3 + 06、07 的旧版）
+- `courses/microcomputer/` 2 页、`courses/websphere/` 2 页
+- `tech/` 11 页（git 6、java 3、cpp 2）
+
+仍用外壳内联 CSS（`shell.html` / `shell-academic.html` 产物）。
 
 ### 推进规则
 
@@ -196,6 +205,7 @@ learning-data/
 
 - `courses/compile/自底向上语法分析概述·图文精讲.html`（被 `-v2` 取代）、`自底向上语法分析概述·阅读风预览.html`（风格预览）不再进主线链条，登记到 SITEMAP 的独立分组 `编译原理·历史版本`，并在 `courses/compile/index.html` 的「历史版本」区给出入口。
 - 通用规则：**被新版本取代的旧页，用独立 `g` 分组登记 + 目录页归档区入口**，不得混进主线 `prev/next`，也不得删除（版本策略是"新增不覆盖"）。
+- 2026-12-07：`数据库系统·06-SQL中级` / `07-SQL高级` 按同一规则重做为 `-v2`，旧页移入独立分组 `数据库系统·历史版本`，目录页 `courses/database/index.html` 加归档区入口。
 
 ### 体例迁移待办（2026-12-06 实测登记）
 
