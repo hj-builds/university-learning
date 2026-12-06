@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  var SITEMAP = [
+  var SITEMAP = window.SITENAV_SITEMAP = [
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·01-概述.html', t: '01-概述' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·02-关系模型.html', t: '02-关系模型' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·03-ER建模.html', t: '03-ER建模' },
