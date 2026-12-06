@@ -53,9 +53,11 @@ def run(path, hub=False, course=False):
         pg.on('console', lambda m: errs.append('console:' + m.text[:120]) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:120]))
         pg.goto(url); pg.wait_for_timeout(1000)
-        # 触发懒加载：不滚到底，loading="lazy" 的图不会解码，会被误判为坏图（2026-12-06 修）
-        pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-        pg.wait_for_timeout(1200)
+        # 触发懒加载：必须分段滚动。直接跳到底会跳过中途的图，loading="lazy" 仍未解码被判坏图（2026-12-06 修）
+        for k in range(1, 13):
+            pg.evaluate(f"window.scrollTo(0, document.body.scrollHeight*{k/12:.4f})")
+            pg.wait_for_timeout(220)
+        pg.wait_for_timeout(600)
         pg.evaluate("window.scrollTo(0, 0)")
         pg.wait_for_timeout(300)
         html = pg.evaluate('document.documentElement.innerHTML')
@@ -98,9 +100,10 @@ def run(path, hub=False, course=False):
         ov_m = pm.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
         if ov_m > 0:
             fails.append(f'手机(390)横向溢出 {ov_m}px')
-        # 6 重叠
+        # 6 重叠（跳过祖先-后代对：容器包住子元素不是重叠；2026-12-06 修）
         bad = pg.evaluate("""(()=>{const els=[...document.querySelectorAll('#wrap h2,#wrap h3,.goal,.gate,header')];
           let bad=0;for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){
+            if(els[i].contains(els[j])||els[j].contains(els[i]))continue;
             const a=els[i].getBoundingClientRect(),b2=els[j].getBoundingClientRect();
             const ox=Math.min(a.right,b2.right)-Math.max(a.left,b2.left);
             const oy=Math.min(a.bottom,b2.bottom)-Math.max(a.top,b2.top);
@@ -126,17 +129,21 @@ def run(path, hub=False, course=False):
         nb = pg.evaluate("[...document.images].filter(i=>i.src&&(i.src.startsWith('file:')||i.src.startsWith('data:'))&&(!i.complete||i.naturalWidth===0)).length")
         if nb:
             fails.append(f'坏图 {nb} 张')
+        # 占位符与转义只在"正文"上查：base64 数据里随机出现 TODO、<script> 里的 \u0001 是语法高亮哨兵，
+        # 都不是缺陷。2026-12-06 修：先剔除 data URI 与 script 块再扫。
+        scan = re.sub(r'data:[^"\'\s)]+', '', html)
+        scan = re.sub(r'<script\b[^>]*>.*?</script>', '', scan, flags=re.S)
         # 8 占位符（含模板骨架的 @@X@@ / {{X}} 未被替换）
         for pat in ['TODO', '待填']:
-            if pat in html:
+            if pat in scan:
                 fails.append(f'残留占位符 {pat}')
-        left = sorted(set(re.findall(r'@@[A-Z0-9_\-]{2,}@@|\{\{[A-Z0-9_\-]{2,}\}\}', html)))
+        left = sorted(set(re.findall(r'@@[A-Z0-9_\-]{2,}@@|\{\{[A-Z0-9_\-]{2,}\}\}', scan)))
         if left:
             fails.append('残留模板占位符：' + ', '.join(left[:6]))
         # 9 乱码
-        if '\ufffd' in html:
+        if '\ufffd' in scan:
             fails.append('发现 \\ufffd 替换符')
-        if re.search(r'\\u[0-9a-fA-F]{4}', html):
+        if re.search(r'\\u[0-9a-fA-F]{4}', scan):
             fails.append('残留 \\u 转义')
         # 11 顶部固定元素：手机(390)须 top>=38；桌面只要求 top>=8
         # （38px 规则为手机状态栏避让；桌面无状态栏，强制 38 反而制造白边——2026-12-04 与用户确认后分级）
