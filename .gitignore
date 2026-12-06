@@ -1,2 +1,6 @@
 uni*.png
 chk_*.png
+
+# 本机学习记录（md 真源 / 课程档案）：不随公开站发布，只固定目录路径
+learning-data/*
+!learning-data/README.md

@@ -24,6 +24,15 @@
 - 在页面 `<head>` 引入 `../../assets/css/lesson-page.css`（按目录层级调整相对路径）。
 - 导出独立 HTML 时，须将共享 CSS 与移动目录所需 DOM 一并带入。
 
+## 与 `web-page-spec.md` 的关系（2026-12-06 补）
+
+本规范是 `web-page-spec.md` 红线 1「自包含单文件」的**唯一例外**：讲解页允许外链共享 CSS，其余页面仍须自包含。两条规范按此边界执行，不要互相套用。
+
+- 走本规范的页面：读取型长文（课件逐页精讲、章节讲解）。判据是 `body.lesson-redesign`。
+- 走 `web-page-spec.md` 的页面：技术栈模块、全景、阶段总结、资料型汇总。判据是 `body` 无 `lesson-redesign`。
+
+**迁移现状**：全部 31 个内容页中，已接入 `lesson-page.css` 的仅 2 页（`courses/compile/自底向上语法分析概述·图文精讲-v2.html`、`courses/database/数据库系统·02-关系模型.html`）。其余页面仍用外壳内联 CSS。**清单以 `references/website-adapter.md` 第 11 节为唯一准，勿凭本段数字判断。**
+
 ## 验收基准
 
 - 桌面：标题区、侧栏、正文卡片和工具栏视觉层级一致；目录可滚动且不会覆盖正文。

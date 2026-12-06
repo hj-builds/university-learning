@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.3.0 修订（2026-12-06，未升版本号）
+
+只修"规范说了、仓库里没有 / 说了、实际不是"的不一致，不改教学流程。
+
+- `scripts/page_check.py`：占位符检查改为正则，覆盖 `@@X@@` 与 `{{X}}` 未被替换的情形。原先只认 4 个固定串，`@@BASE_STYLE@@` 这类模板标记能蒙过自检。
+- 仓库根新增 `templates/page-skeleton.html`、`templates/base-style.css`；`spec/web-page-spec.md` 升 v2.1（骨架分 A/B 两档、6 种内容块给出样式实现、红线 1 与红线 4 按实况校正、`site-nav.js` 能力边界写明、`scripts/` 路径改为相对 skill 目录）。`spec/lesson-page-design.md` 补「与 web-page-spec 的关系」段。
+- `references/website-adapter.md`：第 7 节确定 `learning-data/` 的 gitignore 口径（只跟踪 README）；新增第 11 节记录讲解页基准迁移清单与归档页登记策略。
+- `SKILL.md`：文件结构补 `templates/`；网站登记一节补"被新版本取代的旧页"处理规则。
+
 ## 2.3.0
 
 - 保留 2.2.0 的课件、双语翻译、理论课程、实验指导、技术栈实践、归档和网页构建能力。

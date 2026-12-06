@@ -1,4 +1,4 @@
-const CACHE_NAME = 'study-hub-v1';
+const CACHE_NAME = 'study-hub-v2';
 /* 静态资源 cache-first：图标、manifest；大体积课件页也走 cache-first（内容更新靠 CACHE_NAME 版本号 +1） */
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png'];
 

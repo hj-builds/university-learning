@@ -1,7 +1,7 @@
 {
-  "name": "学习总台",
-  "short_name": "学习总台",
-  "description": "多课程课件学习工作台",
+  "name": "学习工作台",
+  "short_name": "学习工作台",
+  "description": "多课程课件与技术栈学习工作台",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -17,7 +17,7 @@
  5. 桌面(1440)与手机(390)横向溢出 == 0
  6. 元素重叠检测：h2/h3/goal/gate/header 两两无 >8px 重叠
  7. 坏图 = 0（无 src 的放大容器 img 除外）
- 8. 占位符 = 0（TODO/待填/XXX/@@CONTENT@@/{{TITLE}})
+ 8. 占位符 = 0（TODO/待填，以及模板骨架的 @@X@@ / {{X}} 未被替换）
  9. 乱码三查：\\ufffd 替换符、残留 \\| 转义、未渲染实体
 10. 体积 <= 500KB（总台内嵌页不受此限，另计）
 11. 顶部固定元素 top >= 38px（手机状态栏避让）
@@ -117,10 +117,13 @@ def run(path, hub=False, course=False):
         nb = pg.evaluate("[...document.images].filter(i=>i.src&&(i.src.startsWith('file:')||i.src.startsWith('data:'))&&(!i.complete||i.naturalWidth===0)).length")
         if nb:
             fails.append(f'坏图 {nb} 张')
-        # 8 占位符
-        for pat in ['TODO', '待填', '@@CONTENT@@', '{{TITLE}}']:
+        # 8 占位符（含模板骨架的 @@X@@ / {{X}} 未被替换）
+        for pat in ['TODO', '待填']:
             if pat in html:
                 fails.append(f'残留占位符 {pat}')
+        left = sorted(set(re.findall(r'@@[A-Z0-9_\-]{2,}@@|\{\{[A-Z0-9_\-]{2,}\}\}', html)))
+        if left:
+            fails.append('残留模板占位符：' + ', '.join(left[:6]))
         # 9 乱码
         if '\ufffd' in html:
             fails.append('发现 \\ufffd 替换符')

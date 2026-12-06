@@ -139,7 +139,7 @@ learning-data/
     assets/
 ```
 
-注意：如果仓库作为公开 GitHub Pages 源发布，`learning-data/` 中的文件可能也会被公开访问。若用户不希望公开原始笔记，必须先确认私有归档位置，再将记录存放在仓库外；不得擅自假定其隐私偏好。
+注意：如果仓库作为公开 GitHub Pages 源发布，`learning-data/` 中的文件可能也会被公开访问。**2026-12-06 起处理方式已确定**：仓库内只跟踪 `learning-data/README.md`，其余内容由 `.gitignore`（`learning-data/*` + `!learning-data/README.md`）排除，即本机私有。因此新克隆仓库里该目录只有 README、没有档案是**正常状态**，按"新线建档"处理，不要为了流程完整而补写空档案。若用户决定公开笔记，删掉那两行 gitignore 即可，本文件与 AGENTS.md 无需改动。
 
 ## 8. 部署与验证纪律
 
@@ -170,3 +170,29 @@ learning-data/
 交接还要求迁移前识别并保护实际存在的阅读进度、固定工具栏、目录、页内搜索、图片查看、字号调整、页面编辑/本地保存/导出、前后页、键盘快捷键、移动端菜单以及 PWA/Service Worker 行为。每项功能是否存在必须逐页扫描确认；未检查时标记未知，不得声称已经保留或通过回归。
 
 实际改造按 `site-unification.md` 的五阶段流程进行。不得把某一页面的装饰风格或交互直接扩散到全站；先验证当前页面类型与共享依赖，再定义设计 token 和专用模板。
+
+## 11. 讲解页基准迁移状态（2026-12-06 建立，随仓库更新）
+
+`assets/css/lesson-page.css` + `spec/lesson-page-design.md` 目前只覆盖少数页面。**本清单是唯一准，勿凭 spec 里的数字判断。**
+
+### 已接入 `lesson-page.css` 的页面（2 / 31）
+
+| 页面 | 体裁 |
+|---|---|
+| `courses/compile/自底向上语法分析概述·图文精讲-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
+| `courses/database/数据库系统·02-关系模型.html` | `body.lesson-redesign.text-lesson`（文本讲解） |
+
+### 未接入（29 页）
+
+`courses/database/` 其余 8 页、`courses/compile/` 其余 6 页、`courses/microcomputer/` 2 页、`courses/websphere/` 2 页、`tech/*` 11 页，仍用外壳内联 CSS（`shell.html` / `shell-academic.html` 产物）。
+
+### 推进规则
+
+- 不搞"全站一次性换肤"。改某页内容时，若该页属于读型长文，顺手迁到 `lesson-page.css` 并更新本表；否则不动。
+- 迁一页就把该页从"未接入"移到"已接入"，并注明体裁。账目必须与实际一致。
+- 迁移后必须跑 `page_check.py`（课件页加 `--course`）。
+
+### 归档页登记策略（同日起生效）
+
+- `courses/compile/自底向上语法分析概述·图文精讲.html`（被 `-v2` 取代）、`自底向上语法分析概述·阅读风预览.html`（风格预览）不再进主线链条，登记到 SITEMAP 的独立分组 `编译原理·历史版本`，并在 `courses/compile/index.html` 的「历史版本」区给出入口。
+- 通用规则：**被新版本取代的旧页，用独立 `g` 分组登记 + 目录页归档区入口**，不得混进主线 `prev/next`，也不得删除（版本策略是"新增不覆盖"）。

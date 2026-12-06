@@ -87,7 +87,7 @@ li{margin:4px 0}
 <div class="table-wrapper"><table><thead><tr><th>#</th><th>分析栈</th><th>剩余输入</th><th>动作</th><th>为什么</th></tr></thead><tbody><tr><td>1</td><td>#</td><td>abbcde#</td><td>移入 a</td><td>a 无产生式可归约，只能移</td></tr><tr><td>2</td><td># a</td><td>bbcde#</td><td>移入 b</td><td>Ab 尚未成形</td></tr><tr><td>3</td><td># a b</td><td>bcde#</td><td>归约 b→A</td><td>句柄 b（A→b）</td></tr><tr><td>4</td><td># aA</td><td>bcde#</td><td>移入 b</td><td>Ab 才是产生式右部</td></tr><tr><td>5</td><td># aAb</td><td>cde#</td><td>归约 Ab→A</td><td>句柄 Ab（A→Ab）——递归产生的右部出现了</td></tr><tr><td>6</td><td># aA</td><td>cde#</td><td>移入 c</td><td>aAcBe 还没成形</td></tr><tr><td>7</td><td># aAc</td><td>de#</td><td>移入 d</td><td>—</td></tr><tr><td>8</td><td># aAcd</td><td>e#</td><td>归约 d→B</td><td>句柄 d（B→d）</td></tr><tr><td>9</td><td># aAcB</td><td>e#</td><td>移入 e</td><td>—</td></tr><tr><td>10</td><td># aAcBe</td><td>#</td><td>归约 aAcBe→S</td><td>句柄 = 整个右部</td></tr><tr><td>11</td><td># S</td><td>#</td><td>成功</td><td>栈=开始符且输入读尽</td></tr></tbody></table></div>
 <p>自查三问（答得出就过关）：</p>
 <ol><li>第 5 步为什么不把栈里的 A 也一起归约？（答：句柄是 Ab 整体，b 是 A→Ab 的右部成员，先收 Ab）</li><li>全程共归约几次？（答：5 次）</li><li>如果输入是 #abcde# 会死在哪一步？（答：第 3 步归约出 aA 后输入是 c，aAcBe 缺 b，栈顶无句柄 → 失败 error）</li></ol>
-<p>下一讲预告：简单优先方法落地——优先关系矩阵怎么用布尔矩阵机械构造、完整分析程序怎么写。把本页 &lt; = &gt; 三关系先记熟，下讲直接开矩阵。</p></section></main><script>
+<p>下一讲预告：简单优先方法落地——优先关系矩阵怎么用布尔矩阵机械构造、完整分析程序怎么写。把本页 &lt; = &gt; 三关系先记熟，下讲直接开矩阵。</p></section></main><script src="../../assets/js/site-nav.js"></script><script>
 var bar=document.getElementById('pbar');
 function onScroll(){var d=document.scrollingElement;var p=d.scrollTop/(d.scrollHeight-d.clientHeight);bar.style.width=(p*100)+'%';
 var secs=[].slice.call(document.querySelectorAll('section.blk'));var cur=null;

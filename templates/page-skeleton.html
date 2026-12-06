@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{COURSE}} · {{PAGE_TITLE}}</title>
+<!--
+  使用步骤（B 档：无法运行 md2html.py + build.py 时的手写骨架）
+  1. 把 templates/base-style.css 全文粘贴进下面 <style id="base"> 的 @@BASE_STYLE@@ 处，禁止精简。
+  2. 替换 {{COURSE}} {{PAGE_TITLE}} {{LEAD}} {{META}} 等占位符；交付前 page_check.py 会拦未替换的 {{…}} 与 @@…@@。
+  3. 一个 <h2> = 一个 section.blk，id 依次 s01、s02…；目录由页面底部脚本自动生成，不要手写 <a>。
+  4. 正文只用 §二 的 6 种内容块：.sec-p / .sec-code / .sec-table / .sec-note / .sec-warn / .sec-goal。
+  5. 放在 courses/<slug>/ 或 tech/<slug>/ 下，把 site-nav.js 的相对层级改对（本骨架默认两层子目录）。
+  6. 到 assets/js/site-nav.js 的 SITEMAP 登记本页，并回改相邻页 prev/next。
+  A 档（能跑脚本）不要用本文件，直接用 skill/university-learning-skill/assets/web/shell-academic.html。
+-->
+<style id="base">
+@@BASE_STYLE@@
+</style>
+<style id="page">
+/* 骨架自带的最小页头样式（base-style.css 未覆盖的部分） */
+.hd{text-align:center;padding:10px 0 26px}
+.hd h1{margin:10px auto 12px}
+.hd .subtitle{margin:0 auto;max-width:680px}
+main{flex:1;min-width:0}
+@media (max-width:860px){.hd{padding:6px 0 18px}}
+</style>
+</head>
+<body>
+
+<div class="progress" id="bar"></div>
+<button class="tocfab" id="tocFab" aria-label="打开目录">☰ 目录</button>
+<div class="toc-mask" id="tocMask"></div>
+<nav class="toc-drawer" id="tocDrawer" aria-hidden="true" aria-label="目录抽屉">
+  <div class="td-head"><span class="toc-title">目 录</span><button id="tocClose" aria-label="收起目录">✕</button></div>
+  <div class="td-list" id="tocList"></div>
+</nav>
+
+<div class="layout">
+  <nav class="toc" id="tocNav" aria-label="本页目录"><div class="toc-title">目 录</div></nav>
+  <main>
+    <div class="wrap" id="wrap">
+
+      <header class="hd">
+        <span class="doc-type">{{COURSE}}</span>
+        <h1>{{PAGE_TITLE}}</h1>
+        <p class="subtitle">{{LEAD}}</p>
+        <div class="meta">{{META}}</div>
+      </header>
+
+      <section class="blk" id="s01">
+        <h2><span class="pn">01</span>本节标题</h2>
+
+        <div class="sec-goal">
+          <b>本节你将：</b>
+          <ul>
+            <li>能说清一个概念的定义与它解决什么问题</li>
+            <li>能动手跑出一个可观测的结果</li>
+          </ul>
+        </div>
+
+        <p class="sec-p">先给概念一句话，再给严谨定义，然后一个例子，最后点一个易错点。英文术语首现时写成
+          <code>Term（中文译名）</code>，例如 <code>predictive parsing（预测分析）</code>。</p>
+
+        <pre class="sec-code"><code># 每行都要有注释：这条命令做什么、为什么用它
+python3 scripts/page_check.py courses/compile/xxx.html --course   # 课件页模式，体积上限 2500KB</code></pre>
+
+        <div class="sec-table">
+          <table>
+            <thead><tr><th>概念</th><th>作用</th><th>易错点</th></tr></thead>
+            <tbody>
+              <tr><td>FIRST 集</td><td>决定移进还是归约</td><td>把 ε 直接写进去，而非标记 nullable</td></tr>
+              <tr><td>FOLLOW 集</td><td>决定归约后看哪个符号</td><td>漏掉结束符 $</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="blk" id="s02">
+        <h2><span class="pn">02</span>易错点与补充</h2>
+
+        <div class="sec-warn"><b>注意：</b>表格单元格里不要放含竖线的 SQL 或逻辑表达式，写进 <code>.sec-code</code>。</div>
+
+        <p class="sec-p">引用后文概念时写「先记结论，第 N 节详述」，不在此展开。</p>
+
+        <div class="sec-note"><b>我的补充：</b>超纲内容必须标 <code>[延伸]</code>，技术栈线标 <code>[后置→Mxx]</code>。</div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/js/site-nav.js"></script>
+<script>
+/* 目录生成 + scroll-spy + 移动抽屉（B 档骨架自带，勿删） */
+(function () {
+  var nav = document.getElementById('tocNav'),
+      list = document.getElementById('tocList'),
+      fab = document.getElementById('tocFab'),
+      drawer = document.getElementById('tocDrawer'),
+      mask = document.getElementById('tocMask'),
+      closeBtn = document.getElementById('tocClose'),
+      secs = [].slice.call(document.querySelectorAll('section.blk[id]'));
+
+  if (!nav || !secs.length) return;
+
+  var html = '';
+  secs.forEach(function (s) {
+    var h2 = s.querySelector('h2');
+    if (!h2) return;
+    var t = h2.textContent.trim().replace(/\s+/g, ' ');
+    html += '<a href="#' + s.id + '">' + t + '</a>';
+  });
+  nav.insertAdjacentHTML('beforeend', html);
+  if (list) list.innerHTML = html;
+
+  function open() { drawer.classList.add('on'); mask.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); }
+  function shut() { drawer.classList.remove('on'); mask.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); }
+  if (fab) fab.addEventListener('click', open);
+  if (mask) mask.addEventListener('click', shut);
+  if (closeBtn) closeBtn.addEventListener('click', shut);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  if (list) list.addEventListener('click', function (e) { if (e.target.tagName === 'A') shut(); });
+
+  /* scroll-spy */
+  if ('IntersectionObserver' in window) {
+    var links = [].slice.call(nav.querySelectorAll('a'));
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  /* 阅读进度条 */
+  var bar = document.getElementById('bar');
+  if (bar) addEventListener('scroll', function () {
+    var d = document.documentElement, h = d.scrollHeight - d.clientHeight;
+    bar.style.width = (h > 0 ? (d.scrollTop / h) * 100 : 0) + '%';
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
