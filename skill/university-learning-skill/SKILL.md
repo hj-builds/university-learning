@@ -66,7 +66,7 @@ md 是唯一真源（我维护，追问就地合并）；网页给用户读/改�
 先答（不阻塞学习）→ 后留痕（Q 编号全局连续，就地插入笔记正文）→ 理解偏差写入档案薄弱点清单。回写标准只有一条：能否减少下次重新理解的成本。
 
 ### 6.5 网页风格可选项（2026-12-01 新增）
-整合页/复盘/资料型长文页面可选「学术报告风」（用户 2026-12-01 明确认可）：衬线标题、左侧 sticky 目录（top ≥38px，自带 scroll-spy）、蓝条代码块、斑马纹表格、:::goal/gate/badge 块映射。完整 CSS 与骨架规范见 `references/web-style-academic.md`；课件逐页精讲页仍走原体例。
+整合页/复盘/资料型长文页面可选「学术报告风」（用户 2026-12-01 明确认可）：衬线标题、左侧 sticky 目录（top ≥38px，自带 scroll-spy）、蓝条代码块、斑马纹表格、:::goal/gate/badge 块映射。完整 CSS 与骨架规范见 `references/web-style-academic.md`。**2026-12-07 起学术风是全站唯一外壳**：课件逐页精讲、技术栈、实验复盘一律使用同一套外壳内联 `templates/base-style.css`，`assets/css/lesson-page.css` 与 `body.lesson-redesign` 退役；页面底色纯白，禁用米黄纸张色（`spec/web-page-spec.md` §0.1）。
 **可编辑版**：`assets/web/shell-academic.html`（学术风外壳，用户拍板：无「插入块」菜单、无右侧 rail）。编辑逻辑沿用原 shell 全套（contenteditable/删除手柄/撤销栈/localStorage 保存/导出/搜索/字号/所属目录返回），DOM 语义不变（section.blk + 原块类名），换肤不动 JS。回归项：改字/撤销/重做/保存→刷新/还原/搜索/删除手柄/导出/移动端溢出=0（2026-12-01 已全绿）。
 
 ### 7. 交付前自检清单（2026-11-22 确立；每次生成页面/更新网站目录后、发送链接前逐条跑，任一 ✗ 修完再交付）

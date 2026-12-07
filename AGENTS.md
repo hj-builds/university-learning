@@ -26,5 +26,5 @@
 
 ## 其他规范
 
-- 网页视觉与结构规范见 `spec/web-page-spec.md`（v2.1）；讲解页另有 `spec/lesson-page-design.md`。与 skill references 冲突时，以 skill 内最新 references 为准。
+- 网页视觉与结构规范见 `spec/web-page-spec.md`（v2.3）：全站只用学术风外壳（`templates/base-style.css` 内联 + 统一 DOM），页面底色必须纯白、禁用米黄纸张色。`spec/lesson-page-design.md` 已归档。与 skill references 冲突时，以 skill 内最新 references 为准。
 - `templates/` 只放两份可复制的起点文件（骨架 + 基础样式），不放任何已发布页面。

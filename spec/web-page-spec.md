@@ -1,8 +1,13 @@
-# 学习网站·网页制作规范（v2.2）
+# 学习网站·网页制作规范（v2.3）
 
 > **本文档的目标**：任何平台的 agent（ChatGPT / Claude Code / 其他）拿到本规范，不需要额外背景，就能产出与本站现有页面完全同款的学习网页。
 > 站点：https://hj-builds.github.io/university-learning/
-> 版本：v2.2 ｜ 2026-12-07 ｜ v2.1 于 2026-12-06 ｜ v2.0 定稿于 2026-12-05
+> 版本：v2.3 ｜ 2026-12-07 ｜ v2.2 于 2026-12-07 ｜ v2.1 于 2026-12-06 ｜ v2.0 定稿于 2026-12-05
+
+**v2.3 修订（2 项，均为"统一口径"）**
+
+1. **全站只保留一套外壳**（学术风）。`assets/css/lesson-page.css` 与 `body.lesson-redesign` 退役，所有内容页统一内联 `templates/base-style.css` + 同一套外壳 DOM。原先"讲解页允许外链共享 CSS"的例外一并取消——两种基样式并存，正是配色、目录、导出行为各不一致的根源。
+2. **配色硬约束**：页面底色必须是 `#ffffff`，禁止米黄/暖白"纸张色"（`#faf9f6`、`#fdf9ee`、`#fdf8ec`、`#fffdf7` 等）。语义只靠左侧色条区分：蓝=补充、红=警示、金=目标。见 §0.1。
 
 **v2.2 修订（2 项）**
 
@@ -29,40 +34,34 @@
 
 ---
 
-## 一、页面骨架（两种合法骨架，禁止自创第三种）
+## 0.1 配色硬约束（v2.3）
 
-页面骨架分两条路径，**选一条，不要混**。两者的区别只在"谁提供目录、搜索和编辑能力"，内容区结构完全相同。
+页面要像**普通网页**，不像纸质书。三条硬规则：
 
-### A 档：外壳构建（能跑 Python 时首选）
+| 规则 | 要求 | 反例 |
+|---|---|---|
+| 底色 | 页面 `background` 必须 `#ffffff`，正文 `#1a1a1a` | `#faf9f6`、`#fdf9ee`、`#fdf8ec` 这类暖白纸张色 |
+| 语义 | 只允许三种语义色条：蓝 `#0d47a1`（补充）、红 `#b71c1c`（警示）、金 `#c9a227`（目标） | 自创第四种主色；用整块米黄底表达"重要" |
+| 块底 | 提示块底色近白或浅灰蓝（`#f5f7fa` / `#fbfcfe`），靠左侧 3~4px 色条区分 | 整块黄底 + 深黄文字 |
 
-外壳 = `skill/university-learning-skill/assets/web/shell-academic.html`（技术栈/资料页）或 `shell.html`（课件逐页页）。
-外壳里已内联全部 CSS、工具栏 DOM、`nav.toc#tocNav` 左目录容器、移动抽屉、搜索面板和编辑/导出 JS，内容区是一个插槽：
+理由：暖色纸张底在长文里持续压低对比度，截图与打印发灰；语义交给色条，读者扫一眼就知道是"补充"还是"警示"，不必依赖底色深浅。`templates/base-style.css` 已按此实现，改基准先改它，不要在单页覆盖。
 
-```html
-<div class="layout">
-  <nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
-  <main><div class="wrap" id="wrap">@@CONTENT@@</div></main>
-</div>
-```
+---
 
-`@@CONTENT@@` 由 `scripts/build.py` 用 md2html 产出的片段填充。**A 档下左侧目录由外壳 JS 扫描 h2 自动生成，页面里禁止手写 `<nav class="toc">`，也禁止自己再写一份工具栏。**
+## 一、页面骨架（唯一，禁止自创）
 
-> 下面两条命令在 `skill/university-learning-skill/` 目录下执行（`scripts/`、`assets/` 都相对该目录）；`--out` 与 `--site-nav` 则按站点根计算。
+全站内容页共用**一套**外壳，DOM 与样式固定。产出方式有两条，区别只在"谁来写"：
 
-```bash
-python3 scripts/md2html.py --md learning-data/tech/<栈>/notes/01-xxx.md --out _build/01-pages.html
-python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
-  --shell assets/web/shell-academic.html --out tech/<栈>/01-xxx-v1.html \
-  --kind module --max-kb 500 --site-nav ../../assets/js/site-nav.js
-```
+- **A 档（能跑脚本）**：`scripts/build.py` + `assets/web/shell-academic.html`，内容由 md2html 填充插槽。
+- **B 档（只能手写）**：复制 `templates/page-skeleton.html`，替换占位符。
 
-### B 档：手写骨架（无法执行脚本时）
-
-直接复制 `templates/page-skeleton.html`，按文件头的 6 步改。它自带：`nav.toc#tocNav` 左目录容器 + 约 30 行目录生成/scroll-spy/移动抽屉脚本 + 阅读进度条 + 7 种内容块示例（含「图 + `sec-trans` 译文」示范） + `site-nav.js` 一行。
+两条路产出的 DOM 必须完全一致：
 
 ```html
-<body>
+<body [data-source-lang="en"]>
   <div class="progress" id="bar"></div>
+  <div class="toolbar">…总台/搜索/字号/编辑/保存/导出…</div>
+  <div class="banner" id="banner">…</div>
   <button class="tocfab" id="tocFab">☰ 目录</button>
   <div class="toc-mask" id="tocMask"></div>
   <nav class="toc-drawer" id="tocDrawer">…</nav>
@@ -71,25 +70,33 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
     <nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
     <main>
       <div class="wrap" id="wrap">
-        <header class="hd">…</header>
+        <header>…</header>
         <section class="blk" id="s01">…</section>
-        <section class="blk" id="s02">…</section>
       </div>
     </main>
   </div>
 
   <script src="../../assets/js/site-nav.js"></script>
-  <script> /* 目录生成 + scroll-spy + 抽屉，勿删 */ </script>
+  <script>/* 目录生成 + scroll-spy + 抽屉，勿删 */</script>
 </body>
 ```
 
-**B 档的能力边界（如实告知用户，不要承诺）**：只有目录、阅读进度和页间导航。**没有**搜索、字号调节、contenteditable 编辑、撤销、暂存本机、导出——这些是外壳 JS 的功能，A 档才有。
+**样式挂载**（v2.3 硬性要求）：
 
-### 两档共同点
+```html
+<head>
+  <style id="base">/* templates/base-style.css 全文，禁止精简 */</style>
+  <style id="page">/* 仅本页私有样式；没有就整块省略 */</style>
+</head>
+```
+
+要点：
 
 - 一个 `<h2>` = 一个 `section.blk`，`id` 依次 `s01、s02…`；顺序即目录顺序。
-- 内容只写在 `section.blk` 内；header 只放类型标签、标题、导语、元信息行。
-- **唯一允许的骨架就这两种**（A 档用外壳、B 档用 templates 骨架）。自创 DOM 结构 = 打回。
+- 左侧目录与移动抽屉由脚本扫描 `section.blk[id]` 的 h2 生成，**页面里禁止手写目录 `<a>`**（手写会与自动生成双份）。
+- 内容只写在 `section.blk` 内；`<header>` 只放类型标签、标题、导语、元信息行。
+- `body` 不带 `lesson-redesign` / `slide-lesson` / `text-lesson` 等旧类。
+- 旧页面迁移时，脚本重建外壳后**必须**用 `page_check.py` 复验——历史页的导出函数里常带 `<div`、`<style>`、`</body>` 字面量，盲改会截断 JS。
 
 ---
 
@@ -147,7 +154,7 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 **验收**：每个英文课件 `<figure>` 后面必须有一个 `.sec-trans`；数量不等即视为漏译。
 
 其他规则：
-- **这 7 个类的样式统一由 `templates/base-style.css` 实现**（讲解页另份实现在 `assets/css/lesson-page.css`）。页面里禁止再写一套 `.sec-*`，也禁止只写类名不给样式——那样页面会渲染成裸文本。
+- **这 7 个类的样式统一由 `templates/base-style.css` 实现**（全站唯一基准，v2.3 起不再有第二份）。页面里禁止再写一套 `.sec-*`，也禁止只写类名不给样式——那样页面会渲染成裸文本。
 - 超纲/课件未讲的内容必须标 `[延伸]`（技术栈线标 `[后置→Mxx]`）。
 - 引用后文概念时写「先记结论，第 N 节详述」，不展开。
 
@@ -156,7 +163,7 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 ## 三、硬性红线（违反任意一条 = 打回重做）
 
 1. **自包含单文件**：图片 base64 内嵌（WebP、宽≤1600px、质量≈82）；CSS/JS 全内嵌；不引外部 CDN、字体、统计脚本。
-   **唯一例外（v2.1）**：讲解页（`body.lesson-redesign`）改用共享样式 `<link href="../../assets/css/lesson-page.css">`，见 `spec/lesson-page-design.md`。该例外只开给讲解页；导出独立 HTML 时必须把这份 CSS 内联回去，并把移动目录 DOM 一起带走，否则离线打开会丢样式和目录。
+   样式一律写在页内：`style#base` 装 `templates/base-style.css` 全文，`style#page` 装本页私有样式。**v2.3 起没有任何"外链共享 CSS"的例外**；全站唯一合法的外链是 `assets/js/site-nav.js`。
 2. **单页 ≤500KB**（构建脚本会校验）。
 3. **顶部固定元素定位 ≥38px**：手机状态栏会遮挡 top:0~15px 的元素，禁止使用。
 4. **三个禁止**：A 档页面不得自带 `<nav class="toc">`（外壳生成；B 档相反，必须由骨架自带，见 §一）；不加右下角悬浮按钮（左下角「☰ 目录」是移动端唯一合法浮钮）；不加第二个返回入口。
@@ -218,6 +225,8 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 - [ ] 所有代码块带注释，大小写未改写
 - [ ] 英文术语首现已解释
 - [ ] 无「去看课件」式指引
+- [ ] 页面底色为 `#ffffff`，无米黄/暖白纸张色（§0.1）
+- [ ] 没有引用 `lesson-page.css`，`body` 也没有 `lesson-redesign` 类
 - [ ] 图片 base64 内嵌且无占位图
 - [ ] 标题/导语/元信息行齐全
 - [ ] 页面私有 script 仅一个
@@ -241,4 +250,4 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 1. **图片策略**：当前红线 1 为 base64 内嵌（自包含但单页体积大）；备选为 `images/` 目录外链（仓库清爽、加载快，但页面不自包含）。**建议改外链**——迟迟未定，先按现状执行。
 2. **课件逐页精讲页**（原图+讲解体例）是否并入本规范单列一节，还是维持独立体例（现由 `course-page-format.md` + `shell.html` 独立管辖）。
 3. **双线维护**（课件线/技术栈线的完整流程）暂缓，本规范仅覆盖网页制作环节；完整流程见 `skill/university-learning-skill/SKILL.md`。
-4. **讲解页基准推广**（v2.1 新增）：`assets/css/lesson-page.css` 目前只有 2 页接入（`自底向上语法分析概述·图文精讲-v2`、`数据库系统·02-关系模型`），其余 29 页仍用旧外壳内联 CSS。是否按"每改一页就顺手迁一页"推进，待定；已迁移清单见 `skill/.../references/website-adapter.md` 第 11 节。
+4. ~~讲解页基准推广~~：**v2.3 已收口**。全部内容页统一为学术风外壳（`base-style.css` 内联 + 统一 DOM），`lesson-page.css` 退役。唯一例外是 `courses/compile/自底向上语法分析概述·阅读风预览.html`——版式试验稿，按存档保留原样，不参与统一。

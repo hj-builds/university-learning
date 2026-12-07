@@ -1,15 +1,19 @@
 /* ============================================================================
-   base-style.css — 学术风全局样式（web-page-spec v2.1 唯一基础样式）
-   来源：skill/university-learning-skill/assets/web/shell-academic.html 内联 <style id="maincss">
-   用途：制作新页时，将本文件【整段】粘贴进页面 <head> 的 <style>，禁止精简、禁止改写令牌。
+   base-style.css — 全站唯一视觉基准（学术风外壳）
+   规则来源：spec/web-page-spec.md（v2.3 起为唯一外壳，不再有第二种页面基样式）
+
+   用法：制作页面时把本文件【整段】内联进 head 的 style#base，
+   禁止精简、禁止改写令牌、禁止再引外部样式表。
 
    只允许改三处：
-     1) :root 里的设计令牌（颜色/字体/宽度）——改前先确认不影响既有页面
-     2) 追加页面私有的组件样式（写在文件末尾，用「页面私有」注释块分隔）
-     3) 不新增外部 @import / CDN 字体
+     1) :root 的设计令牌（颜色/字体/宽度）——改前先确认全站影响
+     2) 在文件末尾追加组件样式（用「页面私有」注释块分隔）
+     3) 页面私有样式写在独立的 style#page 里，不要混进来
 
-   与 lesson-page.css 的关系：讲解页（body.lesson-redesign）不复制本文件，
-   改用 <link href="../../assets/css/lesson-page.css">，见 spec/web-page-spec.md 红线 1 例外条款。
+   配色硬约束（spec §0.2）：
+     · 页面底色必须是 #ffffff，禁止米黄/暖白纸张色（#faf9f6 / #fdf9ee / #fdf8ec …）
+     · 语义只靠左侧色条区分：蓝=补充说明、红=警示、金=目标，块底色一律近白或浅灰蓝
+     · 正文 #1a1a1a、强调 #0d47a1、警示 #b71c1c，不自创第四种主色
    ============================================================================ */
 :root{
   --bg:#ffffff;--text:#1a1a1a;--muted:#555;--primary:#0d47a1;--accent:#b71c1c;
@@ -98,7 +102,7 @@ h1{font-family:var(--serif);font-size:26px;line-height:1.4;margin:8px auto 12px;
 /* ---------- 内容 ---------- */
 .wrap{outline:none}
 .wrap{zoom:var(--fs,1)}
-body.editing .wrap{outline:2px dashed var(--primary);outline-offset:8px}
+body.editing .wrap{outline:none}   /* 编辑态只用光标与 ✎ 按钮状态提示，不套整页虚线框 */
 h2{font-family:var(--serif);font-size:21px;margin:42px 0 14px;padding-bottom:8px;
   border-bottom:1px solid var(--border);scroll-margin-top:70px}
 h2 .pn{font-family:var(--mono);font-size:12.5px;color:var(--primary);margin-right:12px;letter-spacing:.06em}
@@ -131,8 +135,8 @@ li{margin-bottom:8px}
 .mono{font-family:var(--mono);font-size:12.6px}
 .kg{color:#2f7a5e}.ka{color:#a06a12}.kr{color:#a33}
 .hl{background:#e8f0fb}
-.note{background:#fdf9ee;border:1px solid #f0e4c8;padding:14px 18px;margin:16px 0;
-  font-size:14.8px;color:#6b5527;border-radius:4px}
+.note{background:#f5f7fa;border:1px solid #dde5ef;border-left:4px solid var(--primary);padding:14px 18px;margin:16px 0;
+  font-size:14.8px;color:#37475e;border-radius:0 4px 4px 0}
 .warn{background:#fdf5f3;border:1px solid #f0d6cf;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#7c3a2a;border-radius:4px}
 .ok{background:#f4faf6;border:1px solid #d6ecdc;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#2c5c42;border-radius:4px}
 .concl{margin:20px 0;padding:16px 20px;background:var(--hl);border-left:4px solid var(--primary);
@@ -156,8 +160,8 @@ li{margin-bottom:8px}
 .badge{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;
   padding:3px 12px;border-radius:12px;margin:0 0 10px;background:#eef2f8;color:var(--primary)}
 .badge.main{background:#eef2f8;color:var(--primary)}
-.badge.branch{background:#f2efe8;color:#7a7166}
-.badge.patch{background:#fdf1e6;color:#8a5320}
+.badge.branch{background:#f1f3f6;color:#5f6b7a}
+.badge.patch{background:#f2f4f7;color:#7a6550}
 .modflags{margin:-4px 0 18px}
 .goal{background:#f0f7ff;border:1px solid var(--border);border-left:4px solid var(--primary);
   padding:14px 18px;margin:18px 0;border-radius:4px;font-size:14.8px;color:#28425e}
@@ -184,8 +188,10 @@ li{margin-bottom:8px}
 
 /* ---------- 图片 / 放大 ---------- */
 figure.shot{margin:20px 0 22px;text-align:center}
-img.shot{max-width:100%;height:auto;border:1px solid var(--border);border-radius:4px;margin:10px 0;
-  cursor:zoom-in;box-shadow:0 6px 18px rgba(13,71,161,.10)}
+img.shot{max-width:min(100%,var(--shot-max,620px));max-height:var(--shot-maxh,52vh);width:auto;height:auto;
+  border:1px solid var(--border);border-radius:6px;margin:10px auto;display:block;
+  cursor:zoom-in;box-shadow:0 6px 18px rgba(13,71,161,.10);object-fit:contain}
+figure.shot-lg img.shot{max-width:100%;max-height:none}
 body.editing figure.shot img{cursor:text}
 figure.shot figcaption{margin-top:9px;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:.04em}
 .zoom{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;
@@ -217,8 +223,8 @@ body.editing p:empty::before,body.editing .note:empty::before,body.editing .quot
   padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;
   transition:.25s;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.banner{max-width:740px;margin:0 auto 14px;background:#fdf9ee;border:1px solid #f0e4c8;
-  border-radius:6px;padding:10px 16px;font-family:var(--sans);font-size:12.5px;color:#6b5527;
+.banner{max-width:740px;margin:0 auto 14px;background:#eef2f8;border:1px solid #d7e1ee;
+  border-radius:6px;padding:10px 16px;font-family:var(--sans);font-size:12.5px;color:#37475e;
   display:none;align-items:center;gap:10px}
 .banner.on{display:flex}
 .banner button{margin-left:auto;font-family:var(--sans);font-size:12.5px;color:#8a6a2a;
@@ -305,8 +311,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   background:#eef2f8;font-size:14.5px;line-height:1.85}
 .sec-warn{margin:16px 0;padding:14px 16px;border-left:3px solid var(--accent);border-radius:4px;
   background:#fcf0ef;font-size:14.5px;line-height:1.85}
-.sec-goal{margin:16px 0;padding:14px 16px;border:1px solid #e8d9a8;border-radius:6px;
-  background:#fdf8ec;font-size:14.5px;line-height:1.85}
+.sec-goal{margin:16px 0;padding:14px 16px;border:1px solid #e3e8ef;border-left:4px solid #c9a227;
+  border-radius:0 6px 6px 0;background:#fbfcfe;font-size:14.5px;line-height:1.85}
 .sec-goal ul{margin:8px 0 0;padding-left:20px}
 .sec-goal li{margin:4px 0}
 

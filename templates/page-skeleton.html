@@ -125,27 +125,35 @@ where dept_name = 'Comp. Sci.';</code></pre>
 
 <script src="../../assets/js/site-nav.js"></script>
 <script>
-/* 目录生成 + scroll-spy + 移动抽屉（B 档骨架自带，勿删） */
+/* 目录生成 + scroll-spy + 移动抽屉（勿删） */
 (function () {
   var nav = document.getElementById('tocNav'),
       list = document.getElementById('tocList'),
       fab = document.getElementById('tocFab'),
       drawer = document.getElementById('tocDrawer'),
       mask = document.getElementById('tocMask'),
-      closeBtn = document.getElementById('tocClose'),
-      secs = [].slice.call(document.querySelectorAll('section.blk[id]'));
+      closeBtn = document.getElementById('tocClose');
+  if (!nav) return;
 
-  if (!nav || !secs.length) return;
+  /* 有 section.blk[id] 的页：扫描 h2 生成目录；
+     手写目录的老页：直接用 nav 里已有的 <a> 镜像到抽屉。 */
+  var secs = [].slice.call(document.querySelectorAll('section.blk[id]'));
+  if (secs.length) {
+    var html = '';
+    secs.forEach(function (s) {
+      var h2 = s.querySelector('h2');
+      if (!h2) return;
+      var c = h2.cloneNode(true);
+      [].forEach.call(c.querySelectorAll('.pages, .pn, button, .ins, .del'), function (x) { x.remove(); });
+      var t = c.textContent.trim().replace(/\s+/g, ' ');
+      html += '<a href="#' + s.id + '">' + t + '</a>';
+    });
+    nav.insertAdjacentHTML('beforeend', html);
+  }
 
-  var html = '';
-  secs.forEach(function (s) {
-    var h2 = s.querySelector('h2');
-    if (!h2) return;
-    var t = h2.textContent.trim().replace(/\s+/g, ' ');
-    html += '<a href="#' + s.id + '">' + t + '</a>';
-  });
-  nav.insertAdjacentHTML('beforeend', html);
-  if (list) list.innerHTML = html;
+  var links = [].slice.call(nav.querySelectorAll('a'));
+  if (list && links.length)
+    list.innerHTML = links.map(function (a) { return a.outerHTML; }).join('');
 
   function open() { drawer.classList.add('on'); mask.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); }
   function shut() { drawer.classList.remove('on'); mask.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); }
@@ -155,16 +163,18 @@ where dept_name = 'Comp. Sci.';</code></pre>
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
   if (list) list.addEventListener('click', function (e) { if (e.target.tagName === 'A') shut(); });
 
-  /* scroll-spy */
+  /* scroll-spy：优先观察 section.blk[id]，没有就观察目录里指向的锚点 */
   if ('IntersectionObserver' in window) {
-    var links = [].slice.call(nav.querySelectorAll('a'));
+    var targets = secs.length ? secs
+      : links.map(function (a) { var id = (a.getAttribute('href') || '').slice(1); return id && document.getElementById(id); })
+             .filter(Boolean);
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
         if (!en.isIntersecting) return;
         links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    secs.forEach(function (s) { io.observe(s); });
+    targets.forEach(function (t) { io.observe(t); });
   }
 
   /* 阅读进度条 */

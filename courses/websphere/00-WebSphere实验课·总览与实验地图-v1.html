@@ -1,10 +1,25 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WebSphere 实验课 · 总览与实验地图</title>
-<style id="maincss">
+<style id="base">
+/* ============================================================================
+   base-style.css — 全站唯一视觉基准（学术风外壳）
+   规则来源：spec/web-page-spec.md（v2.3 起为唯一外壳，不再有第二种页面基样式）
+
+   用法：制作页面时把本文件【整段】内联进 head 的 style#base，
+   禁止精简、禁止改写令牌、禁止再引外部样式表。
+
+   只允许改三处：
+     1) :root 的设计令牌（颜色/字体/宽度）——改前先确认全站影响
+     2) 在文件末尾追加组件样式（用「页面私有」注释块分隔）
+     3) 页面私有样式写在独立的 style#page 里，不要混进来
+
+   配色硬约束（spec §0.2）：
+     · 页面底色必须是 #ffffff，禁止米黄/暖白纸张色（#faf9f6 / #fdf9ee / #fdf8ec …）
+     · 语义只靠左侧色条区分：蓝=补充说明、红=警示、金=目标，块底色一律近白或浅灰蓝
+     · 正文 #1a1a1a、强调 #0d47a1、警示 #b71c1c，不自创第四种主色
+   ============================================================================ */
 :root{
   --bg:#ffffff;--text:#1a1a1a;--muted:#555;--primary:#0d47a1;--accent:#b71c1c;
   --border:#ddd;--hl:#f5f5f5;--code-bg:#f6f7f9;--line:#e3e3e3;
@@ -92,7 +107,7 @@ h1{font-family:var(--serif);font-size:26px;line-height:1.4;margin:8px auto 12px;
 /* ---------- 内容 ---------- */
 .wrap{outline:none}
 .wrap{zoom:var(--fs,1)}
-body.editing .wrap{outline:2px dashed var(--primary);outline-offset:8px}
+body.editing .wrap{outline:none}   /* 编辑态只用光标与 ✎ 按钮状态提示，不套整页虚线框 */
 h2{font-family:var(--serif);font-size:21px;margin:42px 0 14px;padding-bottom:8px;
   border-bottom:1px solid var(--border);scroll-margin-top:70px}
 h2 .pn{font-family:var(--mono);font-size:12.5px;color:var(--primary);margin-right:12px;letter-spacing:.06em}
@@ -125,8 +140,8 @@ li{margin-bottom:8px}
 .mono{font-family:var(--mono);font-size:12.6px}
 .kg{color:#2f7a5e}.ka{color:#a06a12}.kr{color:#a33}
 .hl{background:#e8f0fb}
-.note{background:#fdf9ee;border:1px solid #f0e4c8;padding:14px 18px;margin:16px 0;
-  font-size:14.8px;color:#6b5527;border-radius:4px}
+.note{background:#f5f7fa;border:1px solid #dde5ef;border-left:4px solid var(--primary);padding:14px 18px;margin:16px 0;
+  font-size:14.8px;color:#37475e;border-radius:0 4px 4px 0}
 .warn{background:#fdf5f3;border:1px solid #f0d6cf;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#7c3a2a;border-radius:4px}
 .ok{background:#f4faf6;border:1px solid #d6ecdc;padding:14px 18px;margin:16px 0;font-size:14.8px;color:#2c5c42;border-radius:4px}
 .concl{margin:20px 0;padding:16px 20px;background:var(--hl);border-left:4px solid var(--primary);
@@ -150,8 +165,8 @@ li{margin-bottom:8px}
 .badge{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;
   padding:3px 12px;border-radius:12px;margin:0 0 10px;background:#eef2f8;color:var(--primary)}
 .badge.main{background:#eef2f8;color:var(--primary)}
-.badge.branch{background:#f2efe8;color:#7a7166}
-.badge.patch{background:#fdf1e6;color:#8a5320}
+.badge.branch{background:#f1f3f6;color:#5f6b7a}
+.badge.patch{background:#f2f4f7;color:#7a6550}
 .modflags{margin:-4px 0 18px}
 .goal{background:#f0f7ff;border:1px solid var(--border);border-left:4px solid var(--primary);
   padding:14px 18px;margin:18px 0;border-radius:4px;font-size:14.8px;color:#28425e}
@@ -178,8 +193,10 @@ li{margin-bottom:8px}
 
 /* ---------- 图片 / 放大 ---------- */
 figure.shot{margin:20px 0 22px;text-align:center}
-img.shot{max-width:100%;height:auto;border:1px solid var(--border);border-radius:4px;margin:10px 0;
-  cursor:zoom-in;box-shadow:0 6px 18px rgba(13,71,161,.10)}
+img.shot{max-width:min(100%,var(--shot-max,620px));max-height:var(--shot-maxh,52vh);width:auto;height:auto;
+  border:1px solid var(--border);border-radius:6px;margin:10px auto;display:block;
+  cursor:zoom-in;box-shadow:0 6px 18px rgba(13,71,161,.10);object-fit:contain}
+figure.shot-lg img.shot{max-width:100%;max-height:none}
 body.editing figure.shot img{cursor:text}
 figure.shot figcaption{margin-top:9px;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:.04em}
 .zoom{position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;
@@ -211,8 +228,8 @@ body.editing p:empty::before,body.editing .note:empty::before,body.editing .quot
   padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;
   transition:.25s;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.banner{max-width:740px;margin:0 auto 14px;background:#fdf9ee;border:1px solid #f0e4c8;
-  border-radius:6px;padding:10px 16px;font-family:var(--sans);font-size:12.5px;color:#6b5527;
+.banner{max-width:740px;margin:0 auto 14px;background:#eef2f8;border:1px solid #d7e1ee;
+  border-radius:6px;padding:10px 16px;font-family:var(--sans);font-size:12.5px;color:#37475e;
   display:none;align-items:center;gap:10px}
 .banner.on{display:flex}
 .banner button{margin-left:auto;font-family:var(--sans);font-size:12.5px;color:#8a6a2a;
@@ -263,6 +280,96 @@ body.editing p:empty::before,body.editing .note:empty::before,body.editing .quot
 footer{text-align:center;font-family:var(--sans);color:var(--muted);font-size:12px;
   margin-top:26px;padding-top:16px;border-top:1px dotted var(--border)}
 footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
+
+/* ============================================================================
+   内容块（spec/web-page-spec.md §二）—— 一个 <h2> = 一个 section.blk
+   这 6 个类此前只存在于规范文字里，全仓库无样式实现；本段为唯一实现，勿另写一套。
+   ============================================================================ */
+section.blk{background:#fff;border:1px solid var(--border);border-radius:12px;
+  padding:clamp(20px,3vw,34px);margin:0 0 20px;scroll-margin-top:80px}
+section.blk > h2{display:flex;align-items:baseline;gap:10px;margin:0 0 18px;padding:0 0 12px;
+  border-bottom:1px solid var(--line);color:#1b2b42;font-family:var(--serif);
+  font-size:clamp(19px,2.2vw,24px);font-weight:700;line-height:1.45}
+section.blk > h2 .pn{flex:none;padding:3px 9px;border-radius:999px;background:#eef2f8;
+  color:var(--primary);font:700 11px/1.4 var(--mono);letter-spacing:.04em}
+section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(--serif)}
+
+.sec-p{margin:0 0 14px;font-size:15px;line-height:1.9;color:var(--text)}
+.sec-p:last-child{margin-bottom:0}
+
+.sec-code{margin:16px 0;padding:14px 16px;border-left:4px solid var(--primary);border-radius:4px;
+  background:var(--code-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sec-code pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.75;white-space:pre;color:#1f2430}
+.sec-code code{font-family:var(--mono)}
+:not(pre) > code{padding:1px 5px;border-radius:4px;background:var(--hl);color:var(--accent);
+  font-family:var(--mono);font-size:.92em}
+
+.sec-table{margin:16px 0;border:1px solid var(--border);border-radius:6px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch}
+.sec-table table{width:100%;border-collapse:collapse;font-size:14px}
+.sec-table thead th{padding:9px 12px;border-bottom:2px solid var(--primary);background:#eef2f8;
+  font-weight:700;text-align:left;white-space:nowrap}
+.sec-table td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.sec-table tbody tr:nth-child(even){background:var(--hl)}
+
+.sec-note{margin:16px 0;padding:14px 16px;border-left:3px solid var(--primary);border-radius:4px;
+  background:#eef2f8;font-size:14.5px;line-height:1.85}
+.sec-warn{margin:16px 0;padding:14px 16px;border-left:3px solid var(--accent);border-radius:4px;
+  background:#fcf0ef;font-size:14.5px;line-height:1.85}
+.sec-goal{margin:16px 0;padding:14px 16px;border:1px solid #e3e8ef;border-left:4px solid #c9a227;
+  border-radius:0 6px 6px 0;background:#fbfcfe;font-size:14.5px;line-height:1.85}
+.sec-goal ul{margin:8px 0 0;padding-left:20px}
+.sec-goal li{margin:4px 0}
+
+@media (max-width:900px){
+  section.blk{padding:18px 15px;border-radius:10px}
+  section.blk > h2{font-size:19px}
+  section.blk > h3{font-size:16px}
+}
+
+/* ============================================================================
+   课件翻译块 .sec-trans（2026-12-07 新增，规则见 spec/web-page-spec.md §2.7）
+   英文课件页必须一图一译，且按条目分条排版，禁止写成整段。
+   ============================================================================ */
+.sec-trans{margin:4px 0 20px;padding:13px 16px 13px 18px;border-left:3px solid #93aecd;
+  border-radius:0 10px 10px 0;background:#f7f9fc;color:#35455c;font-size:14.5px;line-height:1.82}
+.sec-trans .tr-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 10px;
+  padding:0 0 8px;border-bottom:1px dashed #d7e0ec;color:#5f7793;font-size:12.5px}
+.sec-trans .tr-tag{flex:none;padding:1px 9px;border-radius:999px;background:#e8eff8;
+  color:#2f5d8c;font-size:11px;font-weight:700;letter-spacing:.05em}
+.sec-trans .tr-h b{color:#33445c;font-weight:700}
+.sec-trans .tr-h em{font-style:normal;color:#7b8ca4}
+.sec-trans ul{margin:0;padding-left:0;list-style:none}
+.sec-trans ul>li{position:relative;margin:0 0 7px;padding-left:16px}
+.sec-trans ul>li::before{content:"";position:absolute;left:2px;top:.74em;width:5px;height:5px;
+  border-radius:50%;background:#93aecd}
+.sec-trans ol{margin:0;padding-left:22px}
+.sec-trans ol>li{margin:0 0 7px}
+.sec-trans li:last-child{margin-bottom:0}
+.sec-trans ul ul{margin:6px 0 0}
+.sec-trans ul ul>li::before{width:4px;height:4px;background:#c2d1e3}
+.sec-trans li>ul,.sec-trans li>ol{margin-top:6px}
+.sec-trans code{padding:1px 5px;border-radius:4px;background:#eaf0f7;color:#2f5d8c;
+  font-family:var(--mono);font-size:.92em}
+.sec-trans table{width:100%;margin:8px 0 4px;border-collapse:collapse;font-size:13.5px;line-height:1.65}
+.sec-trans th,.sec-trans td{padding:6px 10px;border:1px solid #dbe3ee;text-align:left;vertical-align:top}
+.sec-trans th{background:#eef3f9;font-weight:700}
+.sec-trans .tr-note{margin-top:9px;padding-top:8px;border-top:1px dashed #d7e0ec;
+  color:#7b8ca4;font-size:13px}
+
+.sec-trans pre{margin:8px 0 6px;padding:10px 13px;border-left:3px solid #b9c9dd;border-radius:4px;
+  background:#edf2f9;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sec-trans li:has(> pre:only-child){padding-left:0}
+.sec-trans li:has(> pre:only-child)::before{display:none}
+.sec-trans pre code{display:block;padding:0;background:none;color:#2c3e55;font-size:12.6px;
+  line-height:1.72;white-space:pre;tab-size:2}
+
+@media (max-width:900px){
+  .sec-trans{padding:11px 13px;font-size:14px}
+  .sec-trans table{font-size:13px}
+  .sec-trans th,.sec-trans td{padding:5px 7px}
+}
+
 </style>
 </head>
 <body>
@@ -695,7 +802,7 @@ footer .end{letter-spacing:.5em;color:var(--muted);margin-bottom:6px}
 
   /* ---------- 导出 ---------- */
   exportBtn.onclick=function(){
-    var css=document.getElementById('maincss').textContent+'\n:root{--fs:'+fsValue()+'}';
+    var css=((document.getElementById('base')||{}).textContent||'')+'\n'+((document.getElementById('page')||{}).textContent||'')+'\n:root{--fs:'+fsValue()+'}';
     var js=document.getElementById('appjs').textContent;
     var content=cleanHTML(wrap.innerHTML);
     var doc='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'

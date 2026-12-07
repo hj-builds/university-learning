@@ -83,11 +83,21 @@ def run(path, hub=False, course=False):
         # 3 目录项数（hub 跳过）
         if toc:
             nsec = pg.evaluate("document.querySelectorAll('section.blk[id]').length")
-            if toc['n'] != nsec:
-                fails.append(f'目录项 {toc["n"]} != 章节数 {nsec}')
-            # 4 残留目录
-            if pg.evaluate("document.querySelectorAll('#wrap > nav').length"):
-                fails.append('主内容区残留目录 nav（双目录冲突）')
+            if nsec:
+                if toc['n'] != nsec:
+                    fails.append(f'目录项 {toc["n"]} != 章节数 {nsec}')
+                # 4 残留目录
+                if pg.evaluate("document.querySelectorAll('#wrap > nav').length"):
+                    fails.append('主内容区残留目录 nav（双目录冲突）')
+            else:
+                # 手写目录的老页没有 section.blk：改为校验每条目录都指向真实锚点
+                dead = pg.evaluate("""(()=>{let n=0;document.querySelectorAll('#tocNav a').forEach(function(a){
+                  var id=(a.getAttribute('href')||'').slice(1);
+                  if(!id||!document.getElementById(id))n++;});return n})()""")
+                if dead:
+                    fails.append(f'目录有 {dead} 条指向不存在的锚点')
+                if not toc['n']:
+                    fails.append('左目录为空')
         # 5 溢出
         ov_d = pg.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
         if ov_d > 0:
