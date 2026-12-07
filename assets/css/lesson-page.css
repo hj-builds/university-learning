@@ -440,8 +440,9 @@ body.lesson-redesign .toc-drawer .td-list a.on {
 }
 
 /* ============================================================================
-   内容块（spec/web-page-spec.md §二）—— 讲解页内的六种块
-   2026-12-06 补：此前 .sec-* 只在 templates/base-style.css 有实现，讲解页引用不到。
+   内容块（spec/web-page-spec.md §二）—— 讲解页内的七种块（含 §2.7 的 .sec-trans）
+   2026-12-06 补 .sec-* 前六种（此前只在 templates/base-style.css 有实现，讲解页引用不到）；
+   2026-12-07 补第七种 .sec-trans（英文课件译文块）。
    令牌沿用上面的 --lesson-*，不另起一套颜色。
    ============================================================================ */
 body.lesson-redesign .sec-p {

@@ -9,7 +9,8 @@
   1. 把 templates/base-style.css 全文粘贴进下面 <style id="base"> 的 @@BASE_STYLE@@ 处，禁止精简。
   2. 替换 {{COURSE}} {{PAGE_TITLE}} {{LEAD}} {{META}} 等占位符；交付前 page_check.py 会拦未替换的 {{…}} 与 @@…@@。
   3. 一个 <h2> = 一个 section.blk，id 依次 s01、s02…；目录由页面底部脚本自动生成，不要手写 <a>。
-  4. 正文只用 §二 的 6 种内容块：.sec-p / .sec-code / .sec-table / .sec-note / .sec-warn / .sec-goal。
+  4. 正文只用 §二 的 7 种内容块：.sec-p / .sec-code / .sec-table / .sec-note / .sec-warn / .sec-goal / .sec-trans。
+     英文课件页必须一图一译，见下方 s03 示例与 spec §2.7。
   5. 放在 courses/<slug>/ 或 tech/<slug>/ 下，把 site-nav.js 的相对层级改对（本骨架默认两层子目录）。
   6. 到 assets/js/site-nav.js 的 SITEMAP 登记本页，并回改相邻页 prev/next。
   A 档（能跑脚本）不要用本文件，直接用 skill/university-learning-skill/assets/web/shell-academic.html。
@@ -84,6 +85,38 @@ python3 scripts/page_check.py courses/compile/xxx.html --course   # 课件页模
         <p class="sec-p">引用后文概念时写「先记结论，第 N 节详述」，不在此展开。</p>
 
         <div class="sec-note"><b>我的补充：</b>超纲内容必须标 <code>[延伸]</code>，技术栈线标 <code>[后置→Mxx]</code>。</div>
+      </section>
+
+      <section class="blk" id="s03">
+        <h2><span class="pn">03</span>英文课件的图与译文（一图一译）</h2>
+
+        <p class="sec-p">本页若含英文课件原图，每张图后必须紧跟它自己的 <code>.sec-trans</code> 翻译块。
+          译文按课件条目分条（<code>&lt;li&gt;</code>／嵌套 <code>&lt;ul&gt;</code>／<code>&lt;table&gt;</code>），
+          禁止写成整段；多行代码整段放 <code>&lt;pre&gt;&lt;code&gt;</code>，不要逐行拆成圆点。</p>
+
+        <figure class="shot"><img class="shot" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MjAiIGhlaWdodD0iMzUwIiB2aWV3Qm94PSIwIDAgNjIwIDM1MCI+CjxyZWN0IHdpZHRoPSI2MjAiIGhlaWdodD0iMzUwIiBmaWxsPSIjZWVmM2Y5Ii8+CjxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSI2MTgiIGhlaWdodD0iMzQ4IiBmaWxsPSJub25lIiBzdHJva2U9IiNjM2QzZTYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iOCA2Ii8+Cjx0ZXh0IHg9IjMxMCIgeT0iMTYwIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZpbGw9IiM1Zjc3OTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuivvuS7tuWOn+WbvuWNoOS9jTwvdGV4dD4KPHRleHQgeD0iMzEwIiB5PSIxOTAiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzhmYTNiYSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pu/5o2i5Li6IGJhc2U2NCBXZWJQ77yI5a694omkMTYwMHB477yMceKJiDgy77yJPC90ZXh0Pgo8dGV4dCB4PSIzMTAiIHk9IjIyMiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjYThiOGNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7oi7Hmlofor77ku7blv4XpobvntKfot58gc2VjLXRyYW5zIOS4reaWh+e/u+ivkeWdl++8iHNwZWMgwqcyLjfvvIk8L3RleHQ+Cjwvc3ZnPg==" alt="课件原图占位">
+          <figcaption>课件页 0.0 · 占位示例（交付前替换为真实课件图）</figcaption></figure>
+
+        <div class="sec-trans">
+          <div class="tr-h"><span class="tr-tag">课件翻译</span><b>课件页 0.0</b><em>Slide Title（课件标题）</em></div>
+          <ul>
+            <li>第一条：对应图上的第一个项目符号，一句话说完，不合并下一条。</li>
+            <li>第二条：有子级就嵌套，例如——
+              <ul>
+                <li>第三条子项：术语首现写「中文（English term）」，之后用中文。</li>
+              </ul>
+            </li>
+            <li>第四条：SQL 关键字与 API 名不翻译，放进 <code>code</code> 原样保留。</li>
+          </ul>
+          <pre><code>-- 多行代码整段放在这里：保留缩进，可横向滚动
+select *
+from student
+where dept_name = 'Comp. Sci.';</code></pre>
+          <div class="tr-note">图中有表格时，译文用 <code>&lt;table&gt;</code> 并套 <code>.tr-scroll</code>；箭头旁标注也要译。</div>
+        </div>
+
+        <p class="sec-p">翻译块只回答「原文说了什么」；紧接着的这一段才回答「它意味着什么、有什么坑」。
+          两块职责不同，不能互相代替。</p>
       </section>
 
     </div>

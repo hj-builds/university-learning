@@ -183,7 +183,7 @@ assets/
   css/common.css
   js/site-nav.js
 templates/                         页面起点（B 档手写用，仓库根）
-  page-skeleton.html               骨架：nav.toc + 目录脚本 + 6 种内容块示例
+  page-skeleton.html               骨架：nav.toc + 目录脚本 + 7 种内容块示例（含图+译文示范）
   base-style.css                   学术风基础样式（整段粘贴，含 .sec-* 实现）
 index.html                         网站首页
 overview.html                      学习内容总览

@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.3.0 修订二（2026-12-07，未升版本号）
+
+- `spec/web-page-spec.md` 升 **v2.2**：内容块 6 种 → 7 种，新增 `sec-trans`（英文课件中文翻译块）与 §2.7 的七条硬性要求（一图一译、按条目分条、术语首现双语、代码不翻译、原文不清标 `[原文不清]`、翻译与讲解分离、页面标 `data-source-lang="en"`）。这条要求原本只在 `references/bilingual-content.md`（原则）与 `course-page-format.md`（Markdown 口径）里，缺的是它在手写 HTML 讲解页上的落地形式。
+- 课件原图收缩：`figure.shot img` 改为 `max-width: min(100%, var(--shot-max, 620px))` + `max-height: var(--shot-maxh, 52vh)`；需要整版大图时给 `figure` 加 `shot-lg`，或就地覆盖 `--shot-max`。
+- `assets/css/lesson-page.css` 与 `templates/base-style.css` 同步实现 `.sec-trans`（含 `pre` 整段代码、`.tr-scroll` 横向滚动表格、纯代码条目去圆点）；`templates/page-skeleton.html` 增 s03「图 + 译文」示例，骨架说明由 6 种内容块改为 7 种。
+- `scripts/page_check.py` 新增第 12 项双语校验：`data-source-lang="en"` 的页面要求「`figure.shot` 数 = `.sec-trans` 数」「每个翻译块至少含 `li`/`table`」「每张图后紧跟翻译块」。同时第 11 项排除站点导航栏 `nav.topnav`（吸顶 `top:0` 是其正确形态，原先四类目录页全被误判）。
+- `references/website-adapter.md`：迁移账目随实际更新为 6 / 36，并登记 `05-SQL基础-v2`（用户自建学术风外壳，不计入迁移债、尚无译文块）为体例例外。
+
 ## 2.3.0 修订（2026-12-06，未升版本号）
 
 只修"规范说了、仓库里没有 / 说了、实际不是"的不一致，不改教学流程。

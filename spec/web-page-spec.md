@@ -21,7 +21,7 @@
 ## 0. 快速上手（TL;DR）
 
 1. 选路径：**能跑 Python 脚本 → A 档**（`shell-academic.html` + `build.py`）；**只能手写 → B 档**（复制 `templates/page-skeleton.html`）
-2. 内容只用 §二 的 6 种内容块
+2. 内容只用 §二 的 7 种内容块（英文课件页另需 `sec-trans`，见 §2.7）
 3. 过一遍 §三 的 9 条红线
 4. 页面加 site-nav.js 一行 + 登记到 `assets/js/site-nav.js` 的 SITEMAP（§四）
 5. 按 §五 跑自检（能跑代码走 A 档，否则 B 档手工清单）
@@ -58,7 +58,7 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 
 ### B 档：手写骨架（无法执行脚本时）
 
-直接复制 `templates/page-skeleton.html`，按文件头的 6 步改。它自带：`nav.toc#tocNav` 左目录容器 + 约 30 行目录生成/scroll-spy/移动抽屉脚本 + 阅读进度条 + 6 种内容块示例 + `site-nav.js` 一行。
+直接复制 `templates/page-skeleton.html`，按文件头的 6 步改。它自带：`nav.toc#tocNav` 左目录容器 + 约 30 行目录生成/scroll-spy/移动抽屉脚本 + 阅读进度条 + 7 种内容块示例（含「图 + `sec-trans` 译文」示范） + `site-nav.js` 一行。
 
 ```html
 <body>
@@ -211,7 +211,7 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 ### B 档：纯对话 agent（无法执行代码时）
 逐条勾以下手工清单：
 
-- [ ] 只用了 §二 的 6 种内容块
+- [ ] 只用了 §二 的 7 种内容块；英文课件页图数 = 翻译块数
 - [ ] §三 9 条红线逐条过
 - [ ] 每个 h2 唯一且对应一个 section.blk
 - [ ] 页面已加 site-nav.js 一行，SITEMAP 已登记且相邻页 prev/next 已回改
