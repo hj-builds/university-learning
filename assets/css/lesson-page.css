@@ -271,26 +271,34 @@ body.lesson-redesign .blk li {
 
 body.lesson-redesign figure.shot,
 body.lesson-redesign figure:has(img.shot) {
-  margin: 20px 0 24px;
-  padding: clamp(10px, 2vw, 18px);
+  margin: 20px 0 22px;
+  padding: clamp(8px, 1.4vw, 14px);
   border: 1px solid #e4eaf2;
   border-radius: 14px;
   background: #f8fafd;
   text-align: center;
 }
 
+/* 课件原图尺寸：默认按内容宽度收缩到 620px 以内，避免一屏只剩一张图；
+   点图可放大看原文（zoom 由页面脚本提供）。需要整版大图时给 figure 加 class="shot-lg"。 */
 body.lesson-redesign figure.shot img,
 body.lesson-redesign img.shot {
   display: block;
-  max-width: 100%;
-  max-height: 70vh;
+  max-width: min(100%, var(--shot-max, 620px));
+  max-height: var(--shot-maxh, 52vh);
   width: auto;
   height: auto;
   margin: 0 auto;
   border: 1px solid #e0e6ee;
   border-radius: 8px;
-  box-shadow: 0 5px 18px rgba(30, 48, 71, .08);
+  box-shadow: 0 4px 14px rgba(30, 48, 71, .07);
   object-fit: contain;
+  cursor: zoom-in;
+}
+
+body.lesson-redesign figure.shot-lg img {
+  max-width: 100%;
+  max-height: 72vh;
 }
 
 body.lesson-redesign figure.shot figcaption {
@@ -530,4 +538,135 @@ body.lesson-redesign .sec-goal li { margin: 4px 0; }
   body.lesson-redesign .sec-note,
   body.lesson-redesign .sec-warn,
   body.lesson-redesign .sec-goal { padding: 12px 14px; }
+}
+
+/* ============================================================================
+   课件翻译块 .sec-trans（2026-12-07 新增，规则见 spec/web-page-spec.md §2.7）
+   英文课件页必须配中文翻译，且按课件的条目结构分条排版，不得写成整段。
+   视觉上是「译文」，用比讲解更浅的蓝灰竖线 + 淡底，与 .sec-note（作者补充）区分。
+   ============================================================================ */
+body.lesson-redesign .sec-trans {
+  margin: 4px 0 20px;
+  padding: 13px 16px 13px 18px;
+  border-left: 3px solid #93aecd;
+  border-radius: 0 10px 10px 0;
+  background: #f7f9fc;
+  color: #35455c;
+  font-size: 14.5px;
+  line-height: 1.82;
+}
+body.lesson-redesign .sec-trans .tr-h {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0 0 8px;
+  border-bottom: 1px dashed #d7e0ec;
+  color: #5f7793;
+  font-size: 12.5px;
+}
+body.lesson-redesign .sec-trans .tr-tag {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #e8eff8;
+  color: #2f5d8c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+body.lesson-redesign .sec-trans .tr-h b { color: #33445c; font-weight: 700; }
+body.lesson-redesign .sec-trans .tr-h em { font-style: normal; color: #7b8ca4; }
+
+body.lesson-redesign .sec-trans ul { margin: 0; padding-left: 0; list-style: none; }
+body.lesson-redesign .sec-trans ul > li {
+  position: relative;
+  margin: 0 0 7px;
+  padding-left: 16px;
+}
+body.lesson-redesign .sec-trans ul > li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .74em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #93aecd;
+}
+body.lesson-redesign .sec-trans ol { margin: 0; padding-left: 22px; }
+body.lesson-redesign .sec-trans ol > li { margin: 0 0 7px; }
+body.lesson-redesign .sec-trans li:last-child { margin-bottom: 0; }
+body.lesson-redesign .sec-trans ul ul { margin: 6px 0 0; }
+body.lesson-redesign .sec-trans ul ul > li::before { width: 4px; height: 4px; background: #c2d1e3; }
+body.lesson-redesign .sec-trans li > ul,
+body.lesson-redesign .sec-trans li > ol { margin-top: 6px; }
+body.lesson-redesign .sec-trans code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #eaf0f7;
+  color: #2f5d8c;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: .92em;
+}
+body.lesson-redesign .sec-trans .tr-scroll { margin: 8px 0 4px; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; }
+body.lesson-redesign .sec-trans .tr-scroll table { margin: 0; min-width: 100%; width: auto; }
+body.lesson-redesign .sec-trans { overflow-wrap: break-word; }
+
+body.lesson-redesign .sec-trans table {
+  width: 100%;
+  margin: 8px 0 4px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+body.lesson-redesign .sec-trans th,
+body.lesson-redesign .sec-trans td {
+  padding: 6px 10px;
+  border: 1px solid #dbe3ee;
+  text-align: left;
+  vertical-align: top;
+}
+body.lesson-redesign .sec-trans th { background: #eef3f9; font-weight: 700; }
+body.lesson-redesign .sec-trans .tr-note {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed #d7e0ec;
+  color: #7b8ca4;
+  font-size: 13px;
+}
+
+
+/* 翻译块里的多行代码：整段等宽、可横向滚动，不要切成一行行的碎片 */
+body.lesson-redesign .sec-trans pre {
+  margin: 8px 0 6px;
+  padding: 10px 13px;
+  border-left: 3px solid #b9c9dd;
+  border-radius: 4px;
+  background: #edf2f9;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 条目里只有一个代码块时，圆点与缩进都没有意义 */
+body.lesson-redesign .sec-trans li:has(> pre:only-child) { padding-left: 0; }
+body.lesson-redesign .sec-trans li:has(> pre:only-child)::before { display: none; }
+
+body.lesson-redesign .sec-trans pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  color: #2c3e55;
+  font-size: 12.6px;
+  line-height: 1.72;
+  white-space: pre;
+  tab-size: 2;
+}
+
+@media (max-width: 900px) {
+  body.lesson-redesign .sec-trans { padding: 11px 13px; font-size: 14px; }
+  body.lesson-redesign .sec-trans table { font-size: 13px; }
+  body.lesson-redesign .sec-trans th,
+  body.lesson-redesign .sec-trans td { padding: 5px 7px; }
 }

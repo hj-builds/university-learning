@@ -20,8 +20,9 @@
  8. 占位符 = 0（TODO/待填，以及模板骨架的 @@X@@ / {{X}} 未被替换）
  9. 乱码三查：\\ufffd 替换符、残留 \\| 转义、未渲染实体
 10. 体积 <= 500KB（总台内嵌页不受此限，另计）
-11. 顶部固定元素 top >= 38px（手机状态栏避让）
-12. 双语课件：若页面启用双语布局，则每页都必须同时有原图与中文翻译面板；手机端布局必须单列
+11. 顶部固定元素 top >= 限值（手机 38px 状态栏避让 / 桌面 8px；站点导航栏 nav.topnav 豁免）
+12. 英文课件双语：页面标 <body data-source-lang="en"> 时，figure.shot 数 == .sec-trans 数（一图一译）、
+    翻译块必须有 li/table（禁止整段式）、每张图后面紧跟翻译块
 
 任一 ✗ 退出码 1，禁止交付。
 """
@@ -158,6 +159,23 @@ def run(path, hub=False, course=False):
         limit = 38 if vw <= 900 else 8
         if topmin is not None and topmin < limit:
             fails.append(f'顶部固定元素 top={topmin:.0f}px < {limit}px（{"手机状态栏避让" if limit==38 else "桌面最小间距"}）')
+        # 12 英文课件：一图一译，且翻译块必须分条（spec/web-page-spec.md §2.7）
+        #    页面用 <body data-source-lang="en"> 声明原课件语言；中文课件页不检查此项。
+        if pg.evaluate("document.body.dataset.sourceLang || ''") == 'en':
+            nfig = pg.evaluate("document.querySelectorAll('figure.shot').length")
+            ntr = pg.evaluate("document.querySelectorAll('.sec-trans').length")
+            if nfig and ntr != nfig:
+                fails.append(f'英文课件翻译不配平：figure {nfig} 个 / sec-trans {ntr} 个（须一图一译）')
+            flat = pg.evaluate("""[...document.querySelectorAll('.sec-trans')]
+                .filter(t=>!t.querySelector('li')&&!t.querySelector('tr')).length""")
+            if flat:
+                fails.append(f'{flat} 个翻译块没有分条（应拆成 li / table，禁止写成整段）')
+            empty = pg.evaluate("""[...document.querySelectorAll('figure.shot')].filter(f=>{
+                let n=f.nextElementSibling;
+                while(n&&(n.tagName==='FIGCAPTION'||n.classList.contains('tr-note'))) n=n.nextElementSibling;
+                return !(n&&n.classList.contains('sec-trans'))}).length""")
+            if empty:
+                fails.append(f'{empty} 张英文课件图后面没有紧跟翻译块（须紧邻，不可两张共用）')
         screenshot = os.path.join(tempfile.gettempdir(), '_page_check_desktop.png')
         pg.screenshot(path=screenshot)
         b.close()

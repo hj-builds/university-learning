@@ -1,8 +1,13 @@
-# 学习网站·网页制作规范（v2.1）
+# 学习网站·网页制作规范（v2.2）
 
 > **本文档的目标**：任何平台的 agent（ChatGPT / Claude Code / 其他）拿到本规范，不需要额外背景，就能产出与本站现有页面完全同款的学习网页。
 > 站点：https://hj-builds.github.io/university-learning/
-> 版本：v2.1 ｜ 2026-12-06 ｜ v2.0 定稿于 2026-12-05
+> 版本：v2.2 ｜ 2026-12-07 ｜ v2.1 于 2026-12-06 ｜ v2.0 定稿于 2026-12-05
+
+**v2.2 修订（2 项）**
+
+1. **内容块从 6 种增到 7 种**，新增 `sec-trans`（课件中文翻译块），并立 §2.7 硬性要求：英文课件一图一译、按条目分条、翻译与讲解分离、页面标 `data-source-lang="en"`。来源是 `references/bilingual-content.md`（原则）与 `course-page-format.md`（Markdown 口径）——这条要求本来就有，缺的是它在手工 HTML 讲解页上的落地形式，此前 v2 的讲解页因此漏译。
+2. **课件原图尺寸收缩**：`figure.shot img` 由「撑满内容宽 + 70vh」改为 `max-width: min(100%, 620px)` + `max-height: 52vh`，避免一屏只剩一张图。需要有整版大图时给 `figure` 加 `class="shot-lg"`。点图可放大，细节不丢。
 
 **v2.1 修订（4 项，均为"规范说了、仓库里没有 / 说了、实际不是"的修正）**
 
@@ -88,9 +93,9 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 
 ---
 
-## 二、内容块：只用 6 种
+## 二、内容块：只用 7 种
 
-所有讲解内容都在 `<section class="blk">` 内部，用以下 6 种子结构：
+所有讲解内容都在 `<section class="blk">` 内部，用以下 7 种子结构：
 
 | 类名/形式 | 用途 | 视觉与结构要求 |
 |---|---|---|
@@ -100,9 +105,49 @@ python3 scripts/build.py --content _build/01-pages.html --title "<页标题>" \
 | `sec-note` | 补充说明 | 蓝底块，开头固定「**我的补充：**」 |
 | `sec-warn` | 易错警示 | 红色系块，开头固定「**注意：**」 |
 | `sec-goal` | 目标/自检 | 金色系块，用于章节开头的「本节你将…」或结尾的「学完自检」 |
+| `sec-trans` | **课件中文翻译** | 浅蓝灰竖线 + 淡底，顶部一行「课件翻译 · 课件页 N」。**必须分条排版**（见 §2.7） |
+
+### 2.7 英文课件必须逐页给中文翻译
+
+来源：`references/bilingual-content.md`（原则）、`references/course-page-format.md`（Markdown 流水线口径）。本节是它们在**手工 HTML 讲解页**上的落地形式，两者口径一致。
+
+**适用范围**：讲解页里出现的每一张英文课件原图（`figure.shot`）。中文课件页不受此约束。
+
+**硬性要求**：
+
+1. **一图一译，逐页对应**。图片后紧跟它的翻译块，不得两张图共用一块翻译，也不得整节只给一段概括翻译。
+2. **按课件的条目结构分条，禁止写成整段**。课件是 3 个 bullet，译文就是 3 个 `<li>`；课件有子级缩进就嵌套 `<ul>`；课件是表格就给 `<table>`。判断标准很简单——**读者对照原图能不能一眼找到「这句译文对应图上哪一条」**。
+3. **完整翻译有学习价值的文字**：标题、每条项目符号、表格（含表头与每个单元格）、代码与公式旁的解释、图注、箭头旁标注。版权水印与装饰性页眉页脚可略。
+4. **术语首次出现写「中文（English term）」**，之后统一用中文译名；SQL 关键字、函数名、变量名、表名、API 名一律原样保留在 `<code>` 里，不翻译。
+5. **原文看不清就标 `[原文不清]`，禁止猜写**。
+6. **翻译与讲解分离**：翻译块只回答「原文说了什么」，紧接着的 `sec-p` 才回答「这意味着什么、为什么」。两块不得混写。
+7. **页面必须声明原课件语言**：英文课件页写 `<body class="lesson-redesign slide-lesson" data-source-lang="en">`。`page_check.py` 第 12 项据此校验「图数 = 翻译块数」「翻译块必须有 `li`/`table`」「每张图后紧跟翻译块」。不标这个属性 = 自检形同虚设。
+
+**结构模板**：
+
+```html
+<figure class="shot"><img class="shot" src="…" alt="课件页 5.8 Prepared Statement">
+  <figcaption>课件页 5.8 · Prepared Statement</figcaption></figure>
+
+<div class="sec-trans">
+  <div class="tr-h"><span class="tr-tag">课件翻译</span><b>课件页 5.8</b><em>Prepared Statement（预编译语句）</em></div>
+  <ul>
+    <li>预编译语句：用 <code>?</code> 作占位符……</li>
+    <li>逐个绑定：<code>setString(1, …)</code>……</li>
+    <li>警告：凡用户输入进入查询，一律使用预编译语句——
+      <ul><li>绝不拼接字符串来构造查询。</li></ul>
+    </li>
+  </ul>
+  <div class="tr-note">图中示例代码的行为说明：……</div>
+</div>
+
+<p class="sec-p">……这才是讲解……</p>
+```
+
+**验收**：每个英文课件 `<figure>` 后面必须有一个 `.sec-trans`；数量不等即视为漏译。
 
 其他规则：
-- **这 6 个类的样式统一由 `templates/base-style.css` 实现**（v2.1 起）。页面里禁止再写一套 `.sec-*`，也禁止只写类名不给样式——那样页面会渲染成裸文本。
+- **这 7 个类的样式统一由 `templates/base-style.css` 实现**（讲解页另份实现在 `assets/css/lesson-page.css`）。页面里禁止再写一套 `.sec-*`，也禁止只写类名不给样式——那样页面会渲染成裸文本。
 - 超纲/课件未讲的内容必须标 `[延伸]`（技术栈线标 `[后置→Mxx]`）。
 - 引用后文概念时写「先记结论，第 N 节详述」，不展开。
 
