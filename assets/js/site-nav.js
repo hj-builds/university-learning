@@ -31,6 +31,7 @@
     { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法一·LRSM0状态机.html', t: 'LR(0) 方法（一）（旧版）' },
     { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法二·分析表与驱动程序.html', t: 'LR(0) 方法（二）（旧版）' },
     { g: '数据库系统·历史版本', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·06-SQL中级.html', t: '06-SQL中级（旧版）' },
+    { g: '数据库系统·历史版本', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·05-SQL基础.html', t: '05-SQL基础（旧版，已被 v2 取代）' },
     { g: '数据库系统·历史版本', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·07-SQL高级.html', t: '07-SQL高级（旧版）' },
     { g: '微机系统与接口', idx: 'courses/microcomputer/index.html', p: 'courses/microcomputer/微机系统与接口实验复盘总结.html', t: '实验复盘总结' },
     { g: '微机系统与接口', idx: 'courses/microcomputer/index.html', p: 'courses/microcomputer/微机系统与接口实验_选做实验代码汇总.html', t: '选做实验代码汇总' },
