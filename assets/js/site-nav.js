@@ -14,7 +14,7 @@
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·02-关系模型.html', t: '02-关系模型' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·03-ER建模.html', t: '03-ER建模' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·04-形式化语言演算.html', t: '04-形式化语言演算' },
-    { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·05-SQL基础.html', t: '05-SQL基础' },
+    { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·05-SQL基础-v2.html', t: '05-SQL基础' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·06-SQL中级-v2.html', t: '06-SQL中级' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·07-SQL高级-v2.html', t: '07-SQL高级' },
     { g: '数据库系统', idx: 'courses/database/index.html', p: 'courses/database/数据库系统·08-设计理论.html', t: '08-设计理论' },
