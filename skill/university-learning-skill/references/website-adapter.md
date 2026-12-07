@@ -175,7 +175,7 @@ learning-data/
 
 `assets/css/lesson-page.css` + `spec/lesson-page-design.md` 目前只覆盖少数页面。**本清单是唯一准，勿凭 spec 里的数字判断。**
 
-### 已接入 `lesson-page.css` 的页面（6 / 35）
+### 已接入 `lesson-page.css` 的页面（6 / 36）
 
 | 页面 | 体裁 |
 |---|---|
@@ -186,14 +186,18 @@ learning-data/
 | `courses/database/数据库系统·06-SQL中级-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
 | `courses/database/数据库系统·07-SQL高级-v2.html` | `body.lesson-redesign.slide-lesson`（课件图文） |
 
-### 未接入（29 页，按目录）
+06 / 07 两页带 `data-source-lang="en"`，并已配齐逐页中文翻译块（`sec-trans`）：39 与 67 块，图数与翻译块数相等。
+
+### 未接入（30 页，按目录）
 
 - `courses/compile/` 6 页（含 4 个归档页）
-- `courses/database/` 8 页（01/03/04/05/08/Ch3 + 06、07 的旧版）
+- `courses/database/` 9 页（01/03/04/08/Ch3 + 05 旧版 + 05-v2 + 06、07 的旧版）
 - `courses/microcomputer/` 2 页、`courses/websphere/` 2 页
 - `tech/` 11 页（git 6、java 3、cpp 2）
 
 仍用外壳内联 CSS（`shell.html` / `shell-academic.html` 产物）。
+
+例外说明：`数据库系统·05-SQL基础-v2.html` 是用户自建的学术风外壳（`<body>` 无 `lesson-redesign` 类、不引 `lesson-page.css`），不是本基准的产物，不计入迁移债。它同样含 57 张英文课件图但没有翻译块 —— 若要收敛到 v2.2 口径，需补 `.sec-trans`。
 
 ### 推进规则
 
