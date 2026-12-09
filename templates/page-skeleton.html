@@ -126,7 +126,7 @@ where dept_name = 'Comp. Sci.';</code></pre>
 
 <script src="../../assets/js/site-nav.js"></script>
 <script>
-/* 目录生成 + scroll-spy + 移动抽屉（勿删） */
+/* 目录生成（两级：部分 → 节）+ scroll-spy + 移动抽屉；规则见 spec §2.8 */
 (function () {
   var nav = document.getElementById('tocNav'),
       list = document.getElementById('tocList'),
@@ -136,10 +136,13 @@ where dept_name = 'Comp. Sci.';</code></pre>
       closeBtn = document.getElementById('tocClose');
   if (!nav) return;
 
-  /* 目录：两级（部分 → 节），规则见 spec §2.8
-     section[data-part] 归组（「一 · 冲突与闸门」）、h2[data-toc] 给目录名、
-     h2[data-pages] 给右侧页码列；三者都没有时退回单级平铺（存量页兼容）。 */
+  /* 数据来源：
+       section[data-part]  部分名（「一 · 从推导到栈」）；全页都没有则退回单级平铺
+       h2[data-toc]        目录名（6–12 字名词短语）；缺省时清洗 h2 文本
+       h2[data-pages]      目录右侧页码列（本页节序号与课件页一一对应，故不填） */
   var secs = [].slice.call(document.querySelectorAll('section.blk[id]'));
+  var parts = [], links = [];
+
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -182,18 +185,35 @@ where dept_name = 'Comp. Sci.';</code></pre>
           html += '<div class="toc-part"><b>' + esc(mm[0]) + '</b><span>'
                + esc(mm.length > 1 ? mm.slice(1).join(' · ') : it.part) + '</span><em>'
                + counts[it.part] + ' 节</em></div>';
+          parts.push({ from: it.n, to: it.n + counts[it.part] - 1 });
         }
       }
       html += '<a href="#' + it.id + '" title="' + esc(it.name) + '"><i>'
            + ('0' + (it.n + 1)).slice(-2) + '</i><span class="t">' + esc(it.name) + '</span>'
            + (it.pg ? '<em>' + esc(it.pg) + '</em>' : '') + '</a>';
     });
-    nav.insertAdjacentHTML('beforeend', html);
+    nav.innerHTML = '<div class="toc-title">目 录</div>' + html
+      + '<div class="toc-foot">本讲 · <b>' + items.length + '</b> 节'
+      + (parts.length ? ' · <b>' + parts.length + '</b> 部分' : '') + '</div>';
   }
 
-  var links = [].slice.call(nav.querySelectorAll('a'));
-  if (list && links.length)
-    list.innerHTML = html || links.map(function (a) { return a.outerHTML; }).join('');
+  links = [].slice.call(nav.querySelectorAll('a'));
+  /* 有 section 时用新生成的 html；手写目录的老页（无 section）把 nav 里已有的 <a> 镜像进抽屉 */
+  if (list) list.innerHTML = html || links.map(function (a) { return a.outerHTML; }).join('');
+
+  function jump(e) {
+    var a = this, id = (a.getAttribute('href') || '').slice(1);
+    var s = id && document.getElementById(id);
+    if (!s) return;
+    e.preventDefault();
+    s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    s.classList.add('jump');
+    setTimeout(function () { s.classList.remove('jump'); }, 1200);
+  }
+  links.forEach(function (a) { a.addEventListener('click', jump); });
+  if (list) [].forEach.call(list.querySelectorAll('a'), function (a) {
+    a.addEventListener('click', function (e) { jump.call(a, e); shut(); });
+  });
 
   function open() { drawer.classList.add('on'); mask.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); }
   function shut() { drawer.classList.remove('on'); mask.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); }
@@ -201,21 +221,29 @@ where dept_name = 'Comp. Sci.';</code></pre>
   if (mask) mask.addEventListener('click', shut);
   if (closeBtn) closeBtn.addEventListener('click', shut);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
-  if (list) list.addEventListener('click', function (e) { if (e.target.tagName === 'A') shut(); });
 
-  /* scroll-spy：优先观察 section.blk[id]，没有就观察目录里指向的锚点 */
-  if ('IntersectionObserver' in window) {
-    var targets = secs.length ? secs
-      : links.map(function (a) { var id = (a.getAttribute('href') || '').slice(1); return id && document.getElementById(id); })
-             .filter(Boolean);
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    targets.forEach(function (t) { io.observe(t); });
+  /* scroll-spy：当前节加粗 + 所属部分高亮 + 长目录把当前项带回可视区 */
+  function upd() {
+    if (!links.length) return;
+    var line = window.innerHeight * 0.35, cur = 0, i, s;
+    for (i = 0; i < links.length; i++) {
+      s = document.getElementById(links[i].getAttribute('href').slice(1));
+      if (s && s.getBoundingClientRect().top <= line) cur = i;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4)
+      cur = links.length - 1;
+    links.forEach(function (a, k) { a.classList.toggle('on', k === cur); });
+    var pe = nav.querySelectorAll('.toc-part');
+    parts.forEach(function (pt, k) { if (pe[k]) pe[k].classList.toggle('on', cur >= pt.from && cur <= pt.to); });
+    if (nav.scrollHeight > nav.clientHeight + 4) {
+      var a0 = links[cur], r = a0.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+      if (r.top < nr.top + 8) nav.scrollTop -= (nr.top + 8 - r.top);
+      else if (r.bottom > nr.bottom - 8) nav.scrollTop += (r.bottom - nr.bottom + 8);
+    }
   }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
 
   /* 阅读进度条 */
   var bar = document.getElementById('bar');
