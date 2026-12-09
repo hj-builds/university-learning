@@ -9,6 +9,7 @@
   1. 把 templates/base-style.css 全文粘贴进下面 <style id="base"> 的 @@BASE_STYLE@@ 处，禁止精简。
   2. 替换 {{COURSE}} {{PAGE_TITLE}} {{LEAD}} {{META}} 等占位符；交付前 page_check.py 会拦未替换的 {{…}} 与 @@…@@。
   3. 一个 <h2> = 一个 section.blk，id 依次 s01、s02…；目录由页面底部脚本自动生成，不要手写 <a>。
+   目录分两级：section 写 data-part（「一 · 冲突与闸门」）归组，h2 写 data-toc（6–12 字名词短语）与 data-pages；规则见 spec §2.8。
   4. 正文只用 §二 的 7 种内容块：.sec-p / .sec-code / .sec-table / .sec-note / .sec-warn / .sec-goal / .sec-trans。
      英文课件页必须一图一译，见下方 s03 示例与 spec §2.7。
   5. 放在 courses/<slug>/ 或 tech/<slug>/ 下，把 site-nav.js 的相对层级改对（本骨架默认两层子目录）。
@@ -49,8 +50,8 @@ main{flex:1;min-width:0}
         <div class="meta">{{META}}</div>
       </header>
 
-      <section class="blk" id="s01">
-        <h2><span class="pn">01</span>本节标题</h2>
+      <section class="blk" id="s01" data-part="一 · 正文块示例">
+        <h2 data-toc="本节标题"><span class="pn">01</span>本节标题</h2>
 
         <div class="sec-goal">
           <b>本节你将：</b>
@@ -77,8 +78,8 @@ python3 scripts/page_check.py courses/compile/xxx.html --course   # 课件页模
         </div>
       </section>
 
-      <section class="blk" id="s02">
-        <h2><span class="pn">02</span>易错点与补充</h2>
+      <section class="blk" id="s02" data-part="一 · 正文块示例">
+        <h2 data-toc="易错点与补充"><span class="pn">02</span>易错点与补充</h2>
 
         <div class="sec-warn"><b>注意：</b>表格单元格里不要放含竖线的 SQL 或逻辑表达式，写进 <code>.sec-code</code>。</div>
 
@@ -87,8 +88,8 @@ python3 scripts/page_check.py courses/compile/xxx.html --course   # 课件页模
         <div class="sec-note"><b>我的补充：</b>超纲内容必须标 <code>[延伸]</code>，技术栈线标 <code>[后置→Mxx]</code>。</div>
       </section>
 
-      <section class="blk" id="s03">
-        <h2><span class="pn">03</span>英文课件的图与译文（一图一译）</h2>
+      <section class="blk" id="s03" data-part="二 · 图文与译文">
+        <h2 data-toc="图与译文"><span class="pn">03</span>英文课件的图与译文（一图一译）</h2>
 
         <p class="sec-p">本页若含英文课件原图，每张图后必须紧跟它自己的 <code>.sec-trans</code> 翻译块。
           译文按课件条目分条（<code>&lt;li&gt;</code>／嵌套 <code>&lt;ul&gt;</code>／<code>&lt;table&gt;</code>），
@@ -135,25 +136,64 @@ where dept_name = 'Comp. Sci.';</code></pre>
       closeBtn = document.getElementById('tocClose');
   if (!nav) return;
 
-  /* 有 section.blk[id] 的页：扫描 h2 生成目录；
-     手写目录的老页：直接用 nav 里已有的 <a> 镜像到抽屉。 */
+  /* 目录：两级（部分 → 节），规则见 spec §2.8
+     section[data-part] 归组（「一 · 冲突与闸门」）、h2[data-toc] 给目录名、
+     h2[data-pages] 给右侧页码列；三者都没有时退回单级平铺（存量页兼容）。 */
   var secs = [].slice.call(document.querySelectorAll('section.blk[id]'));
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function nameOf(h) {
+    if (!h) return '';
+    var n = (h.getAttribute('data-toc') || '').replace(/\s+/g, ' ').trim();
+    if (n) return n;
+    var c = h.cloneNode(true);
+    [].forEach.call(c.querySelectorAll('.pages, .pn, button, .ins, .del'), function (x) { x.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim()
+      .replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/, '')
+      .replace(/^例\s*[:：]\s*/, '');
+  }
+  function rangeOf(h) {
+    if (!h) return '';
+    var v = (h.getAttribute('data-pages') || '').trim();
+    if (!v) { var p = h.querySelector('.pages'); if (p) v = p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g, '') : '';
+  }
+
+  var html = '';
   if (secs.length) {
-    var html = '';
-    secs.forEach(function (s) {
-      var h2 = s.querySelector('h2');
-      if (!h2) return;
-      var c = h2.cloneNode(true);
-      [].forEach.call(c.querySelectorAll('.pages, .pn, button, .ins, .del'), function (x) { x.remove(); });
-      var t = c.textContent.trim().replace(/\s+/g, ' ');
-      html += '<a href="#' + s.id + '">' + t + '</a>';
+    var items = secs.map(function (s, i) {
+      var h = s.querySelector('h2');
+      return { id: s.id, name: nameOf(h) || s.id.toUpperCase(), pg: rangeOf(h), n: i,
+               part: (s.getAttribute('data-part') || (h && h.getAttribute('data-part')) || '').trim() };
+    });
+    var counts = {}, order = [];
+    items.forEach(function (it) {
+      if (!counts[it.part]) { counts[it.part] = 0; order.push(it.part); }
+      counts[it.part]++;
+    });
+    var grouped = order.length > 1, cur = null;
+    items.forEach(function (it) {
+      if (grouped && it.part !== cur) {
+        cur = it.part;
+        if (it.part) {
+          var mm = it.part.split(/\s*·\s*/);
+          html += '<div class="toc-part"><b>' + esc(mm[0]) + '</b><span>'
+               + esc(mm.length > 1 ? mm.slice(1).join(' · ') : it.part) + '</span><em>'
+               + counts[it.part] + ' 节</em></div>';
+        }
+      }
+      html += '<a href="#' + it.id + '" title="' + esc(it.name) + '"><i>'
+           + ('0' + (it.n + 1)).slice(-2) + '</i><span class="t">' + esc(it.name) + '</span>'
+           + (it.pg ? '<em>' + esc(it.pg) + '</em>' : '') + '</a>';
     });
     nav.insertAdjacentHTML('beforeend', html);
   }
 
   var links = [].slice.call(nav.querySelectorAll('a'));
   if (list && links.length)
-    list.innerHTML = links.map(function (a) { return a.outerHTML; }).join('');
+    list.innerHTML = html || links.map(function (a) { return a.outerHTML; }).join('');
 
   function open() { drawer.classList.add('on'); mask.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); }
   function shut() { drawer.classList.remove('on'); mask.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); }

@@ -21,8 +21,10 @@
  9. 乱码三查：\\ufffd 替换符、残留 \\| 转义、未渲染实体
 10. 体积 <= 500KB（总台内嵌页不受此限，另计）
 11. 顶部固定元素 top >= 限值（手机 38px 状态栏避让 / 桌面 8px；站点导航栏 nav.topnav 豁免）
-12. 英文课件双语：页面标 <body data-source-lang="en"> 时，figure.shot 数 == .sec-trans 数（一图一译）、
+ 12. 英文课件双语：页面标 <body data-source-lang="en"> 时，figure.shot 数 == .sec-trans 数（一图一译）、
     翻译块必须有 li/table（禁止整段式）、每张图后面紧跟翻译块
+ 13. 目录条目（spec §2.8）：页面用了 data-part 时，检查目录名长度 <=16 字、不含「：」「例：」「^[PS]\\d」、
+    页内不重复、条目数 == 章节数；没用 data-part 的存量页跳过（退回单级平铺属合法状态）
 
 任一 ✗ 退出码 1，禁止交付。
 """
@@ -186,6 +188,30 @@ def run(path, hub=False, course=False):
                 return !(n&&n.classList.contains('sec-trans'))}).length""")
             if empty:
                 fails.append(f'{empty} 张英文课件图后面没有紧跟翻译块（须紧邻，不可两张共用）')
+        # 13 目录条目（spec §2.8）：只查声明了 data-part 的页；存量页（退回单级平铺）跳过
+        toc_bad = pg.evaluate("""(()=>{
+          const secs=[...document.querySelectorAll('section.blk[id]')];
+          const dp=s=>s.getAttribute('data-part')||((s.querySelector('h2')||{}).getAttribute?s.querySelector('h2').getAttribute('data-part'):'');
+          if(!secs.some(dp))return null;
+          const out=[], names=[];
+          secs.forEach(s=>{
+            const h=s.querySelector('h2');
+            const n=(h&&(h.getAttribute('data-toc')||'')||'').trim();
+            if(!n){out.push(s.id+' 缺 data-toc');return;}
+            names.push(n);
+            if(n.length>16)out.push(n+'（'+n.length+' 字 >16）');
+            if(/[:：]/.test(n))out.push(n+'（含冒号）');
+            if(/^例/.test(n))out.push(n+'（以「例」开头）');
+            if(/^[PS]\\s?\\d/.test(n))out.push(n+'（以页码开头）');
+          });
+          const dup=[...new Set(names.filter((v,i)=>names.indexOf(v)!==i))];
+          if(dup.length)out.push('页内重复：'+dup.join('、'));
+          const links=document.querySelectorAll('#tocNav > a').length;
+          if(links!==secs.length)out.push('目录条目 '+links+' != 章节数 '+secs.length);
+          return out.slice(0,6);
+        })()""")
+        if toc_bad:
+            fails.append('目录条目不合规（spec §2.8）：' + '；'.join(toc_bad))
         screenshot = os.path.join(tempfile.gettempdir(), '_page_check_desktop.png')
         pg.screenshot(path=screenshot)
         b.close()
