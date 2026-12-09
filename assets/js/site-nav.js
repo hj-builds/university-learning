@@ -24,6 +24,7 @@
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·图文精讲-v2.html', t: '自底向上语法分析概述' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法一·LRSM0状态机-v2.html', t: 'LR(0) 方法（一）' },
     { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/LR(0)方法二·分析表与驱动程序-v2.html', t: 'LR(0) 方法（二）' },
+    { g: '编译原理', idx: 'courses/compile/index.html', p: 'courses/compile/SLR(1)与LR(1)·展望符精讲.html', t: 'SLR(1) 与 LR(1)' },
     /* 历史版本：被新版本取代的旧页。独立分组，避免混进主线 prev/next；
        入口同时登记在 courses/compile/index.html 的「历史版本」区。 */
     { g: '编译原理·历史版本', idx: 'courses/compile/index.html', p: 'courses/compile/自底向上语法分析概述·图文精讲.html', t: '自底向上概述（旧版，已被 v2 取代）' },
