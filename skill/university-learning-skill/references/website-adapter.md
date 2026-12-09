@@ -24,7 +24,6 @@ courses/
   database/index.html              数据库系统目录
   compile/index.html               编译原理目录
   microcomputer/index.html         微机系统与接口目录
-  websphere/index.html             IBM WebSphere 实验目录
 tech/
   index.html                       技术栈支线入口
   java/index.html                  Java 开发目录
