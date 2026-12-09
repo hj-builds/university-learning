@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -390,7 +429,7 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
 <main><div class="wrap" id="wrap"><header><h1>C++ OOP × 算法 · 双主线学习路线</h1><p class="lead">考研主线避让 · 算法保持机试手感 · OOP 碎片时间系统学（锚定《面向对象程序设计》课件 22 章）· 蓝桥杯参赛不专项备考</p><p class="meta"><span class="badge main">路线 v2 定稿 2026-12-03</span> <span class="badge patch">赛事锚点已核对 2026-12-03</span> <span class="badge main">Dev-C++ 5.11 · C++11</span></p></header>
 
-<section id="m00" class="blk"><h2><span class="pn">M00</span>路线与赛事锚点<span class="pages">M00</span></h2><div class="goal" data-id="m00-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说清这条双主线和考研的关系：谁让路、谁固定、谁顺便</li><li>记住三个赛事时间节点，报名不再错过</li></ul></div>
+<section id="m00" class="blk" data-part="一 · 路线与两条线"><h2 data-toc="路线与赛事锚点"><span class="pn">M00</span>路线与赛事锚点<span class="pages">M00</span></h2><div class="goal" data-id="m00-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说清这条双主线和考研的关系：谁让路、谁固定、谁顺便</li><li>记住三个赛事时间节点，报名不再错过</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜路线不锁，时间就会被"顺便"吃掉</span></div>
 <h3 data-id="m00-explain">① 定位</h3>
 <p>本页是整条线的总地图：两条主线各学什么、每周时间怎么分、蓝桥杯在哪几个时点介入。模块内容页从这里逐个展开。</p>
@@ -407,7 +446,7 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="gate" data-id="m00-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">官网报名成功，组别显示"大学 A 组"</li><li class="ck">不看上文复述：三节点（12-18 报名 / 4-10 省赛 / 6-12 决赛）与比赛形式（填空+编程大题、4h、Dev-C++、C++11）</li></ul>
 <div class="expect"><b>应看到</b>报名页组别为 A 组；三节点脱口而出</div></div>
 <p>---</p></section>
-<section id="m01" class="blk"><h2><span class="pn">M01</span>A 线总览：C++ 面向对象系统线<span class="pages">M01</span></h2><div class="goal" data-id="m01-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说出 A 线 7 个模块的顺序与每个模块"学完会什么"</li><li>理解为什么 M04（STL）是 A 线与 B 线的交点</li></ul></div>
+<section id="m01" class="blk" data-part="一 · 路线与两条线"><h2 data-toc="A 线总览"><span class="pn">M01</span>A 线总览：C++ 面向对象系统线<span class="pages">M01</span></h2><div class="goal" data-id="m01-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说出 A 线 7 个模块的顺序与每个模块"学完会什么"</li><li>理解为什么 M04（STL）是 A 线与 B 线的交点</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜碎片时间推进，每周 2–3h</span></div>
 <h3 data-id="m01-explain">① 定位</h3>
 <p>A 线解决"面向对象与 C++ 代码能力"。你有 C 语言底子（微机课程的语法与内存模型直觉）和 Java 自学进行中的 OOP 概念（B3 继承多态）——这条线的设计就是<strong>拿这两个已有资产做对照</strong>：C++ 的引用 vs C 的指针、C++ 的虚函数 vs Java 的动态绑定、C++ 手动内存 vs Java GC，对照学一次顶两次。</p>
@@ -424,7 +463,7 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="gate" data-id="m01-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">不看上文复述：A 线 7 模块名 + "M04 是 A/B 线交点"的原因</li></ul>
 <div class="expect"><b>应看到</b>能指着模块表说清每步的产出</div></div>
 <p>---</p></section>
-<section id="m02" class="blk"><h2><span class="pn">M02</span>B 线总览：算法训练线<span class="pages">M02</span></h2><div class="goal" data-id="m02-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说出 B 线 6 个阶段的覆盖范围与蓝桥杯大纲的对应关系</li><li>知道每个阶段的"达标画面"是什么</li></ul></div>
+<section id="m02" class="blk" data-part="一 · 路线与两条线"><h2 data-toc="B 线总览"><span class="pn">M02</span>B 线总览：算法训练线<span class="pages">M02</span></h2><div class="goal" data-id="m02-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说出 B 线 6 个阶段的覆盖范围与蓝桥杯大纲的对应关系</li><li>知道每个阶段的"达标画面"是什么</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜固定时段推进，每周 5–6h，机试手感的主来源</span></div>
 <h3 data-id="m02-explain">① 定位</h3>
 <p>B 线是机试手感与蓝桥杯战力的主来源，也是每周时间占比更大的一条线。选题范围严格按 A 组大纲裁剪：大纲要求的全覆盖，带星进阶只留入口。</p>
@@ -440,7 +479,7 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="gate" data-id="m02-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">官网练习库建好账号，做 1 道 S1 范围的真题热身</li></ul>
 <div class="expect"><b>应看到</b>提交后获得评测结果（对错都算完成——先建立"真题不难"的实感）</div></div>
 <p>---</p></section>
-<section id="m03" class="blk"><h2><span class="pn">M03</span>周排期与考研避让<span class="pages">M03</span></h2><div class="goal" data-id="m03-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>按周模板分配固定时段与碎片时间，考研周自动降载</li></ul></div>
+<section id="m03" class="blk" data-part="二 · 排期与达标"><h2 data-toc="周排期与避让"><span class="pn">M03</span>周排期与考研避让<span class="pages">M03</span></h2><div class="goal" data-id="m03-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>按周模板分配固定时段与碎片时间，考研周自动降载</li></ul></div>
 <div class="modflags"><span class="badge patch">前置补丁｜排期失守 = "顺便"变"挤占"</span></div>
 <h3 data-id="m03-explain">① 定位</h3>
 <p>你的主线是考研，本页的排期原则只有一条：<strong>本线吃固定时段的边角与碎片，不动考研整块时间；考试周自动降载到保底量</strong>。</p>
@@ -457,7 +496,7 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="gate" data-id="m03-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">定出本周 3 个固定时段并记下</li><li class="ck">回复"时段已定"进入 M00 开工确认</li></ul>
 <div class="expect"><b>应看到</b>时段写进课表，M00 获得你的开工确认</div></div>
 <p>---</p></section>
-<section id="m04" class="blk"><h2><span class="pn">M04</span>达标画面与判定<span class="pages">M04</span></h2><div class="goal" data-id="m04-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>用三条验收标准自测"这条线走完了没有"</li></ul></div>
+<section id="m04" class="blk" data-part="二 · 排期与达标"><h2 data-toc="达标画面与判定"><span class="pn">M04</span>达标画面与判定<span class="pages">M04</span></h2><div class="goal" data-id="m04-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>用三条验收标准自测"这条线走完了没有"</li></ul></div>
 <div class="modflags"><span class="badge main">收口｜判定不主观，全部可量化</span></div>
 <h3 data-id="m04-explain">① 定位</h3>
 <p>与 Java 线同款判定逻辑：主链全绿 + 后置池有明确归属 + 能独立排错。</p>
@@ -572,21 +611,60 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 
   /* ---------- 左侧目录 + scroll-spy ---------- */
   var tocLinks=[];
+    /* ---------- 目录：先划分部分，再列条目（spec §2.8，无抽屉版）---------- */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length) return;
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part"><b>'+tocEsc(head)+'</b><span>'+tocEsc(rest)+'</span><em>'
+              +counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'"><i>'+('0'+(it.n+1)).slice(-2)
+          +'</i><span class="t">'+tocEsc(it.name)+'</span>'
+          +(it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')+'</a>';
+    });
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
     tocLinks=[].slice.call(tocNav.querySelectorAll('a'));
     tocLinks.forEach(function(a){
       a.addEventListener('click',function(e){
@@ -609,7 +687,10 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
     });
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=tocLinks.length-1;
     tocLinks.forEach(function(a,i){ a.classList.toggle('on',i===cur); });
+    var pe=tocNav.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){ if(pe[k]) pe[k].classList.toggle('on',cur>=pt.from&&cur<=pt.to); });
   }
+
   buildTOC();
   window.addEventListener('scroll',updTOC,{passive:true});
   window.addEventListener('resize',updTOC);

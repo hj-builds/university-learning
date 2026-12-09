@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -400,16 +439,16 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="subtitle">Simple Registration Servlet · 中文翻译与逐步解读</div>
 <div class="meta">手册 P9–P38 · 7 个 Part · 产出：RegisterPatron Servlet · 预计用时 45–60 分钟（2026-12-03 译）</div>
 </header>
-<section class="blk" id="ex1-0">
-<h2><span class="pn">1.0</span>实验概览 · 这个实验在做什么</h2>
+<section class="blk" id="ex1-0" data-part="一 · 概览与预案">
+<h2 data-toc="实验概览"><span class="pn">1.0</span>实验概览 · 这个实验在做什么</h2>
 <p><b>原文翻译</b>：在本实验中，你将使用 RAD 构建并测试一个简单的 Servlet。它生成一份简单文档返回给客户端浏览器，内容是「新读者已创建」的确认信息并显示读者编号。这个 Servlet 供图书馆管理员注册新读者使用。</p>
 <p><b>学完你应该能：</b>① 用 RAD 创建企业应用项目与 Web 项目；② 用 RAD 创建 Servlet；③ 用 WebSphere 测试服务器在 RAD 内测试 Servlet；④ 用浏览器调用 Servlet。</p>
 <div class="note"><b>原理一句话</b>：你写的 RegisterPatron 类继承 javax.servlet.http.HttpServlet，重写 doGet() 和 doPost()，两者都转调第三个方法 processRequest()。processRequest() 拼一份 HTML 文档（含新读者编号）写回浏览器。这个实验不处理任何输入参数、不设响应头——目的就是让你用最薄的 Servlet API 知识跑通「写→部署→测」全流程。</div>
 <blockquote>[教参] 原文提醒讲师：学生可以只做编号主步骤，也可以走字母子步骤的「脚本化」路线；走了字母子步骤就不要再按编号步骤的文字做。有些地区的教材只有编号步骤，字母步骤单独成册。</blockquote>
 </section>
 
-<section class="blk" id="ex1-1">
-<h2><span class="pn">1.1</span>排错预案（先读，遇事不慌）</h2>
+<section class="blk" id="ex1-1" data-part="一 · 概览与预案">
+<h2 data-toc="排错预案"><span class="pn">1.1</span>排错预案（先读，遇事不慌）</h2>
 <p>手册把排错放在实验开头（讲师版特有），先记住三条：</p>
 <ul>
 <li><b>打不开 <code>http://localhost:9080/Library/Register</code></b> → 先确认服务器已启动且还在运行，再看 Console（控制台）视图里有没有异常堆栈；</li>
@@ -418,8 +457,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 </ul>
 </section>
 
-<section class="blk" id="ex1-2">
-<h2><span class="pn">1.2</span>Part 1 · 创建企业应用与 Web 项目</h2>
+<section class="blk" id="ex1-2" data-part="二 · 六个 Part 动手">
+<h2 data-toc="建企业应用与项目"><span class="pn">1.2</span>Part 1 · 创建企业应用与 Web 项目</h2>
 <div class="note"><b>背景解读</b>：J2EE 应用的顶层组件是「企业应用（Enterprise Application）」，在文件系统里物理存在为 EAR 文件，部署时整个装到应用服务器上；企业应用里再挂「Web 模块（Web Module）」，物理为 WAR 文件，装在 EAR 里。在 RAD 中的对应物就是两个项目：Enterprise Application Project（EAR）和 Dynamic Web Project（WAR），后者必须关联到前者的 Modules 列表。这套「EAR 包 WAR」的层级是 WebSphere 部署模型的核心，后面每个实验都建立在这两个项目上。</div>
 <p><b>步骤 1 —— 启动 RAD</b>（目标：工作区定位到指定目录）</p>
 <ol>
@@ -452,8 +491,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 </ol>
 </section>
 
-<section class="blk" id="ex1-3">
-<h2><span class="pn">1.3</span>Part 2 · 创建 RegisterPatron Servlet</h2>
+<section class="blk" id="ex1-3" data-part="二 · 六个 Part 动手">
+<h2 data-toc="创建 Servlet"><span class="pn">1.3</span>Part 2 · 创建 RegisterPatron Servlet</h2>
 <p><b>步骤 1 —— 切到 Web 透视</b>：如果刚才点了 Remember my decision 已自动切换；否则菜单 Window → Open Perspective → Web。</p>
 <p><b>步骤 2/3 —— 建包 com.ibm.library.servlets</b></p>
 <ol>
@@ -490,8 +529,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 </ol>
 </section>
 
-<section class="blk" id="ex1-4">
-<h2><span class="pn">1.4</span>Part 3 · 给 Servlet 写逻辑</h2>
+<section class="blk" id="ex1-4" data-part="二 · 六个 Part 动手">
+<h2 data-toc="写 Servlet 逻辑"><span class="pn">1.4</span>Part 3 · 给 Servlet 写逻辑</h2>
 <div class="note"><b>设计意图</b>：本实验先不做真注册——processRequest() 只生成一个读者编号并回显确认信息。真正把读者写进系统的 Patron 类要到后面的实验才登场。</div>
 <p><b>步骤 1/2</b>：Project Explorer → LibraryWebProject → Java Resources: src → com.ibm.library.servlets，双击 RegisterPatron.java 打开 Java 编辑器；底部切到 <b>Outline（大纲）视图</b>（没有就 Window → Show View → Outline）。</p>
 <p><b>步骤 3 —— doGet/doPost 都转调 processRequest</b></p>
@@ -529,8 +568,8 @@ out.println(<span class="kr">"&lt;/HTML&gt;"</span>);</code></pre>注意 LINK �
 </ol>
 </section>
 
-<section class="blk" id="ex1-5">
-<h2><span class="pn">1.5</span>Part 4 · 创建 LibraryIdGenerator 类</h2>
+<section class="blk" id="ex1-5" data-part="二 · 六个 Part 动手">
+<h2 data-toc="编号生成器类"><span class="pn">1.5</span>Part 4 · 创建 LibraryIdGenerator 类</h2>
 <div class="note"><b>设计意图</b>：编号生成器独立成一个类，只有一个静态方法 generateId() 返回 int。做成静态方法意味着不需要实例对象、随处可调；后面实验会把它改成从数据库取号，现在先用随机数占位。</div>
 <ol>
 <li><b>步骤 1</b> —— 建类：回到 RegisterPatron.java 点灯泡 → 双击 <b>Create class 'LibraryIdGenerator'</b>，New 对话框保持默认，Finish。自动切到新类编辑器。</li>
@@ -542,8 +581,8 @@ out.println(<span class="kr">"&lt;/HTML&gt;"</span>);</code></pre>注意 LINK �
 </ol>
 </section>
 
-<section class="blk" id="ex1-6">
-<h2><span class="pn">1.6</span>Part 5 · 第一次运行测试</h2>
+<section class="blk" id="ex1-6" data-part="二 · 六个 Part 动手">
+<h2 data-toc="第一次运行测试"><span class="pn">1.6</span>Part 5 · 第一次运行测试</h2>
 <div class="note"><b>URL 是怎么拼出来的</b>：主机名 localhost（RAD 内嵌服务器）+ 端口 9080（WAS 测试服务器默认端口）+ Context Root /Library + Servlet 映射 /Register → <code><b>http://localhost:9080/Library/Register</b></code>。四段各对应你在 Part 1/2 做的一个配置。</div>
 <ol>
 <li><b>步骤 1</b> —— 在服务器上运行：
@@ -555,8 +594,8 @@ out.println(<span class="kr">"&lt;/HTML&gt;"</span>);</code></pre>注意 LINK �
 <div class="warn"><b>排错</b>：跑不起来先查浏览器代理设置（内置浏览器也走系统代理），代理会拦 localhost 请求。另外首次启动服务器时会顺带部署 Universal Test Client (UTC)，本课程用不到它；点 Console 里的链接若弹出「找不到消息」对话框，属正常现象，消息文本就显示在控制台里。</div>
 </section>
 
-<section class="blk" id="ex1-7">
-<h2><span class="pn">1.7</span>Part 6/7 · 升级编号生成器并复测</h2>
+<section class="blk" id="ex1-7" data-part="三 · 升级与收尾">
+<h2 data-toc="升级生成器并复测"><span class="pn">1.7</span>Part 6/7 · 升级编号生成器并复测</h2>
 <p><b>Part 6 步骤 1</b> —— 把 generateId() 的 <code>return 0;</code> 替换为随机整数（后面实验会改成从数据库取号，现在是占位实现）：</p>
 <pre><code><span class="kg">return</span> (<span class="kg">new</span> Double((Math.floor(<span class="ka">1000000</span>*Math.random())))).intValue();  <span class="ka">// 0~999999 随机整数</span></code></pre>
 <p>保存，确认 Problems 视图无报错。</p>
@@ -570,8 +609,8 @@ out.println(<span class="kr">"&lt;/HTML&gt;"</span>);</code></pre>注意 LINK �
 </ol>
 </section>
 
-<section class="blk" id="ex1-8">
-<h2><span class="pn">1.8</span>实验收尾 · 要点与思考题</h2>
+<section class="blk" id="ex1-8" data-part="三 · 升级与收尾">
+<h2 data-toc="收尾与思考题"><span class="pn">1.8</span>实验收尾 · 要点与思考题</h2>
 <div class="concl"><span class="lab">本实验你完成了</span>
 建 EAR + WAR 双项目 → 向导生成 Servlet（改 URL 映射）→ Quick Fix 修 serialVersionUID → doGet/doPost 合流到 processRequest → 建编号生成器类 → 内嵌 WAS 上跑通 → 随机编号版复测。核心概念链：<b>Context Root + Servlet 映射 = 最终 URL</b>；<b>EAR/WAR = WebSphere 的部署层级</b>。</div>
 <p><b>思考题 1</b>：processRequest 由 doGet/doPost 调用，request/response 为什么要当参数传来传去，而不是存成实例变量省事？<br><b>答</b>：Servlet 可能被<b>多个线程并发执行</b>同一组方法，实例变量被所有线程共享——把 request/response 塞进实例变量，等于同一时刻只能安全处理一个请求，多线程下数据会互相覆盖损坏。</p>
@@ -722,21 +761,75 @@ out.println(<span class="kr">"&lt;/HTML&gt;"</span>);</code></pre>注意 LINK �
     s.classList.add('jump');
     setTimeout(function(){s.classList.remove('jump');},1200);
   }
+  /* ---------- 目录：先划分部分，再列条目（spec §2.8）----------
+     数据来源：
+       section[data-part]   部分名，形如「一 · 冲突与闸门」；全页都没有则退回单级平铺
+       h2[data-toc]         目录名（6–12 字名词短语）；缺省时清洗 h2 文本
+       h2[data-pages] 或 .pages 里形如 P7–8 的串 → 目录右侧页码
+  */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length){ if(tocFab)tocFab.style.display='none'; return; }
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;   /* 只有一个部分名时不显示分组头 */
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part" data-p="'+tocEsc(it.part)+'"><b>'+tocEsc(head)+'</b>'
+              + '<span>'+tocEsc(rest)+'</span><em>'+counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'">'
+          + '<i>'+('0'+(it.n+1)).slice(-2)+'</i>'
+          + '<span class="t">'+tocEsc(it.name)+'</span>'
+          + (it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')
+          + '</a>';
+    });
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
+    // site-nav.js 在本脚本之后执行，load 后再补挂「返回本线目录」
+    addEventListener('load',function(){try{
+      var _path=decodeURIComponent(location.pathname).replace(/\\/g,'/');
+      var _hit=(window.SITENAV_SITEMAP||[]).filter(function(e){return _path.indexOf(e.p)>-1})[0];
+      var _f=tocNav.querySelector('.toc-foot');
+      if(_hit&&_hit.idx&&_f&&!_f.querySelector('a'))
+        _f.insertAdjacentHTML('beforeend','<a href="'+_hit.idx+'">← 返回本线目录</a>');
+    }catch(e){}});
     tocList.innerHTML=html;
     tocAutoSize(secs.length);
     tocLinks=[].slice.call(tocNav.querySelectorAll('a')).concat([].slice.call(tocList.querySelectorAll('a')));
@@ -754,8 +847,25 @@ out.println(<span class="kr">"&lt;/HTML&gt;"</span>);</code></pre>注意 LINK �
     }
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=n-1;
     tocLinks.forEach(function(a,idx){ a.classList.toggle('on',(idx%n)===cur); });
+    /* 当前节所属的部分高亮 */
+    var pe=tocNav.querySelectorAll('.toc-part'), de=tocList.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){
+      var on=(cur>=pt.from&&cur<=pt.to);
+      if(pe[k]) pe[k].classList.toggle('on',on);
+      if(de[k]) de[k].classList.toggle('on',on);
+    });
+    /* 目录比屏幕高时，让当前项始终留在可视区 */
+    if(tocNav.scrollHeight>tocNav.clientHeight+4){
+      var a0=tocNav.querySelectorAll('a')[cur];
+      if(!a0) return;
+      var r=a0.getBoundingClientRect(), nr=tocNav.getBoundingClientRect();
+      if(r.top<nr.top+8) tocNav.scrollTop-=(nr.top+8-r.top);
+      else if(r.bottom>nr.bottom-8) tocNav.scrollTop+=(r.bottom-nr.bottom+8);
+    }
   }
-  /* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
+  
+
+/* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
   var tocOpen=false;
   function openTocDrawer(){
     if(tocOpen) return;

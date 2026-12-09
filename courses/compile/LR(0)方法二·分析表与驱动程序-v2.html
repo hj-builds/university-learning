@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -394,8 +433,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 </nav>
 <header><div class="doc-type">编译原理 · 第三章 语法分析 · 第 13 讲</div><h1>LR(0) 方法（二）：分析表、驱动程序与 i+i$ 实战</h1><div class="subtitle">把状态机压成 Action/Goto 两张表，配驱动程序跑通 i+i$，再看 LR(0) 的门槛</div><div class="meta">课件精讲 · 课件 23 页 · 中文课件 · 前置：LRSM0 构造（第 12 讲）</div></header><div class="layout">
 <nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
-<main><div class="wrap" id="wrap"><section id="p01" class="blk" data-id="p01">
-<h2><span class="pn">P01</span>三步走：状态机 → 两张表 → 跑一遍<span class="pages">P01</span></h2>
+<main><div class="wrap" id="wrap"><section id="p01" class="blk" data-id="p01" data-part="一 · 表从哪来">
+<h2 data-toc="三步走" data-pages="P01"><span class="pn">P01</span>三步走：状态机 → 两张表 → 跑一遍<span class="pages">P01</span></h2>
 <div class="sec-goal"><b>本节你将：</b>
 <ul><li>说清「分析器 = 驱动程序 + 分析表」这个分工</li><li>知道本讲三步各自产出的东西下一讲还要用在哪</li></ul></div>
 <p class="sec-p">上一讲造出了识别可归前缀的状态机 LRSM0，但状态机自己不会跑分析——它只是「知道该在哪儿归约」，不知道怎么执行。本讲三步：</p>
@@ -403,8 +442,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <p class="sec-p">这三样合起来就是一个完整的 LR 分析器，也是后面 SLR(1)、LALR(1)、LR(1) 的公共底盘——那些方法<b>只换表，驱动程序一模一样</b>。所以你在这讲里练熟的驱动程序，后面几讲都不用重写。</p>
 <div class="sec-note"><b>我的补充：</b>「驱动程序不依赖具体文法」这一点值得单独记一笔。它意味着换语言、换文法时，只要换掉那张表，程序一行都不用改。这也是把「数据」和「逻辑」分开的经典例子——表是数据，驱动器是逻辑。</div>
 </section>
-<section id="p02" class="blk" data-id="p02">
-<h2><span class="pn">P02</span>同一文法贯穿到底：状态机到底提供了什么信息<span class="pages">P02–P06</span></h2>
+<section id="p02" class="blk" data-id="p02" data-part="一 · 表从哪来">
+<h2 data-toc="状态机给了什么" data-pages="P02–P06"><span class="pn">P02</span>同一文法贯穿到底：状态机到底提供了什么信息<span class="pages">P02–P06</span></h2>
 <div class="sec-goal"><b>本节你将：</b>
 <ul><li>独立复核一个 6 状态的状态机</li><li>说清「移入信息」和「归约信息」这两类信息从项目集的哪个位置读出来</li></ul></div>
 <p class="sec-p">本讲用同一个固定例子贯穿到底（课件 P2–P3 先重造一遍 LRSM0 作热身）：</p>
@@ -420,8 +459,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <p class="sec-p">课件 P5 给了一张很直观的图：状态栈、符号栈、输入流三线并行。符号栈每压一个文法符号，状态栈就同步压一个状态号；符号栈退，状态栈同步退。<b>两条栈的栈顶永远是齐的</b>，这也是为什么后面写驱动程序时，两个栈总是同进同退。</p>
 <div class="sec-warn"><b>注意：</b>归约时退的是 <code>|α|</code> 格（产生式右部长度），不是「退到某个标记位置」。另外，退完之后查 Goto 用的是<b>退完之后</b>露出来的那个栈顶状态，不是归约前的栈顶——这一步错，整张分析过程表全错。</div>
 </section>
-<section id="p03" class="blk" data-id="p03">
-<h2><span class="pn">P03</span>LR 分析模型与 Action/Goto 表的四条构造规则<span class="pages">P07–P12</span></h2>
+<section id="p03" class="blk" data-id="p03" data-part="一 · 表从哪来">
+<h2 data-toc="四条构造规则" data-pages="P07–P12"><span class="pn">P03</span>LR 分析模型与 Action/Goto 表的四条构造规则<span class="pages">P07–P12</span></h2>
 <div class="sec-goal"><b>本节你将：</b>
 <ul><li>说出 Action 表和 Goto 表各自的定义域与值域</li><li>用课件四条规则把状态机填成表，并能解释规则②为什么是「任意 a」</li></ul></div>
 <p class="sec-p">LR 分析模型由四件东西组成：<b>分析驱动器（程序）+ 语法分析表（数据）+ 栈 + 输入</b>。驱动器只有查表逻辑，不依赖具体文法；换文法 = 换表。表分两块：</p>
@@ -452,8 +491,8 @@ goto 矩阵：若 GO(ISₖ, A) = ISᵢ（A ∈ VN），则 goto(ISₖ, A) = i。
 </tbody></table></div>
 <div class="sec-warn"><b>注意：</b>规则②的「整行填」是填<b>所有终极符列加 # 列</b>，只填一列是最常见的错。另外别把 Accept 和 Reduce 混了：<code>Z→α·</code> 才是 Accept，普通产生式的 <code>A→α·</code> 是 Reduce。填表时如果某格既想填 S 又想填 R，就是冲突——不是「随便挑一个」。</div>
 </section>
-<section id="p04" class="blk" data-id="p04">
-<h2><span class="pn">P04</span>驱动程序：四个格局变换，表怎么跑起来<span class="pages">P13–P16</span></h2>
+<section id="p04" class="blk" data-id="p04" data-part="二 · 跑起来">
+<h2 data-toc="四个格局变换" data-pages="P13–P16"><span class="pn">P04</span>驱动程序：四个格局变换，表怎么跑起来<span class="pages">P13–P16</span></h2>
 <div class="sec-goal"><b>本节你将：</b>
 <ul><li>背下四种格局变换，特别是归约那一行</li><li>说清状态栈存在的意义</li></ul></div>
 <p class="sec-p"><b>课件原文（P13）：</b>LR 分析表提供的信息——① 合法性检查信息（A→α·aβ 类项目）；② 移入/归约信息；③ 移入/归约后的转向状态信息。</p>
@@ -470,8 +509,8 @@ goto 矩阵：若 GO(ISₖ, A) = ISᵢ（A ∈ VN），则 goto(ISₖ, A) = i。
 <p class="sec-p">背这张表时，归约那行最容易被问：退的是 <code>|α|</code> 格，新状态查的是「退完之后栈顶状态」在 A 列的 Goto 值，不是原栈顶。状态栈存在的全部意义，就是把「回退 n 个状态」从「重新扫描符号栈」变成「直接退栈格」。</p>
 <div class="sec-note"><b>我的补充：</b>可以在纸上做一个小实验验证这条：假设当前状态栈是 0 1 3 4、按 E→E+T（|α|=3）归约，退 3 格后剩 [0]，那么新状态就是 Goto(0, E)——注意是 0，不是 3、也不是 4。这一步几乎所有手算错误都出在这里。</div>
 </section>
-<section id="p05" class="blk" data-id="p05">
-<h2><span class="pn">P05</span>完整实战：i+i$ 的 9 步<span class="pages">P17–P20</span></h2>
+<section id="p05" class="blk" data-id="p05" data-part="二 · 跑起来">
+<h2 data-toc="i+i$ 的 9 步" data-pages="P17–P20"><span class="pn">P05</span>完整实战：i+i$ 的 9 步<span class="pages">P17–P20</span></h2>
 <div class="sec-goal"><b>本节你将：</b>
 <ul><li>把一条输入串从头到尾走完，每一步都说得出「查了哪一格」</li><li>能自己判断某一步如果查表失败，问题出在表还是串</li></ul></div>
 <p class="sec-p">用第 12 讲类型题同款文法，编号从拓广产生式开始：</p>
@@ -506,8 +545,8 @@ goto 矩阵：若 GO(ISₖ, A) = ISᵢ（A ∈ VN），则 goto(ISₖ, A) = i。
 <li>如果输入换成 <code>i+$</code>，会死在哪一步、查到哪一格是空的？</li>
 </ol></div>
 </section>
-<section id="p06" class="blk" data-id="p06">
-<h2><span class="pn">P06</span>LR(0) 的门槛：二义性状态与本章大题模板<span class="pages">P21–P23</span></h2>
+<section id="p06" class="blk" data-id="p06" data-part="二 · 跑起来">
+<h2 data-toc="二义性状态与模板" data-pages="P21–P23"><span class="pn">P06</span>LR(0) 的门槛：二义性状态与本章大题模板<span class="pages">P21–P23</span></h2>
 <div class="sec-goal"><b>本节你将：</b>
 <ul><li>认出移入-归约冲突与归约-归约冲突的实际现场</li><li>用五步模板完整走一遍本章大题</li></ul></div>
 <p class="sec-p"><b>课件原文（P21）：</b>在可归前缀图中，如果一个状态含有两个或两个以上的归约项目，则称有归约/归约冲突；如果同时含有移入项目和归约项目，称为移入/归约冲突——这类状态称为二义性状态。</p>
@@ -661,23 +700,67 @@ goto 矩阵：若 GO(ISₖ, A) = ISᵢ（A ∈ VN），则 goto(ISₖ, A) = i。
     s.classList.add('jump');
     setTimeout(function(){s.classList.remove('jump');},1200);
   }
+  /* ---------- 目录：先划分部分，再列条目（spec §2.8）----------
+     数据来源：
+       section[data-part]   部分名，形如「一 · 冲突与闸门」；全页都没有则退回单级平铺
+       h2[data-toc]         目录名（6–12 字名词短语）；缺省时清洗 h2 文本
+       h2[data-pages] 或 .pages 里形如 P7–8 的串 → 目录右侧页码
+  */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length){ if(tocFab)tocFab.style.display='none'; return; }
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    var _n=html.split('<a ').length-1;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;   /* 只有一个部分名时不显示分组头 */
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part" data-p="'+tocEsc(it.part)+'"><b>'+tocEsc(head)+'</b>'
+              + '<span>'+tocEsc(rest)+'</span><em>'+counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'">'
+          + '<i>'+('0'+(it.n+1)).slice(-2)+'</i>'
+          + '<span class="t">'+tocEsc(it.name)+'</span>'
+          + (it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')
+          + '</a>';
+    });
     tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
-      +'<div class="toc-foot">本讲 · <b>'+_n+'</b> 节</div>';
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
     // site-nav.js 在本脚本之后执行，load 后再补挂「返回本线目录」
     addEventListener('load',function(){try{
       var _path=decodeURIComponent(location.pathname).replace(/\\/g,'/');
@@ -703,8 +786,25 @@ goto 矩阵：若 GO(ISₖ, A) = ISᵢ（A ∈ VN），则 goto(ISₖ, A) = i。
     }
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=n-1;
     tocLinks.forEach(function(a,idx){ a.classList.toggle('on',(idx%n)===cur); });
+    /* 当前节所属的部分高亮 */
+    var pe=tocNav.querySelectorAll('.toc-part'), de=tocList.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){
+      var on=(cur>=pt.from&&cur<=pt.to);
+      if(pe[k]) pe[k].classList.toggle('on',on);
+      if(de[k]) de[k].classList.toggle('on',on);
+    });
+    /* 目录比屏幕高时，让当前项始终留在可视区 */
+    if(tocNav.scrollHeight>tocNav.clientHeight+4){
+      var a0=tocNav.querySelectorAll('a')[cur];
+      if(!a0) return;
+      var r=a0.getBoundingClientRect(), nr=tocNav.getBoundingClientRect();
+      if(r.top<nr.top+8) tocNav.scrollTop-=(nr.top+8-r.top);
+      else if(r.bottom>nr.bottom-8) tocNav.scrollTop+=(r.bottom-nr.bottom+8);
+    }
   }
-  /* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
+  
+
+/* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
   var tocOpen=false;
   function openTocDrawer(){
     if(tocOpen) return;

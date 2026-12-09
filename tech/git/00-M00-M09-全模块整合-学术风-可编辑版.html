@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -388,8 +427,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="banner" id="banner">已载入你保存过的版本。<button id="bannerReset">恢复原版</button></div>
 <header><div class="doc-type">技术栈整合页 · 可编辑</div><h1>Git + Gitee 协作路线 · 全模块整合</h1><div class="subtitle">M00 终局 → M01 版本控制 → M02 安装 → M03 三个区 → M04 提交历史 → M05 撤销 → M06 分支 → M07 合并冲突 → M08 远程 → M09 协作闭环</div><div class="meta">整理 / <b>黄杰</b> · 版本锚定 Git 2.50.x（核对 2026-11-21）· 2026 年 12 月</div></header><div class="layout">
 <nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
-<main><div class="wrap" id="wrap"><section class="blk" id="m01">
-<h2>m00 终局</h2>
+<main><div class="wrap" id="wrap"><section class="blk" id="m01" data-part="一 · 概念与安装">
+<h2 data-toc="终局的样子">m00 终局</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>一句话说清这条学习线的终点画面与验收标准</li><li>知道哪些内容被划在范围外</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜不知道终点，学到一半就会迷失</span></div>
 <h3>① 定位</h3>
@@ -408,8 +447,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <p>Git 与集中式版本控制系统（SVN 等）的完整对比 [后置→D01]。本线只需记住结论：Git 的每台机器都保存完整历史，断网也能提交。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] 不看上文，复述验收三条：仓库可见、分支已合并、不查资料</li><li>[ ] 说出本线不包含的内容（PR 流程、代码评审）</li><li><strong>应看到</strong>：两条都能脱口而出；卡壳则重读讲解段</li></ul></div>
 </section>
-<section class="blk" id="m02">
-<h2>m01 版本控制是什么</h2>
+<section class="blk" id="m02" data-part="一 · 概念与安装">
+<h2 data-toc="版本控制是什么">m01 版本控制是什么</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>说清版本控制系统的职能</li><li>说清&quot;快照&quot;记录方式与&quot;差异&quot;记录方式的区别</li><li>说清一次提交在链路中的位置</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜快照模型不清楚，后面每条命令都会变成死记硬背</span></div>
 <h3>① 定位</h3>
@@ -431,8 +470,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] <code>mkdir git-lab &amp;&amp; cd git-lab</code> 建好练习场</li><li>[ ] 敲 <code>git --version</code>，把输出（或&quot;命令不存在&quot;）记录下来——m02 体检第一项</li><li>[ ] 自测：Git 找回旧版本靠的是什么机制？（答&quot;历史只增不改 + 快照式记录&quot;即通过）</li><li><strong>应看到</strong>：终端位于 git-lab 目录内；版本号或未安装的提示已记录</li></ul></div>
 <div class="concl"><span class="lab">版本锚定 · 后置池</span><p>版本锚定：Git 2.50.x · <code>git switch/restore</code> 为官方现行命令（老教程的 <code>checkout</code> 万能用法标为旧写法）· 新仓库主分支名为 <code>main</code> · 核对日期 2026-11-21</p><p>后置池：D01 原理（对象模型/DAG） · D02 rebase vs merge · D03 钩子/子模块 · D04 GUI 工具 · D05 PR 协作礼仪 · D06 切换 GitHub</p></div>
 </section>
-<section class="blk" id="m03">
-<h2>m02 安装与体检</h2>
+<section class="blk" id="m03" data-part="一 · 概念与安装">
+<h2 data-toc="安装与体检">m02 安装与体检</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>机器上装好 Git，<code>git --version</code> 有输出</li><li>完成姓名邮箱的全局配置，<code>git config --list</code> 能查到</li><li>会看 <code>git status</code> 返回的三种状态之一</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜环境不对，后面每条命令都白敲</span></div>
 <h3>① 定位</h3>
@@ -453,8 +492,8 @@ git config --global user.email &quot;你的邮箱&quot;</code></pre>
 <p>SSH key 免密配置 [后置→M08 远程时配]；多身份配置（工作/个人邮箱分开）[后置→D01]。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] <code>git --version</code> 输出版本号（≥ 2.30 即可）</li><li>[ ] <code>git config --list</code> 能看到自己的 user.name 和 user.email</li><li>[ ] <code>git status</code> 在 git-lab 里返回 &quot;not a git repository&quot;</li><li><strong>应看到</strong>：三条全部符合；配置项里 user.name 不为空</li></ul></div>
 </section>
-<section class="blk" id="m04">
-<h2>m03 三个区：工作区·暂存区·仓库</h2>
+<section class="blk" id="m04" data-part="二 · 本地三件套">
+<h2 data-toc="三个区">m03 三个区：工作区·暂存区·仓库</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>画图说清三个区各自的职责与流向</li><li>说清 <code>git add</code> 挑的到底是什么</li><li>用 <code>git status</code> 判断文件处于哪个区</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜三个区不清，add/commit 永远在瞎猜</span></div>
 <h3>① 定位</h3>
@@ -476,8 +515,8 @@ git config --global user.email &quot;你的邮箱&quot;</code></pre>
 <p>暂存区的内部实现（index 文件）[后置→D01]；<code>git add -p</code> 按块挑拣 [后置→D02]。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] <code>git init</code> 后 <code>ls -a</code> 看到 <code>.git</code> 目录</li><li>[ ] 建文件并 <code>git add</code>，用 <code>git status</code> 确认文件从红变绿</li><li>[ ] 自测：暂存区里装的是什么？（答&quot;下一次提交要包含的那批改动&quot;即通过）</li><li><strong>应看到</strong>：a.txt 出现在 &quot;Changes to be committed&quot; 下方且为绿色</li></ul></div>
 </section>
-<section class="blk" id="m05">
-<h2>m04 提交与历史</h2>
+<section class="blk" id="m05" data-part="二 · 本地三件套">
+<h2 data-toc="提交与历史">m04 提交与历史</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>完成第一次提交，看懂 commit 的标识与作者信息</li><li>用 <code>git log</code>（含 <code>--oneline</code>）浏览历史</li><li>说清一个 commit 由哪几部分构成</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜提交是链路的心跳，看不懂历史等于白记</span></div>
 <h3>① 定位</h3>
@@ -499,8 +538,8 @@ git config --global user.email &quot;你的邮箱&quot;</code></pre>
 <p><code>git commit --amend</code> 修补上次提交 [后置→M05 会顺带提]；提交信息规范（Conventional Commits）[后置→D05]。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] 完成至少两次提交，<code>git log --oneline</code> 显示两条记录</li><li>[ ] 说出 commit 标识的用途（答&quot;定位某次提交的指纹，前 7 位日常够用&quot;即通过）</li><li>[ ] 第二次提交后 <code>git status</code> 显示 working tree clean</li><li><strong>应看到</strong>：oneline 视图里最新提交在最上方，两条短哈希不同</li></ul></div>
 </section>
-<section class="blk" id="m06">
-<h2>m05 撤销与回退</h2>
+<section class="blk" id="m06" data-part="二 · 本地三件套">
+<h2 data-toc="撤销与回退">m05 撤销与回退</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>分三个场景选择正确的撤销命令</li><li>用 <code>git restore</code> 撤工作区改动、撤暂存</li><li>说清&quot;回退已提交历史&quot;和&quot;新建提交来改&quot;的区别与取舍</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜撤销用错，可能把好改动一并带走</span></div>
 <h3>① 定位</h3>
@@ -525,8 +564,8 @@ git revert 哈希               # 历史 → 追加反向提交</code></pre>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] 三个场景各动手一次：restore、restore --staged、revert</li><li>[ ] revert 后 <code>git log --oneline</code> 应显示 <strong>3 条以上</strong>提交（两次正常 + 一笔 revert），历史没有被删的痕迹</li><li>[ ] 自测：为什么协作时撤销已推送的提交用 revert 不用 reset？（答&quot;revert 只追加不删除，历史完整可同步&quot;即通过）</li><li><strong>应看到</strong>：每步 <code>git status</code> 的颜色变化与预期一致；最终 a.txt 内容为 revert 后的状态</li></ul></div>
 <div class="concl"><span class="lab">版本锚定 · 后置池</span><p>版本锚定：Git 2.50.x · <code>git restore/switch</code> 为官方现行命令（老教程 <code>checkout</code> 双重用法已标旧）· 主分支名 main · 核对日期 2026-11-21</p><p>后置池：D01 原理（对象模型/DAG/reset·reflog） · D02 rebase vs merge · D03 钩子/子模块 · D04 GUI 工具 · D05 PR 协作礼仪 · D06 切换 GitHub</p></div>
 </section>
-<section class="blk" id="m07">
-<h2>m06 分支：平行宇宙</h2>
+<section class="blk" id="m07" data-part="三 · 分支与协作">
+<h2 data-toc="分支模型">m06 分支：平行宇宙</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>说清分支是什么、HEAD 指向哪</li><li>用 <code>git switch -c</code> 建分支、<code>git switch</code> 切分支、<code>git branch</code> 看分支</li><li>画出一颗&quot;分叉又合流&quot;的提交树</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜分支是协作的前提，没有分支就没有并行开发</span></div>
 <h3>① 定位</h3>
@@ -550,8 +589,8 @@ git switch main       # 切回 main</code></pre>
 <p><code>git stash</code> 临时寄存工作区 [后置→D01]；分支命名与清理策略（gitflow / trunk-based）[后置→D05]。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] 建并切到 dev，<code>git branch</code> 显示 <code>* dev</code></li><li>[ ] 在 dev 提交一笔后切回 main，确认看不到那笔提交和它带来的文件</li><li>[ ] 自测：创建一个分支，Git 实际新建了什么？（答&quot;只是一个可移动指针，指向当前提交&quot;即通过）</li><li><strong>应看到</strong>：main 与 dev 的 <code>git log --oneline</code> 各自不同；dev 上有 b.txt，main 上没有</li></ul></div>
 </section>
-<section class="blk" id="m08">
-<h2>m07 合并与冲突</h2>
+<section class="blk" id="m08" data-part="三 · 分支与协作">
+<h2 data-toc="合并与冲突">m07 合并与冲突</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>用 <code>git merge</code> 把分支成果合回主干</li><li>亲手制造一次冲突并解决它</li><li>读懂冲突标记 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 各自圈的是什么</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜冲突不可怕，看不懂标记才是灾难</span></div>
 <h3>① 定位</h3>
@@ -585,8 +624,8 @@ dev 那边的内容
 <p>rebase 与 merge 的取舍（线性历史 vs 真实记录）[后置→D02]；<code>git merge --no-ff</code> 控制合并形态 [后置→D02]。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] 按操作步骤制造一次真实冲突并解决，最终 <code>git status</code> 干净</li><li>[ ] <code>git log --oneline</code> 顶端有一笔 merge 提交</li><li>[ ] 自测：<code>git add</code> 在冲突场景下表示什么？（答&quot;该文件的冲突已裁决完毕&quot;即通过）</li><li><strong>应看到</strong>：c.txt 最终内容为融合版且无任何 <code>&lt;</code> <code>=</code> <code>&gt;</code> 标记残留</li></ul></div>
 </section>
-<section class="blk" id="m09">
-<h2>m08 远程仓库：连上 Gitee</h2>
+<section class="blk" id="m09" data-part="三 · 分支与协作">
+<h2 data-toc="远程仓库">m08 远程仓库：连上 Gitee</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>在 Gitee 建一个空仓库并连回本地</li><li>用 <code>git push</code> / <code>git fetch</code> / <code>git pull</code> 完成本地 ↔ 远程同步</li><li>说清 origin 是什么、远程分支和本地分支差在哪</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜本地仓库再规范，不上远程就没有协作和备份</span></div>
 <h3>① 定位</h3>
@@ -611,8 +650,8 @@ git push -u origin main          # 首次推送，-u 记住对应关系</code></
 <p>SSH key 免密配置 [后置→M08 实操时配]；<code>git pull --rebase</code> 拉取即变基 [后置→D02]；Gitee → GitHub 迁移 [后置→D06]。</p>
 <div class="gate"><span class="lab">动手关卡</span><ul><li>[ ] <code>git remote -v</code> 显示 origin 指向自己的 Gitee 仓库</li><li>[ ] push 后 Gitee 网页能看到本地全部提交</li><li>[ ] 网页改动后 pull 回本地，<code>git log</code> 出现该提交</li><li>[ ] 自测：push 被拒绝说明什么？（答&quot;远程有本地没有的提交，先 pull 合并再推&quot;即通过）</li><li><strong>应看到</strong>：本地与 Gitee 网页的历史一致，<code>git status</code> 显示 up to date</li></ul></div>
 </section>
-<section class="blk" id="m10">
-<h2>m09 协作闭环：模拟一次团队开发</h2>
+<section class="blk" id="m10" data-part="三 · 分支与协作">
+<h2 data-toc="协作闭环">m09 协作闭环：模拟一次团队开发</h2>
 <div class="goal"><span class="lab">学完你能做到</span><ul><li>独立走完&quot;拉取 → 开分支 → 开发 → 合并 → 推送&quot;完整闭环</li><li>在模拟协作者的场景下处理&quot;别人先推了&quot;的局面</li><li>对照默认达标标准自查（完成一次完整模拟协作，核心命令不查资料）</li></ul></div>
 <div class="modflags"><span class="badge">main 主链｜本模块是整条路线的验收现场，前面所有模块在这里汇合</span></div>
 <h3>① 定位</h3>
@@ -742,21 +781,60 @@ git push                           # ⑤ 推送共享</code></pre>
 
   /* ---------- 左侧目录 + scroll-spy ---------- */
   var tocLinks=[];
+    /* ---------- 目录：先划分部分，再列条目（spec §2.8，无抽屉版）---------- */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length) return;
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part"><b>'+tocEsc(head)+'</b><span>'+tocEsc(rest)+'</span><em>'
+              +counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'"><i>'+('0'+(it.n+1)).slice(-2)
+          +'</i><span class="t">'+tocEsc(it.name)+'</span>'
+          +(it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')+'</a>';
+    });
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
     tocLinks=[].slice.call(tocNav.querySelectorAll('a'));
     tocLinks.forEach(function(a){
       a.addEventListener('click',function(e){
@@ -779,7 +857,10 @@ git push                           # ⑤ 推送共享</code></pre>
     });
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=tocLinks.length-1;
     tocLinks.forEach(function(a,i){ a.classList.toggle('on',i===cur); });
+    var pe=tocNav.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){ if(pe[k]) pe[k].classList.toggle('on',cur>=pt.from&&cur<=pt.to); });
   }
+
   buildTOC();
   window.addEventListener('scroll',updTOC,{passive:true});
   window.addEventListener('resize',updTOC);

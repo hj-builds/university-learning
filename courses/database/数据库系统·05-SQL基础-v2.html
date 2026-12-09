@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -402,8 +441,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <main><div class="wrap" id="wrap"><!-- 数据库系统 · Ch3 SQL 基础 · v5（按 2026-12-06 终版双栏规范重做：UI 新外壳 + 文字讲解全量重写） -->
 
 
-<section id="p01" class="blk">
-  <h2><span class="pn">S1–S7</span>建库：类型与约束<span class="pages">DDL 页</span></h2>
+<section id="p01" class="blk" data-part="一 · 建库与查询">
+  <h2 data-toc="建库与类型约束" data-pages="S1–S7"><span class="pn">S1–S7</span>建库：类型与约束<span class="pages">DDL 页</span></h2>
 
   <h3>S1 (3.3) · History（SQL 简史）</h3>
 
@@ -438,8 +477,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   <p><strong>讲解</strong>：<strong>drop table vs delete</strong> 一对比就清楚：drop 是"表没了"（连结构带数据一起消失，之后查询直接报错表不存在），delete 是"行没了"（表还在，只是空了）。加列时已有行的新列自动填 null——因为旧数据没法凭空有新属性值。删列的兼容性提醒很实在：SQL 标准里有 alter drop，但不少老版本 DBMS（含部分 DB2 配置）不支持，动手前先查文档。实验课的教训：改表结构是有风险的操作，先备份再动。</p>
 </section>
 
-<section id="p02" class="blk">
-  <h2><span class="pn">S8–S18</span>查询结构与连接<span class="pages">本章主战场</span></h2>
+<section id="p02" class="blk" data-part="一 · 建库与查询">
+  <h2 data-toc="查询结构与连接" data-pages="S8–S18"><span class="pn">S8–S18</span>查询结构与连接<span class="pages">本章主战场</span></h2>
 
   <h3>S8 (3.10) · Basic Query Structure（查询骨架）</h3>
 
@@ -478,8 +517,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   <p><strong>讲解</strong>：这是全章最重要的警告页。自然连接的规则是"见同名就相等"，而 <strong>dept_name 在 instructor 里是"教师所在系"、在 course 里是"开课系"</strong>——两个语义无关的列撞名了。后果不是报错，而是<strong>悄悄丢数据</strong>：只要"开课系 ≠ 教师所在系"的授课记录，全部被过滤掉——查询结果少行且无任何提示，这类 bug 最难查。工程结论：<strong>少用 natural join，多用 join…using(明确列出列) 或 join…on</strong>，把连接条件写在明面上。考试则考"反例识别"：给你一条多表 natural join，判断会不会丢数据。</p>
 </section>
 
-<section id="p03" class="blk">
-  <h2><span class="pn">S19–S26</span>更名 · 字符串 · 排序 · 重复 · 集合<span class="pages">细节页</span></h2>
+<section id="p03" class="blk" data-part="一 · 建库与查询">
+  <h2 data-toc="排序、重复与集合" data-pages="S19–S26"><span class="pn">S19–S26</span>更名 · 字符串 · 排序 · 重复 · 集合<span class="pages">细节页</span></h2>
 
   <h3>S19 (3.21) · Rename（更名 as）</h3>
 
@@ -515,8 +554,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   <p><strong>讲解</strong>：∪/∩/− 的 SQL 版，考点集中在"去重行为"：默认（无 all）一律去重，带 all 保留重复。份数公式用一句话记：<strong>union all 加起来、intersect all 取少的那边、except all 多减少补零</strong>——口算验证：r 有 m 份、s 有 n 份，m=3、n=1 时 union all=4、intersect all=1、except all=2。前置条件别忘：两个子查询的<strong>列数和对应位置的类型必须兼容</strong>，不然运算直接报错。</p>
 </section>
 
-<section id="p04" class="blk">
-  <h2><span class="pn">S27–S34</span>null 与聚集<span class="pages">三值逻辑主场</span></h2>
+<section id="p04" class="blk" data-part="二 · 空值与子查询">
+  <h2 data-toc="空值与聚集" data-pages="S27–S34"><span class="pn">S27–S34</span>null 与聚集<span class="pages">三值逻辑主场</span></h2>
 
   <h3>S27–S28 (3.29–3.30) · Null Values / Three Valued Logic（null 与三值逻辑）</h3>
 
@@ -547,8 +586,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   <p><strong>讲解</strong>：唯一要背的句子：<strong>除 count(*) 外，聚集函数一律忽略 null</strong>。对比记：count(*) 数行（null 行也是行），count(salary) 数非空值——一行 salary 为 null 的教师，前者算 1 后者算 0。空集行为区分两档：全 null / 没有行时，count 给 0（"数了，零个"），avg/sum 给 null（"没东西可平均，不知道"）。这个 null 在 S55 的 update 例子里会回来坑人——tot_cred 被置成 null，要用 case 兜底置 0。</p>
 </section>
 
-<section id="p05" class="blk">
-  <h2><span class="pn">S35–S50</span>嵌套子查询全家桶<span class="pages">本章核心难点</span></h2>
+<section id="p05" class="blk" data-part="二 · 空值与子查询">
+  <h2 data-toc="嵌套子查询" data-pages="S35–S50"><span class="pn">S35–S50</span>嵌套子查询全家桶<span class="pages">本章核心难点</span></h2>
 
   <h3>S35–S37 (3.37–3.39) · Nested Subqueries / in / not in（嵌套与成员测试）</h3>
 
@@ -602,8 +641,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   <p><strong>讲解</strong>：with = 给中间结果起名字，一个查询里可以定义多个、后面的可以引用前面的（课件双 with 的例子就是"各系总额 → 平均总额"两步接力）。比 from 子查询的优势是<strong>可读、可复用</strong>——同一份中间结果不用抄两遍；复杂查询先写 with 打草稿再组装，是值得养成的习惯。标量子查询记死一条：<strong>必须恰好返回一个值</strong>——一行一列；返回多行直接报错。它在 select 里当"逐行计算的列"用，和 S55 的 update set 里也会见到。</p>
 </section>
 
-<section id="p06" class="blk">
-  <h2><span class="pn">S51–S57</span>改库<span class="pages">DML 写操作</span></h2>
+<section id="p06" class="blk" data-part="三 · 写操作与收尾">
+  <h2 data-toc="插入、更新与删除" data-pages="S51–S57"><span class="pn">S51–S57</span>改库<span class="pages">DML 写操作</span></h2>
 
   <h3>S51–S52 (3.53–3.54) · Deletion（删除）</h3>
 
@@ -628,8 +667,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   <p><strong>讲解</strong>：三条线收尾。①<strong>顺序陷阱</strong>是经典面试题：两条 update 分开执行，第一条会改变第二条看到的世界——先涨 5% 再涨 3%，99000 的人先变 103950、又中了 3% 那档，被涨了两次。<strong>case 是正解</strong>：一条语句内分支互不污染。②标量子查询更新 tot_cred：注意"没选过课"的学生 sum 返回 null（呼应 S34 空集行为）——业务上"总学分 0"比"不知道"合理，所以用 case when … is not null then sum … else 0 兜底。③回看全章：约束守门（S3–S6）→ 查询（S8–S50）→ 改库（S51–S57），SQL 的完整闭环已经走通，第四章会把这些语法升级到 join 语法矩阵与视图。</p>
 </section>
 
-<section id="p07" class="blk">
-  <h2><span class="pn">附录</span>S58–S76 · 教材原图<span class="pages">Figure 3.02–3.17</span></h2>
+<section id="p07" class="blk" data-part="三 · 写操作与收尾">
+  <h2 data-toc="附录与教材原图" data-pages="S58–S76"><span class="pn">附录</span>S58–S76 · 教材原图<span class="pages">Figure 3.02–3.17</span></h2>
   <h3>看图指引 · Sample Schema Figures</h3>
   <blockquote class="quote">附录 19 页只有教材原图：大学库九张样例表（instructor / department / course / student / takes / teaches / section / classroom / time_slot / advisor）的建表后数据截图，与正文 SQL 例句一一对应——做题时不确定数据长什么样，就翻 PDF 第 59–75 页对图。</blockquote>
   <div class="note"><strong>说明</strong>：S58–S75 为教材原图附录（大学库示例表：instructor / department / course / student / takes / teaches / section / classroom / time_slot / advisor 等建表后样例数据），页面只有表图无正文——翻译无对象，看图请翻 PDF 第 59–75 页。S76 为 DDL（Data Definition Language）收尾提示页，指向第 4 章。</div>
@@ -768,23 +807,67 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
     s.classList.add('jump');
     setTimeout(function(){s.classList.remove('jump');},1200);
   }
+  /* ---------- 目录：先划分部分，再列条目（spec §2.8）----------
+     数据来源：
+       section[data-part]   部分名，形如「一 · 冲突与闸门」；全页都没有则退回单级平铺
+       h2[data-toc]         目录名（6–12 字名词短语）；缺省时清洗 h2 文本
+       h2[data-pages] 或 .pages 里形如 P7–8 的串 → 目录右侧页码
+  */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length){ if(tocFab)tocFab.style.display='none'; return; }
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    var _n=html.split('<a ').length-1;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;   /* 只有一个部分名时不显示分组头 */
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part" data-p="'+tocEsc(it.part)+'"><b>'+tocEsc(head)+'</b>'
+              + '<span>'+tocEsc(rest)+'</span><em>'+counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'">'
+          + '<i>'+('0'+(it.n+1)).slice(-2)+'</i>'
+          + '<span class="t">'+tocEsc(it.name)+'</span>'
+          + (it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')
+          + '</a>';
+    });
     tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
-      +'<div class="toc-foot">本讲 · <b>'+_n+'</b> 节</div>';
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
     // site-nav.js 在本脚本之后执行，load 后再补挂「返回本线目录」
     addEventListener('load',function(){try{
       var _path=decodeURIComponent(location.pathname).replace(/\\/g,'/');
@@ -810,8 +893,25 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
     }
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=n-1;
     tocLinks.forEach(function(a,idx){ a.classList.toggle('on',(idx%n)===cur); });
+    /* 当前节所属的部分高亮 */
+    var pe=tocNav.querySelectorAll('.toc-part'), de=tocList.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){
+      var on=(cur>=pt.from&&cur<=pt.to);
+      if(pe[k]) pe[k].classList.toggle('on',on);
+      if(de[k]) de[k].classList.toggle('on',on);
+    });
+    /* 目录比屏幕高时，让当前项始终留在可视区 */
+    if(tocNav.scrollHeight>tocNav.clientHeight+4){
+      var a0=tocNav.querySelectorAll('a')[cur];
+      if(!a0) return;
+      var r=a0.getBoundingClientRect(), nr=tocNav.getBoundingClientRect();
+      if(r.top<nr.top+8) tocNav.scrollTop-=(nr.top+8-r.top);
+      else if(r.bottom>nr.bottom-8) tocNav.scrollTop+=(r.bottom-nr.bottom+8);
+    }
   }
-  /* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
+  
+
+/* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
   var tocOpen=false;
   function openTocDrawer(){
     if(tocOpen) return;

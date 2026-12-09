@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -390,7 +429,7 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <nav class="toc" id="tocNav"><div class="toc-title">目 录</div></nav>
 <main><div class="wrap" id="wrap"><header><h1>C++ · M00 语法基础</h1><p class="lead">装 Dev-C++、把 C 骨架换成 C++ 肌肉——引用、const、重载与传参，竞赛代码的地基</p><p class="meta"><span class="badge main">锚定课件 ch1–5</span> <span class="badge main">C++11 · Dev-C++ 5.11</span> <span class="badge patch">核对 2026-12-03</span></p></header>
 
-<section id="m00a" class="blk"><h2><span class="pn">M00A</span>环境与程序结构<span class="pages">M00A</span></h2><div class="goal" data-id="m00a-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>装好 Dev-C++ 5.11 并完成第一个 C++11 程序的编译运行</li><li>说清"预处理→编译→链接"三步各自干什么、头文件和 cpp 各放什么</li></ul></div>
+<section id="m00a" class="blk" data-part="一 · 从环境到指针"><h2 data-toc="环境与程序结构"><span class="pn">M00A</span>环境与程序结构<span class="pages">M00A</span></h2><div class="goal" data-id="m00a-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>装好 Dev-C++ 5.11 并完成第一个 C++11 程序的编译运行</li><li>说清"预处理→编译→链接"三步各自干什么、头文件和 cpp 各放什么</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜环境与编译模型不清，后面每个报错都读不懂</span></div>
 <h3 data-id="m00a-explain">① 定位</h3>
 <p>整条 A 线唯一的环境模块。ch1（概述）是背景介绍，快进；ch2（程序结构）提取为"编译模型"——它决定了你日后看到 undefined reference、重定义 等报错时知道去哪查。</p>
@@ -420,7 +459,7 @@ int main() {               // C++11 标准要求返回 int
 <div class="gate" data-id="m00a-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">Dev-C++ 装好后 <code>hello.cpp</code> 跑出 Hello, C++</li><li class="ck">不看上文复述：三步编译各自报什么错（编译=标识符类型问题；链接=声明了没定义）</li><li class="ck">故意删掉 <code>#include &lt;iostream&gt;</code> 再编译，记住这条报错的长相（以后一眼认出）</li></ul>
 <div class="expect"><b>应看到</b>F11 出黑窗口输出；删 include 后报 <code>'cout' was not declared</code> 类错误</div></div>
 <p>---</p></section>
-<section id="m00b" class="blk"><h2><span class="pn">M00B</span>类型系统与变量<span class="pages">M00B</span></h2><div class="goal" data-id="m00b-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>画出 C++ 类型体系四层图，知道竞赛里"默认用哪几个"</li><li>会用 auto / typedef / enum class 三个语法糖</li></ul></div>
+<section id="m00b" class="blk" data-part="一 · 从环境到指针"><h2 data-toc="类型系统与变量"><span class="pn">M00B</span>类型系统与变量<span class="pages">M00B</span></h2><div class="goal" data-id="m00b-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>画出 C++ 类型体系四层图，知道竞赛里"默认用哪几个"</li><li>会用 auto / typedef / enum class 三个语法糖</li></ul></div>
 <div class="modflags"><span class="badge patch">前置补丁｜C 语言已覆盖大半，只补 C++ 差异</span></div>
 <h3 data-id="m00b-explain">① 定位</h3>
 <p>ch3（类型和变量）。你有 C 底子：基本类型、<code>int/char/double</code>、运算符、控制流全部快进。只讲 C++ 新增和竞赛选型。</p>
@@ -443,7 +482,7 @@ int n {};                      // n 被初始化为 0——不初始化的局部
 <div class="gate" data-id="m00b-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">默画类型体系四层图，每层举 2 个例子</li><li class="ck">写程序验证：局部未初始化 int 的值不是 0（打印垃圾值），全局 int 是 0</li><li class="ck">用 <code>typedef long long ll;</code> 重写一个 10¹⁸ 级别加法小程序</li></ul>
 <div class="expect"><b>应看到</b>垃圾值每次运行可能不同；ll 加法结果正确无溢出</div></div>
 <p>---</p></section>
-<section id="m00c" class="blk"><h2><span class="pn">M00C</span>指针与数组（快进）<span class="pages">M00C</span></h2><div class="goal" data-id="m00c-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>复原"指针=存地址的变量"模型并完成指针运算</li><li>分清指针数组和数组指针，说出数组名退化的规则</li></ul></div>
+<section id="m00c" class="blk" data-part="一 · 从环境到指针"><h2 data-toc="指针与数组"><span class="pn">M00C</span>指针与数组（快进）<span class="pages">M00C</span></h2><div class="goal" data-id="m00c-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>复原"指针=存地址的变量"模型并完成指针运算</li><li>分清指针数组和数组指针，说出数组名退化的规则</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜引用要靠指针对照才讲得清，这段不能跳</span></div>
 <h3 data-id="m00c-explain">① 定位</h3>
 <p>ch4 前半。你有汇编+微机的地址直觉，指针对你反而是"最像硬件"的部分——快，但要精确，因为引用（下一段）必须拿指针对照。</p>
@@ -466,7 +505,7 @@ void f(int * a);     // 数组传进函数后只剩首地址，sizeof 拿不到�
 <div class="gate" data-id="m00c-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">指针遍历数组跑通，并说出 <code>a[k] == *(a+k)</code> 的依据</li><li class="ck">口算：<code>double * p</code>，p=1000H，p+3 = ？（答案 1000H + 3×8 = 1018H）</li><li class="ck">不查资料区分 <code>int *a[5]</code> 和 <code>int (*p)[5]</code></li></ul>
 <div class="expect"><b>应看到</b>1018H 脱口而出；两个声明能画出内存示意图</div></div>
 <p>---</p></section>
-<section id="m00d" class="blk"><h2><span class="pn">M00D</span>引用与 const（本模块重心）<span class="pages">M00D</span></h2><div class="goal" data-id="m00d-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说清引用和指针的三条差异，并知道竞赛里为什么传参首选引用</li><li>读完 <code>const T* / T* const / const T* const</code> 立刻判定"能不能改指向、能不能改内容"</li></ul></div>
+<section id="m00d" class="blk" data-part="二 · 引用、函数与工具"><h2 data-toc="引用与 const"><span class="pn">M00D</span>引用与 const（本模块重心）<span class="pages">M00D</span></h2><div class="goal" data-id="m00d-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>说清引用和指针的三条差异，并知道竞赛里为什么传参首选引用</li><li>读完 <code>const T* / T* const / const T* const</code> 立刻判定"能不能改指向、能不能改内容"</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜引用+const 是 C++ 传参体系的基石，M03 STL 的"传参省拷贝"全靠它</span></div>
 <h3 data-id="m00d-explain">① 定位</h3>
 <p>ch4 后半（引用、常量、const 与指针/引用），<strong>全模块的精华段</strong>。Java 里没有对应物（Java 引用本质是指针），这里要建立纯 C++ 的心智模型。</p>
@@ -505,7 +544,7 @@ f(3);                    // 合法！普通引用 int&amp; 接不了字面量（
 <div class="gate" data-id="m00d-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">三条"引用 vs 指针"差异不看上文说出</li><li class="ck">判读四连：<code>const int*</code>、<code>int* const</code>、<code>const int* const</code>、<code>int const*</code>——各说出"指向可改？内容可改？要初始化吗？"（第三四条：都不可改/要；第四条与第一条等价，const 在 T 前后无所谓）</li><li class="ck">解释为什么 <code>f(3)</code> 对 <code>const int&amp;</code> 参数合法、对 <code>int&amp;</code> 参数非法</li></ul>
 <div class="expect"><b>应看到</b>三条差异 + 判读四连全部脱口而出；f(3) 的解释用到"const 引用可绑常量临时量"</div></div>
 <p>---</p></section>
-<section id="m00e" class="blk"><h2><span class="pn">M00E</span>函数：重载、缺省参数与返回<span class="pages">M00E</span></h2><div class="goal" data-id="m00e-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>判定任意两个函数声明是否构成合法重载</li><li>按场景选对四种传参方式（值/指针/数组/引用）与返回方式</li></ul></div>
+<section id="m00e" class="blk" data-part="二 · 引用、函数与工具"><h2 data-toc="函数三件事"><span class="pn">M00E</span>函数：重载、缺省参数与返回<span class="pages">M00E</span></h2><div class="goal" data-id="m00e-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>判定任意两个函数声明是否构成合法重载</li><li>按场景选对四种传参方式（值/指针/数组/引用）与返回方式</li></ul></div>
 <div class="modflags"><span class="badge main">主链｜重载规则直接是 M03 STL 与运算符重载的前置</span></div>
 <h3 data-id="m00e-explain">① 定位</h3>
 <p>ch5（函数）。C 的函数定义你有底子，本段核心是 <strong>C++ 才有的重载机制</strong>与<strong>传参/返回的完整决策树</strong>——这是"函数签名"思维的起点，M03 的模板报错、M04 的运算符重载都建在它上面。</p>
@@ -531,7 +570,7 @@ f(3);                    // 合法！普通引用 int&amp; 接不了字面量（
 <div class="gate" data-id="m00e-gate"><span class="lab">动手关卡</span><ul class="plain"><li class="ck">判定四连：<code>f(int)</code> vs <code>f(int&amp;)</code>（✓）、<code>f(int)</code> vs <code>f(const int)</code>（✗）、<code>int g()</code> vs <code>double g()</code>（✗）、<code>f(int,char=‘c’,int)</code> 合法吗（✗ 右侧必须全带默认值）</li><li class="ck">at() 左值用法跑通：<code>at(a,2)=99;</code> 后打印 a[2] 为 99</li><li class="ck">说清"数组传参为什么必须带长度"</li></ul>
 <div class="expect"><b>应看到</b>判定四连全对；悬空引用的 warning 出现并理解其含义</div></div>
 <p>---</p></section>
-<section id="m00f" class="blk"><h2><span class="pn">M00F</span>竞赛起步工具箱<span class="pages">M00F</span></h2><div class="goal" data-id="m00f-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>用 M00 的语法写出竞赛标准输入输出模板并完成首题</li></ul></div>
+<section id="m00f" class="blk" data-part="二 · 引用、函数与工具"><h2 data-toc="竞赛工具箱"><span class="pn">M00F</span>竞赛起步工具箱<span class="pages">M00F</span></h2><div class="goal" data-id="m00f-goal"><span class="lab">学完你能做到</span><ul class="plain"><li>用 M00 的语法写出竞赛标准输入输出模板并完成首题</li></ul></div>
 <div class="modflags"><span class="badge main">收口｜M00 学完的标志=能开始刷 S1 的题</span></div>
 <h3 data-id="m00f-explain">① 定位</h3>
 <p>把 ch1–5 的语法落到蓝桥杯赛场形态：一个单文件、快进快出的读入-计算-输出模板。</p>
@@ -665,21 +704,60 @@ int main() {
 
   /* ---------- 左侧目录 + scroll-spy ---------- */
   var tocLinks=[];
+    /* ---------- 目录：先划分部分，再列条目（spec §2.8，无抽屉版）---------- */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length) return;
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part"><b>'+tocEsc(head)+'</b><span>'+tocEsc(rest)+'</span><em>'
+              +counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'"><i>'+('0'+(it.n+1)).slice(-2)
+          +'</i><span class="t">'+tocEsc(it.name)+'</span>'
+          +(it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')+'</a>';
+    });
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
     tocLinks=[].slice.call(tocNav.querySelectorAll('a'));
     tocLinks.forEach(function(a){
       a.addEventListener('click',function(e){
@@ -702,7 +780,10 @@ int main() {
     });
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=tocLinks.length-1;
     tocLinks.forEach(function(a,i){ a.classList.toggle('on',i===cur); });
+    var pe=tocNav.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){ if(pe[k]) pe[k].classList.toggle('on',cur>=pt.from&&cur<=pt.to); });
   }
+
   buildTOC();
   window.addEventListener('scroll',updTOC,{passive:true});
   window.addEventListener('resize',updTOC);

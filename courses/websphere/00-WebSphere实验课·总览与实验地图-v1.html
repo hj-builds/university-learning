@@ -60,16 +60,49 @@ body.dirty .toolbar #saveBtn{background:var(--primary);border-color:var(--primar
 
 /* ---------- 布局：左目录 + 主栏 ---------- */
 .layout{max-width:1100px;margin:0 auto;display:flex;gap:36px;padding:36px 20px 60px}
-nav.toc{width:260px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
+nav.toc{width:288px;flex-shrink:0;position:sticky;top:38px;align-self:flex-start;
   max-height:calc(100vh - 50px);overflow-y:auto;font-size:12.5px;
   border-right:1px solid var(--border);padding-right:14px}
 nav.toc .toc-title{font-family:var(--serif);font-weight:700;font-size:calc(var(--toc-fs,12.5px)*1.14);
   color:var(--primary);margin-bottom:calc(var(--toc-gap,4px)*2.2);letter-spacing:2px}
 nav.toc{font-size:var(--toc-fs,12.5px)}
-nav.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;cursor:pointer}
+/* 目录条目：编号列 + 目录名（单行省略）+ 页码列；两级结构由 .toc-part 分组
+   （规格见 spec/web-page-spec.md §2.8：先划部分、再写目录名） */
+nav.toc a{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;
+  line-height:1.6;padding:var(--toc-gap,4px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+nav.toc a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#a9b3c0;text-align:right;letter-spacing:0}
+nav.toc a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.toc a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 nav.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
 nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+nav.toc a.on i{color:var(--primary)}
+
+/* 目录一级：部分（分组标题）。行内含 序号 · 部分名 · 节数 */
+.toc-part{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px;padding:0 0 3px;
+  border-bottom:1px solid var(--line);font-family:var(--sans);white-space:nowrap}
+.toc-part:first-of-type{margin-top:2px}
+.toc-part b{flex:0 0 auto;font-family:var(--serif);font-size:11.5px;font-weight:700;
+  color:var(--primary);letter-spacing:0}
+.toc-part b::before{content:"（";font-weight:400;color:#b9c2cd}
+.toc-part b::after{content:"）";font-weight:400;color:#b9c2cd}
+.toc-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;
+  color:var(--muted);letter-spacing:.06em}
+.toc-part em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
+.toc-part.on{border-bottom-color:var(--primary)}
+.toc-part.on b{color:var(--primary)}
+.toc-part.on em{color:var(--primary)}
+
+/* 目录页脚：本讲 · N 节 · M 部分 / 返回本线目录 */
+.toc-foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+.toc-foot b{color:var(--text);font-family:var(--mono);font-size:11px;font-weight:700}
+.toc-foot a{display:inline-block;padding:0;border-left:0;white-space:normal;
+  color:var(--primary);font-size:11px;text-decoration:none;line-height:1.8}
+.toc-foot a:hover{border-left:0;text-decoration:underline}
 
 /* ---------- 目录条目自适应 + 手机浮动目录 ---------- */
 .tocfab{display:none;position:fixed;bottom:10px;left:10px;z-index:140;font-family:var(--sans);
@@ -90,9 +123,16 @@ nav.toc a.on{color:var(--primary);border-left-color:var(--primary);font-weight:7
 .toc-drawer .td-head button:hover{color:var(--primary);border-color:var(--primary)}
 .toc-drawer .td-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:10px 14px 24px;font-size:var(--toc-fs,13px)}
-.toc-drawer .td-list a{display:block;color:var(--muted);text-decoration:none;line-height:1.6;
-  padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;cursor:pointer}
+.toc-drawer .td-list a{display:flex;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;line-height:1.6;padding:var(--toc-gap,5px) 0;border-left:2px solid transparent;
+  cursor:pointer;white-space:nowrap}
+.toc-drawer .td-list a i{flex:0 0 17px;font-family:var(--mono);font-size:10px;font-style:normal;
+  color:#b9c0ca;text-align:right;letter-spacing:0}
+.toc-drawer .td-list a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.toc-drawer .td-list a em{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-style:normal;
+  color:#c3cad3;letter-spacing:0}
 .toc-drawer .td-list a.on{color:var(--primary);border-left-color:var(--primary);font-weight:700}
+.toc-drawer .td-list a.on i{color:var(--primary)}
 main{flex:1;min-width:0;max-width:740px}
 
 /* ---------- 标题区 ---------- */
@@ -369,7 +409,6 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
   .sec-trans table{font-size:13px}
   .sec-trans th,.sec-trans td{padding:5px 7px}
 }
-
 </style>
 </head>
 <body>
@@ -400,15 +439,15 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <div class="subtitle">Mastering Servlet and JSP Development with RAD V7 · RD792/DEV450 · 中文翻译与解读</div>
 <div class="meta">手册 V4.1（IBM Rational University，2007-07）· 11 个实验 · 贯穿项目：Library Application · 版本锚点 RAD V7 / WAS v6.1 / J2EE 1.4（2026-12-03 建线）</div>
 </header>
-<section class="blk" id="ov-1">
-<h2><span class="pn">00.1</span>课程是什么 · 原文背景</h2>
+<section class="blk" id="ov-1" data-part="一 · 课程与实验地图">
+<h2 data-toc="课程背景与原文"><span class="pn">00.1</span>课程是什么 · 原文背景</h2>
 <p>这门实验课的官方名称是 <b>Mastering Servlet and JSP Development with Rational Application Developer V7</b>（课程号 RD792 / DEV450），出自 IBM Rational University 的讲师实验手册（Instructor Workbook，版本 V4.1，2007 年 7 月）。手册共 264 页，包含 <b>11 个实验</b>，全部围绕一个贯穿项目展开——<b>Library Application（图书馆流通管理系统）</b>：你要用 Rational Application Developer（下称 RAD，IBM 基于 Eclipse 的开发工具）逐步搭建这个在线图书馆的 Web 后端，涉及 Servlet、JSP、自定义标签和 JavaBean 四类组件。</p>
 <blockquote>原文：「These exercises support course RD792... students will be building parts of the Library Application, an online library circulation management system.」——这些实验为 RD792 课程服务，学生将在其中构建图书馆应用（一个在线图书馆流通管理系统）的各个部分。</blockquote>
 <p><b>环境锚点</b>：手册锁定的开发环境是 RAD V7.0 + 内嵌的 WebSphere Application Server v6.1 测试服务器 + J2EE 1.4 规范（均为 2007 年版本，属于课程教学环境）。你本机装的是什么版本就以什么为准，遇到菜单名对不上的情况我会标注差异。</p>
 </section>
 
-<section class="blk" id="ov-2">
-<h2><span class="pn">00.2</span>11 个实验地图（按手册顺序）</h2>
+<section class="blk" id="ov-2" data-part="一 · 课程与实验地图">
+<h2 data-toc="十一个实验地图"><span class="pn">00.2</span>11 个实验地图（按手册顺序）</h2>
 <div class="table-wrapper"><table>
 <tr><th>#</th><th>实验名</th><th>中文主题</th><th>学什么</th></tr>
 <tr><td>1</td><td>Simple Registration Servlet</td><td>简单注册 Servlet</td><td>建企业应用/Web 项目、写第一个 Servlet、在内嵌 WAS 测试服务器上运行</td></tr>
@@ -426,8 +465,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <blockquote>原文按技能目标分组：实验 1/3/5/6/11 练「开发测试 Servlet」；实验 4/9/10 练「开发测试 JSP 与自定义标签」；实验 7/8 练「用 JavaBean 开发测试业务逻辑」；「组装 J2EE 组件并集成测试」与「合理架构（MVC 等）」两个目标由全部实验共同支撑。</blockquote>
 </section>
 
-<section class="blk" id="ov-3">
-<h2><span class="pn">00.3</span>怎么用这套实验页</h2>
+<section class="blk" id="ov-3" data-part="二 · 用法与开线">
+<h2 data-toc="这套页怎么用"><span class="pn">00.3</span>怎么用这套实验页</h2>
 <p>手册的每个实验都有<b>两层步骤</b>，这是它最特别的体例：</p>
 <ul>
 <li><b>编号主步骤（1. 2. 3. …）</b>：只说目标，比如「创建一个企业应用项目」——手册希望你先凭已有知识自己探索；</li>
@@ -437,8 +476,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 <p>每个实验页末尾有「完成自检」复选清单——全部勾上才算过关，对应手册的 End of exercise。原文的课后思考题（Student debriefing）我也逐题翻译并给答案解析，这些题目后面正式复习时可能还会见到。</p>
 </section>
 
-<section class="blk" id="ov-4">
-<h2><span class="pn">00.4</span>产出目录与进度</h2>
+<section class="blk" id="ov-4" data-part="二 · 用法与开线">
+<h2 data-toc="产出目录与进度"><span class="pn">00.4</span>产出目录与进度</h2>
 <p>本线共 12 页：1 页总览（本页）+ 11 页实验详解，每完成一页就登记进分支总台。当前进度以总台进度卡为准；你想开始哪个实验，直接在对话里说「继续实验 N」。</p>
 <div class="goal"><span class="lab">学完你能做到</span>
 <ul>
@@ -450,8 +489,8 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
 </ul></div>
 </section>
 
-<section class="blk" id="ov-5">
-<h2><span class="pn">00.5</span>动手关卡 · 开线检查</h2>
+<section class="blk" id="ov-5" data-part="二 · 用法与开线">
+<h2 data-toc="开线检查关卡"><span class="pn">00.5</span>动手关卡 · 开线检查</h2>
 <div class="gate"><span class="lab">动手关卡</span>
 <ul>
 <li>确认你能拿到 RAD V7（或以上）安装环境；如果暂时没有，告诉我，实验 1 的前三个 Part 可以先读通，等环境就位再动手</li>
@@ -593,21 +632,75 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
     s.classList.add('jump');
     setTimeout(function(){s.classList.remove('jump');},1200);
   }
+  /* ---------- 目录：先划分部分，再列条目（spec §2.8）----------
+     数据来源：
+       section[data-part]   部分名，形如「一 · 冲突与闸门」；全页都没有则退回单级平铺
+       h2[data-toc]         目录名（6–12 字名词短语）；缺省时清洗 h2 文本
+       h2[data-pages] 或 .pages 里形如 P7–8 的串 → 目录右侧页码
+  */
+  var tocParts=[];
+  function tocEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tocName(h){
+    if(!h) return '';
+    var n=(h.getAttribute('data-toc')||'').replace(/\s+/g,' ').trim();
+    if(n) return n;
+    var c=h.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.pn,.pages,button,.ins,.del'),
+      function(x){x.parentNode.removeChild(x);});
+    var t=c.textContent.replace(/\s+/g,' ').trim();
+    t=t.replace(/^[PS]\s?\d+(\s*[–—~-]\s*[PS]?\s?\d+)?\s*[·:：]?\s*/,'');
+    t=t.replace(/^例\s*[:：]\s*/,'');
+    return t;
+  }
+  function tocRange(h){
+    if(!h) return '';
+    var v=(h.getAttribute('data-pages')||'').trim();
+    if(!v){ var p=h.querySelector('.pages'); if(p) v=p.textContent.trim(); }
+    return /[PS]\s?\d/.test(v) ? v.replace(/\s+/g,'') : '';
+  }
   function buildTOC(){
     var secs=[].slice.call(wrap.querySelectorAll('section.blk[id]'));
     if(!secs.length){ if(tocFab)tocFab.style.display='none'; return; }
-    var html='';
-    secs.forEach(function(s){
+    var items=secs.map(function(s,i){
       var h=s.querySelector('h2');
-      var t=s.id.toUpperCase();
-      if(h){
-        var hc=h.cloneNode(true);
-        Array.prototype.forEach.call(hc.querySelectorAll('.pn,.pages'),function(x){x.parentNode.removeChild(x);});
-        t=hc.textContent.trim()||t;
-      }
-      html+='<a href="#'+s.id+'" title="'+t.replace(/"/g,'&quot;')+'">'+t+'</a>';
+      var part=(s.getAttribute('data-part')||(h&&h.getAttribute('data-part'))||'').trim();
+      return {id:s.id,name:tocName(h)||s.id.toUpperCase(),pg:tocRange(h),part:part,n:i};
     });
-    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html;
+    var counts={},order=[];
+    items.forEach(function(it){
+      if(!counts[it.part]){counts[it.part]=0;order.push(it.part);}
+      counts[it.part]++;
+    });
+    var grouped=order.length>1;   /* 只有一个部分名时不显示分组头 */
+    var html='',cur=null;tocParts=[];
+    items.forEach(function(it){
+      if(grouped&&it.part!==cur){
+        cur=it.part;
+        if(it.part){
+          var mm=it.part.split(/\s*·\s*/), head=mm[0], rest=mm.length>1?mm.slice(1).join(' · '):'';
+          html+='<div class="toc-part" data-p="'+tocEsc(it.part)+'"><b>'+tocEsc(head)+'</b>'
+              + '<span>'+tocEsc(rest)+'</span><em>'+counts[it.part]+' 节</em></div>';
+          tocParts.push({p:it.part,from:it.n,to:it.n+counts[it.part]-1});
+        }
+      }
+      html+='<a href="#'+it.id+'" title="'+tocEsc(it.name)+'">'
+          + '<i>'+('0'+(it.n+1)).slice(-2)+'</i>'
+          + '<span class="t">'+tocEsc(it.name)+'</span>'
+          + (it.pg?'<em>'+tocEsc(it.pg)+'</em>':'')
+          + '</a>';
+    });
+    tocNav.innerHTML='<div class="toc-title">目 录</div>'+html
+      +'<div class="toc-foot">本讲 · <b>'+items.length+'</b> 节'
+      +(tocParts.length?' · <b>'+tocParts.length+'</b> 部分':'')+'</div>';
+    // site-nav.js 在本脚本之后执行，load 后再补挂「返回本线目录」
+    addEventListener('load',function(){try{
+      var _path=decodeURIComponent(location.pathname).replace(/\\/g,'/');
+      var _hit=(window.SITENAV_SITEMAP||[]).filter(function(e){return _path.indexOf(e.p)>-1})[0];
+      var _f=tocNav.querySelector('.toc-foot');
+      if(_hit&&_hit.idx&&_f&&!_f.querySelector('a'))
+        _f.insertAdjacentHTML('beforeend','<a href="'+_hit.idx+'">← 返回本线目录</a>');
+    }catch(e){}});
     tocList.innerHTML=html;
     tocAutoSize(secs.length);
     tocLinks=[].slice.call(tocNav.querySelectorAll('a')).concat([].slice.call(tocList.querySelectorAll('a')));
@@ -625,8 +718,25 @@ section.blk > h3{margin:22px 0 10px;color:var(--primary);font:700 17px/1.5 var(-
     }
     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4) cur=n-1;
     tocLinks.forEach(function(a,idx){ a.classList.toggle('on',(idx%n)===cur); });
+    /* 当前节所属的部分高亮 */
+    var pe=tocNav.querySelectorAll('.toc-part'), de=tocList.querySelectorAll('.toc-part');
+    tocParts.forEach(function(pt,k){
+      var on=(cur>=pt.from&&cur<=pt.to);
+      if(pe[k]) pe[k].classList.toggle('on',on);
+      if(de[k]) de[k].classList.toggle('on',on);
+    });
+    /* 目录比屏幕高时，让当前项始终留在可视区 */
+    if(tocNav.scrollHeight>tocNav.clientHeight+4){
+      var a0=tocNav.querySelectorAll('a')[cur];
+      if(!a0) return;
+      var r=a0.getBoundingClientRect(), nr=tocNav.getBoundingClientRect();
+      if(r.top<nr.top+8) tocNav.scrollTop-=(nr.top+8-r.top);
+      else if(r.bottom>nr.bottom-8) tocNav.scrollTop+=(r.bottom-nr.bottom+8);
+    }
   }
-  /* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
+  
+
+/* ---------- 手机目录抽屉（浮动按钮触发，防按钮冲突） ---------- */
   var tocOpen=false;
   function openTocDrawer(){
     if(tocOpen) return;
